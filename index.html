@@ -5,6 +5,25 @@
 <script>addEventListener("error",e=>{const d=document.createElement("div");d.style.cssText="position:fixed;z-index:99;inset:auto 8px 8px 8px;background:#300;color:#fff;font:12px monospace;padding:8px;border-radius:8px;direction:ltr;white-space:pre-wrap";d.textContent="ERR: "+(e.message||(e.target&&e.target.src)||"?");document.body&&document.body.appendChild(d)},true)</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://unpkg.com/three@0.160.0/build/three.min.js"><\/script>')</script>
+<script>
+/* ===== ?lp — لو‌پلی خودکار: قطعه‌های کوچک سگمنت کمتر می‌گیرن (سر و قطعه‌های بزرگ دست‌نخورده) =====
+   آزمایشی و اختیاری؛ با ?lp روشن می‌شه. هدف: کم‌کردن تعداد مثلث‌ها بدون بازنویسی تک‌تک اسکین‌ها. */
+(function(){
+ if(!/[?&]lp(?:&|$|=)/.test(location.search)||!window.THREE)return;
+ var T=THREE,N=function(v,d){return v==null?d:v};
+ function wrap(name,fn){var O=T[name];if(!O)return;
+  var C=class extends O{constructor(...a){super(...fn(a))}};try{T[name]=C}catch(e){}}
+ wrap('SphereGeometry',function(a){var r=N(a[0],1);if(!(r<.2))return a;var b=a.slice();
+  var w=N(a[1],32),h=N(a[2],16);b[1]=Math.min(w,Math.max(8,Math.round(r*80)));b[2]=Math.min(h,Math.max(6,Math.round(b[1]*.75)));return b});
+ wrap('CylinderGeometry',function(a){var m=Math.max(N(a[0],1),N(a[1],1));if(!(m<.12))return a;var b=a.slice();
+  b[3]=Math.min(N(a[3],32),Math.max(6,Math.round(m*100)));return b});
+ wrap('ConeGeometry',function(a){var r=N(a[0],1);if(!(r<.12))return a;var b=a.slice();
+  b[2]=Math.min(N(a[2],32),Math.max(6,Math.round(r*100)));return b});
+ wrap('TorusGeometry',function(a){var R=N(a[0],1);if(!(R<.2))return a;var b=a.slice();
+  b[2]=Math.min(N(a[2],12),Math.max(5,Math.round(N(a[1],.4)*200)));b[3]=Math.min(N(a[3],48),Math.max(12,Math.round(R*120)));return b});
+ window.__LP=true;console.info('[lowpoly] ?lp active');
+})();
+</script>
 <script>THREE.ColorManagement&&(THREE.ColorManagement.enabled=false)</script>
 <script>
 /* ===== جزئیات بیشتر قطعات مهره‌ها (فقط در کیفیت «بالا») =====
@@ -5661,7 +5680,10 @@ q('tmExit').onclick=function(){var b=q('tmExit');
  renderer.render=function(s,c){var a=performance.now(),r=rr.apply(this,arguments);if(s===scene){rd+=performance.now()-a;calls=renderer.info.render.calls}return r};
  loop=function(){var a=performance.now();lp.apply(this,arguments);var b=performance.now();js+=b-a;n++;
   if(b-t0>=1000){var cap='120';try{cap=localStorage.getItem('jt_fps')||'120'}catch(e){}
-   el.textContent='FPS '+Math.round(n*1000/(b-t0))+'  (limit '+cap+')\nframe CPU '+(js/n).toFixed(1)+' ms\n  render  '+(rd/n).toFixed(1)+' ms\ncalls '+calls+'  anim '+GX.aMs.toFixed(2)+' ms  lod '+GX.lod+(GX.lodOn?'':' (off)')+'\nunits '+unitG.size+'  q '+(localStorage.getItem('jt_gq')||'-');
+   var top='';try{var st={};unitG.forEach(function(g,u){var k=u.k||'?',q=st[k]||(st[k]={n:0,p:0,t:0});q.n++;g.traverse(function(o){if(!o.isMesh||o.userData.gxm||!o.geometry)return;var at=o.geometry.attributes.position;if(!at)return;q.p++;q.t+=((o.geometry.index?o.geometry.index.count:at.count)/3)|0})});
+    var arr=Object.keys(st).map(function(k){var q=st[k];return{k:k,p:Math.round(q.p/q.n),t:Math.round(q.t/q.n)}}).sort(function(x,y){return y.t-x.t});
+    top='\ntris '+Math.round(renderer.info.render.triangles/1000)+'k | heaviest skins (pieces/tris per unit):';arr.slice(0,5).forEach(function(x){top+='\n  '+x.k+': '+x.p+' / '+(x.t/1000).toFixed(1)+'k'})}catch(e){}
+   el.textContent='FPS '+Math.round(n*1000/(b-t0))+'  (limit '+cap+')\nframe CPU '+(js/n).toFixed(1)+' ms\n  render  '+(rd/n).toFixed(1)+' ms\ncalls '+calls+'  anim '+GX.aMs.toFixed(2)+' ms  lod '+GX.lod+(GX.lodOn?'':' (off)')+'\nunits '+unitG.size+'  q '+(localStorage.getItem('jt_gq')||'-')+top;
    js=rd=n=0;t0=b}};
 })();
 </script>
