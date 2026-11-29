@@ -1097,7 +1097,22 @@ GX.wrapAct=G=>{const U=G.userData;if(U.__aw)return;U.__aw=1;for(const k of Objec
 GX.tick=t=>{const idle=GX.idle!==false,now=performance.now();for(let i=GX.A.length-1;i>=0;i--){const a=GX.A[i];if(!GX.up(a.G)){if(a.G.userData.seen)GX.A.splice(i,1);continue}a.G.userData.seen=1;
  let vis=a.G;while(vis&&vis!==scene){if(vis.visible===false)break;vis=vis.parent}if(vis!==scene)continue;
  if(!idle){GX.wrapAct(a.G);{const e=a.G.matrixWorld.elements;if(a.px!==undefined&&Math.abs(e[12]-a.px)+Math.abs(e[14]-a.pz)>.003)a.G.userData.mov=now;a.px=e[12];a.pz=e[14]}if((a.w||0)>=8&&now-(a.G.userData.act||0)>3000&&now-(a.G.userData.mov||0)>1000)continue;a.w=(a.w||0)+1}
+ /* --- LOD انیمیشن: مهره‌ای که کاری نمی‌کند و تکان نمی‌خورد، فقط هر GX.lod فریم یک‌بار آپدیت می‌شود --- */
+ if(GX.lodOn){GX.wrapAct(a.G);const U=a.G.userData,e=a.G.matrixWorld.elements;
+  if(a.lx!==undefined&&Math.abs(e[12]-a.lx)+Math.abs(e[14]-a.lz)>.003)U.mov=now;a.lx=e[12];a.lz=e[14];
+  const hot=now-(U.act||0)<2500||now-(U.mov||0)<800;
+  if(!hot&&GX.lod>1&&((GX.fr+i)%GX.lod)!==0)continue}
  a.fn(t+a.ph)}};
+/* ===== کنترل‌کنندهٔ خودکار بار انیمیشن =====
+ میانگین هزینهٔ انیمیشن‌ها (ms در هر فریم) اندازه‌گیری می‌شود؛ اگر از بودجه بیشتر بود، مهره‌های «بیکار» کندتر آپدیت می‌شوند
+ (lod=2 یعنی یک‌فریم‌درمیون، 3 یعنی هر سه فریم) و اگر بار کم شد برمی‌گردد. مهرهٔ فعال (حمله/حرکت) همیشه هر فریم آپدیت می‌شود.
+ خاموش‌کردن: ?nolod  |  قفل روی یک مقدار: ?lod=2  |  بودجه (ms): ?bud=1.5 */
+GX.lodOn=!/[?&]nolod/.test(location.search);GX.lod=1;GX.fr=0;GX.aMs=0;
+GX.bud=+((/[?&]bud=([\d.]+)/.exec(location.search)||[])[1]||2);
+GX.lodFix=+((/[?&]lod=(\d)/.exec(location.search)||[])[1]||0);if(GX.lodFix)GX.lod=GX.lodFix;
+{const _tk=GX.tick;GX.tick=t=>{const a=performance.now();GX.fr++;_tk(t);GX.aMs+=(performance.now()-a-GX.aMs)*.05;
+ if(GX.lodOn&&!GX.lodFix&&GX.fr%30===0){if(GX.aMs>GX.bud&&GX.lod<3)GX.lod++;else if(GX.aMs<GX.bud*.45&&GX.lod>1)GX.lod--}}}
+
 /* ===== GX.MG — ادغام هندسی خودکار قطعات مهره‌ها (کاهش Draw Call) =====
  هر مهره از ده‌ها/صدها Mesh جدا ساخته شده و هر Mesh یک Draw Call است. این ماژول قطعاتی را که «ثابت» هستند
  (در انیمیشن‌ها هیچ‌وقت تکان نمی‌خورند) پس از چند فریم تشخیص می‌دهد و آن‌هایی را که متریال مشترک دارند به یک Mesh تبدیل می‌کند.
@@ -1229,8 +1244,8 @@ GX.MG=(function(){
 
  /* ===== ادغام اسکینی: قطعات متحرک هم در یک Draw Call =====
   هر قطعه یک «استخوان» است و ماتریس خودش را هر فریم می‌دهد؛ کد انیمیشن‌ها تغییری نمی‌کند.
-  قطعهٔ اصلی فقط به لایهٔ ۳۰ می‌رود (دیده نمی‌شود ولی قابل لمس است). خاموش است؛ فقط برای آزمایش با ?skin روشن می‌شود */
- const SKIN=/[?&]skin(?:&|$|=)/.test(location.search),HIDE=1<<30,ZERO=new M4().set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),I4=new M4();
+  قطعهٔ اصلی فقط به لایهٔ ۳۰ می‌رود (دیده نمی‌شود ولی قابل لمس است). به‌صورت پیش‌فرض روشن است (تست: FPS از ۴۰–۵۰ به ۱۰۰+ رسید)؛ برای خاموش‌کردن: ?noskin */
+ const SKIN=!/[?&]noskin(?:&|$|=)/.test(location.search),HIDE=1<<30,ZERO=new M4().set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),I4=new M4();
  if(SKIN){
   /* نرمال درست برای مقیاس غیریکنواخت یا آینه‌ای (ماتریس همسازه) */
   THREE.ShaderChunk.skinnormal_vertex=`#ifdef USE_SKINNING
@@ -1844,7 +1859,7 @@ function gxAlice3(M,team){
  const cg=new THREE.PlaneGeometry(.98,1.12,10,14);cg.translate(0,-.56,0);const cb=Float32Array.from(cg.attributes.position.array),CP=new THREE.Group();CP.position.set(0,Y+1.8,-.36);G.add(CP);
  CP.add(new THREE.Mesh(cg,M(0xffffff,{map:aliceTex('cape'),roughness:.8,bumpMap:GX.weave(),bumpScale:1,side:THREE.FrontSide})),new THREE.Mesh(cg,P.cloth(0x8c1020,{side:THREE.BackSide})));
  [-1,1].forEach(s=>B(new THREE.SphereGeometry(.04,10,8),Au,s*.3,Y+1.78,-.3));
- const cape=t=>{const p=cg.attributes.position;for(let i=0;i<p.count;i++){const x=cb[i*3],y=cb[i*3+1],k=-y/1.12;p.setZ(i,.07*(x/.49)*(x/.49)*(1-k*.4)-.1*k*k+.035*Math.sin(y*7+t*2.2+x*3)*k)}p.needsUpdate=true;cg.computeVertexNormals()};cape(0);
+ const capeU=GX.gpuCape(CP.children.filter(o=>o.isMesh));
  // ---- سر، چشم سرخ، موی بلند موج‌دار ----
  GX.head(G,M,{skin:0xf2bd9f,hi:'#f8cdb2',y:Y+2,r:.27,ex:58,i1:'#ff7a7a',i2:'#e0152b',i3:'#5a0814',lash:'#3a0610',brow:'#7a1020',sl:7,lip:'#a0504a',sm:-1});
  B(S(.3,1,.82,1),Hr,0,Y+2.07,-.05);B(S(.16,1.5,.6,.6),Hr,0,Y+2.18,.2);[-1,1].forEach(s=>B(S(.12,.6,1.2,.5),Hr,s*.17,Y+2.02,.22).rotation.z=s*.35);
@@ -1871,7 +1886,7 @@ function gxAlice3(M,team){
    glint.material.opacity=ST.ab?(e<p.fT?ez((e-.2)/(p.fT-.2))*.9:Math.max(0,1-(e-p.fT)*5)*.9):0}
   else if(ST.on){pose(0,0,0,0,0);ST.on=false;glint.material.opacity=0}
   G.rotation.x=-kick*.045;G.position.y=.01*Math.sin(t*2);
-  HP.rotation.x=.04*Math.sin(t*1.6)+kick*.12;HP.rotation.z=.05*Math.sin(t*1.1+1);CP.rotation.x=.03*Math.sin(t*1.4)+kick*.08;cape(t)});
+  HP.rotation.x=.04*Math.sin(t*1.6)+kick*.12;HP.rotation.z=.05*Math.sin(t*1.1+1);CP.rotation.x=.03*Math.sin(t*1.4)+kick*.08;capeU.value=t});
  G.userData.ali={fire:ab=>{ST.t0=performance.now();ST.ab=!!ab;ST.p=ab?PR.a:PR.n;ST.ej=0},delay:ab=>(ab?PR.a:PR.n).fT*1000,muzzle};
  return G}
 GX.reg('ali',gxAlice3,gxAlice2);
@@ -2003,7 +2018,7 @@ function gxAlice4(M,team){
   const cg=new THREE.PlaneGeometry(.98,1.12,10,14);cg.translate(0,-.56,0);const cb=Float32Array.from(cg.attributes.position.array),CP=new THREE.Group();CP.position.set(0,Y+1.8,-.36);G.add(CP);
   CP.add(new THREE.Mesh(cg,M(0xffffff,{map:GX.alCape(),roughness:.78,bumpMap:GX.weave(),bumpScale:1.2,side:THREE.FrontSide,alphaTest:.5})),new THREE.Mesh(cg,M(0xffffff,{map:GX.alLin(),roughness:.85,bumpMap:GX.weave(),bumpScale:1,side:THREE.BackSide,alphaTest:.5})));
   [-1,1].forEach(s=>B(new THREE.SphereGeometry(.04,10,8),Au,s*.3,Y+1.78,-.3));B(Tr(.3,.008,20,Math.PI),Au,0,Y+1.78,-.3).rotation.z=Math.PI;
- const cape=t=>{const p=cg.attributes.position;for(let i=0;i<p.count;i++){const x=cb[i*3],y=cb[i*3+1],k=-y/1.12;p.setZ(i,.07*(x/.49)*(x/.49)*(1-k*.4)-.1*k*k+.035*Math.sin(y*7+t*2.2+x*3)*k)}p.needsUpdate=true;cg.computeVertexNormals()};cape(0);
+ const capeU=GX.gpuCape(CP.children.filter(o=>o.isMesh));
  // ---- سر، چشم سرخ، موی بلند موج‌دار ----
   (()=>{const o={skin:0xf2bd9f,hi:'#f8cdb2',ex:58,i1:'#ff8a8a',i2:'#e0152b',i3:'#5a0814',lash:'#2a040c',brow:'#6a0e1c'},p=new V(0,Y+2,0),
    h=new THREE.Mesh(GX.ashape(new THREE.SphereGeometry(.27,48,36),.27),M(GX.c(o.skin),{roughness:.6}));h.position.copy(p);G.add(h);
@@ -2040,7 +2055,7 @@ function gxAlice4(M,team){
    glint.material.opacity=ST.ab?(e<p.fT?ez((e-.2)/(p.fT-.2))*.9:Math.max(0,1-(e-p.fT)*5)*.9):0}
   else if(ST.on){pose(0,0,0,0,0);ST.on=false;glint.material.opacity=0}
   G.rotation.x=-kick*.045;G.position.y=.01*Math.sin(t*2);
-  HP.rotation.x=.04*Math.sin(t*1.6)+kick*.12;HP.rotation.z=.05*Math.sin(t*1.1+1);CP.rotation.x=.03*Math.sin(t*1.4)+kick*.08;cape(t)});
+  HP.rotation.x=.04*Math.sin(t*1.6)+kick*.12;HP.rotation.z=.05*Math.sin(t*1.1+1);CP.rotation.x=.03*Math.sin(t*1.4)+kick*.08;capeU.value=t});
  G.userData.ali={fire:ab=>{ST.t0=performance.now();ST.ab=!!ab;ST.p=ab?PR.a:PR.n;ST.ej=0},delay:ab=>(ab?PR.a:PR.n).fT*1000,muzzle};
  return G}
 GX.reg('ali',gxAlice4,gxAlice3);
@@ -2298,7 +2313,7 @@ B(GX.ashape(new THREE.SphereGeometry(hr*1.008,36,26,Math.PI/2-.5,1,1.07,1),hr,{j
    a[k*3]=cb[k*3]*(1+d*(.06+.03*wg)*sa)+d*(SW.x*.7+.035*sb+.015*sc*v);
    a[k*3+1]=cb[k*3+1]+d*(.03*sb+.012*sc*v)-d*Math.abs(SW.z)*.05;
    a[k*3+2]=cb[k*3+2]-d*(.07+.07*sa+.03*wg)+d*cl(SW.z,.55)*.9+.02*sc*v*v}
-  cg.attributes.position.needsUpdate=true;cg.computeVertexNormals()});
+  cg.attributes.position.needsUpdate=true;if(GX.fr%3===0)cg.computeVertexNormals()});
  G.userData.cri={fire:ab=>{ST.t0=performance.now();ST.kind=ab?2:1;trM.color.setHex(ab?0xff5a3a:0xffd6a0);const T=TIM[ST.kind];return(T.wu+T.st*.85)*1000},rally:()=>{ST.t0=performance.now();ST.kind=3;trM.color.setHex(0xff5a3a);return 1100},tip};
  return G}
 GX.reg('cri',gxCrimson);
@@ -2536,7 +2551,7 @@ function gxDojina(M,team){
    a[k*3]=cb[k*3]*(1+d*(.05+.03*wg)*sa)+d*(SW.x*.7+.03*sb);
    a[k*3+1]=cb[k*3+1]+d*.025*sb-d*Math.abs(SW.z)*.05;
    a[k*3+2]=cb[k*3+2]-d*(.06+.06*sa+.03*wg)+d*cl(SW.z,.55)*.9}
-  cg.attributes.position.needsUpdate=true;cg.computeVertexNormals()});
+  cg.attributes.position.needsUpdate=true;if(GX.fr%3===0)cg.computeVertexNormals()});
  // fire(i, ab, delayMs): ضربهٔ i‌ام؛ i=0 شمشیر راست، i=1 شمشیر چپ؛ ab=ضربهٔ ویژهٔ هر دو شمشیر
  G.userData.doj={fire:(i,ab,delay)=>{const d=delay||0,T=ab?TIM.b:TIM.n;SL.push({t0:performance.now()+d,side:ab?2:(i%2),big:!!ab});return d+(T.wu+T.st*.5)*1000}};
  return G}
@@ -2593,7 +2608,7 @@ function gxDemonKing0(M,team){
   gem.material.emissiveIntensity=.8+.4*Math.sin(t*2.2);tb.rotation.x=.04*Math.sin(t*1.8);
   const a=cg.attributes.position.array;
   for(let k=0;k<cb.length/3;k++){const v=Math.min(1,-cb[k*3+1]/1.9);a[k*3]=cb[k*3]*(1+.3*v);a[k*3+1]=cb[k*3+1];a[k*3+2]=cb[k*3+2]+v*(.12+.06*Math.sin(t*1.7+v*3+cb[k*3]*3))+.02*Math.sin(t*4+k)*v*v}
-  cg.attributes.position.needsUpdate=true;cg.computeVertexNormals()});
+  cg.attributes.position.needsUpdate=true;if(GX.fr%3===0)cg.computeVertexNormals()});
  return G}
 /* ---------- پادشاه اهریمن · نسخهٔ ۲ (مطابق تصویر مرجع: غول بنفش عضلانی، زره سیاه-طلایی خاردار، یالِ خزی، شنل پاره، چهار دست پنجه‌دار، تاج خاردار) ---------- */
 GX.dkSkin=()=>GX._dks||(GX._dks=GX.tex(256,256,(x,w,h)=>{
@@ -2822,10 +2837,10 @@ gxMerge(FUR);
   const ca=cg.attributes.position.array,wg=.5+.5*Math.sin(t*.7);
   for(let k=0;k<cn;k++){const v=cv[k],d=Math.pow(v,1.2),sa=Math.sin(t*1.6+v*3.4+cu[k]*2.6),sb=Math.sin(t*3+v*6+cu[k]*5.5);
    ca[k*3]=cb[k*3]*(1+d*(.06+.03*wg)*sa)+d*(ST.sx*.7+.03*sb);ca[k*3+1]=cb[k*3+1]+d*.025*sb-d*Math.abs(ST.sz)*.05;ca[k*3+2]=cb[k*3+2]-d*(.07+.06*sa+.03*wg)+d*cl(ST.sz,.55)*.9-d*Math.max(0,p[9])*.4}
-  cg.attributes.position.needsUpdate=true;cg.computeVertexNormals();
+  cg.attributes.position.needsUpdate=true;if(GX.fr%3===0)cg.computeVertexNormals();
   const ta=tg.attributes.position.array;
   for(let k=0;k<ta.length/3;k++){const v=-tb[k*3+1]/1.3;ta[k*3]=tb[k*3]+v*ST.sx*.3;ta[k*3+2]=tb[k*3+2]+v*v*(.04*Math.sin(t*1.8+v*4+tb[k*3]*3)+cl(ST.sz,.5)*.3+Math.max(0,p[9])*.2)}
-  tg.attributes.position.needsUpdate=true;tg.computeVertexNormals();
+  tg.attributes.position.needsUpdate=true;if(GX.fr%3===0)tg.computeVertexNormals();
  }catch(e){console.error('dk anim',e)}});
  G.userData.dk={atk:ab=>{if(ST.dead)return;ST.t0=performance.now();ST.kind=ab?2:1},hurt:()=>{if(!ST.dead)ST.h0=performance.now()},die:()=>{ST.dead=1;ST.d0=performance.now()}};
  return G}
@@ -3116,7 +3131,7 @@ function gxAka(M,team){
   const a=cg.attributes.position.array,n3=cu.length,wg=.5+.5*Math.sin(t*.7);
   for(let k=0;k<n3;k++){const v=cv[k],d=Math.pow(v,1.25),sa=Math.sin(t*1.6+v*3.2+cu[k]*2.5),sb=Math.sin(t*2.9+v*5.5+cu[k]*5);
    a[k*3]=cb[k*3]*(1+d*(.05+.03*wg)*sa)+d*(SW.x*.7+.03*sb);a[k*3+1]=cb[k*3+1]+d*.025*sb-d*Math.abs(SW.z)*.05;a[k*3+2]=cb[k*3+2]-d*(.06+.06*sa+.03*wg)+d*cl(SW.z,.55)*.9}
-  cg.attributes.position.needsUpdate=true;cg.computeVertexNormals();AKX(t,dt,nw?nw:null,lx,lz)});
+  cg.attributes.position.needsUpdate=true;if(GX.fr%3===0)cg.computeVertexNormals();AKX(t,dt,nw?nw:null,lx,lz)});
  G.userData.aka={fire:(ab,delay)=>{const d=delay||0,T=ab?TIM.b:TIM.n;SL.push({t0:performance.now()+d,big:!!ab});if(ab)akHalo(d);return d+(T.wu+T.st*.5)*1000}};
  return G}
 GX.reg('aka',gxAka);
@@ -5646,7 +5661,7 @@ q('tmExit').onclick=function(){var b=q('tmExit');
  renderer.render=function(s,c){var a=performance.now(),r=rr.apply(this,arguments);if(s===scene){rd+=performance.now()-a;calls=renderer.info.render.calls}return r};
  loop=function(){var a=performance.now();lp.apply(this,arguments);var b=performance.now();js+=b-a;n++;
   if(b-t0>=1000){var cap='120';try{cap=localStorage.getItem('jt_fps')||'120'}catch(e){}
-   el.textContent='FPS '+Math.round(n*1000/(b-t0))+'  (limit '+cap+')\nframe CPU '+(js/n).toFixed(1)+' ms\n  render  '+(rd/n).toFixed(1)+' ms\ncalls '+calls+'\nunits '+unitG.size+'  q '+(localStorage.getItem('jt_gq')||'-');
+   el.textContent='FPS '+Math.round(n*1000/(b-t0))+'  (limit '+cap+')\nframe CPU '+(js/n).toFixed(1)+' ms\n  render  '+(rd/n).toFixed(1)+' ms\ncalls '+calls+'  anim '+GX.aMs.toFixed(2)+' ms  lod '+GX.lod+(GX.lodOn?'':' (off)')+'\nunits '+unitG.size+'  q '+(localStorage.getItem('jt_gq')||'-');
    js=rd=n=0;t0=b}};
 })();
 </script>
