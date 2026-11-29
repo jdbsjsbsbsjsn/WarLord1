@@ -1065,6 +1065,32 @@ GX.head=(G,M,o)=>{const p=new THREE.Vector3(0,o.y,0),h=new THREE.Mesh(new THREE.
  const f=new THREE.Mesh(new THREE.SphereGeometry(o.r*(o.nat?1.008:1.004),28,20,Math.PI/2-.5,1,1.07,1),M(0xffffff,{map:(o.nat?GX.faceN:GX.face)(o),roughness:o.nat?.6:.65,polygonOffset:!!o.nat,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));f.position.copy(p);G.add(f);
  [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8).scale(.5,1,.8),h.material);e.position.set(s*o.r*.97,o.y-.02,0);G.add(e)})};
 GX.anim=(G,fn)=>GX.A.push({G,fn,ph:Math.random()*6.28});
+
+/* ===== GX.gpuCape — شبیه‌سازی شنل روی GPU (vertex shader) =====
+ به‌جای اینکه هر فریم روی CPU همهٔ رأس‌ها جابه‌جا و نرمال‌ها دوباره ساخته بشن، همون فرمول
+ (z = f(x,y,t)) داخل vertex shader حساب می‌شه و CPU فقط uT.value=t رو می‌ده.
+ فرمول و نرمال تحلیلی دقیقاً معادل کد قدیمی‌اند (شنل Plane با 1.12 ارتفاع و .98 عرض). */
+GX.gpuCape=function(meshes){
+ var uT={value:0};
+ meshes.forEach(function(m){
+  m.userData.keep=1; /* ادغام‌کنندهٔ GX.MG نباید این را «ثابت» فرض کند چون هندسه‌اش دیگر تغییر نمی‌کند */
+  var mat=m.material;
+  mat.onBeforeCompile=function(sh){
+   sh.uniforms.uT=uT;
+   sh.vertexShader=sh.vertexShader
+    .replace('#include <common>','#include <common>\nuniform float uT;')
+    .replace('#include <beginnormal_vertex>',
+     'float gk=-position.y/1.12;float gph=position.y*7.+uT*2.2+position.x*3.;\n'+
+     'float gxn=position.x/.49;\n'+
+     'float gz=.07*gxn*gxn*(1.-gk*.4)-.1*gk*gk+.035*sin(gph)*gk;\n'+
+     'float gdx=.14*position.x/(.49*.49)*(1.-gk*.4)+.105*cos(gph)*gk;\n'+
+     'float gdy=.07*gxn*gxn*(.4/1.12)+.2*gk/1.12+.035*(7.*cos(gph)*gk-sin(gph)/1.12);\n'+
+     'vec3 objectNormal=normalize(vec3(-gdx,-gdy,1.));\n'+
+     '#ifdef USE_TANGENT\nvec3 objectTangent=vec3(tangent.xyz);\n#endif')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.z=gz;')};
+  mat.customProgramCacheKey=function(){return 'gxcape1'};
+  mat.needsUpdate=true});
+ return uT};
 GX.up=o=>{while(o){if(o===scene)return true;o=o.parent}return false};
 GX.idle=true;try{GX.idle=localStorage.getItem('jt_idle')!=='0'}catch(e){}
 GX.wrapAct=G=>{const U=G.userData;if(U.__aw)return;U.__aw=1;for(const k of Object.keys(U)){const o=U[k];if(o&&typeof o==='object'&&Object.getPrototypeOf(o)===Object.prototype){for(const f of Object.keys(o)){if(typeof o[f]==='function'){const fn=o[f];o[f]=function(){U.act=performance.now();return fn.apply(this,arguments)}}}}}};
@@ -1437,7 +1463,7 @@ function gxAlice(M,team){
  const cg=new THREE.PlaneGeometry(.98,1.12,10,14);cg.translate(0,-.56,0);const cb=Float32Array.from(cg.attributes.position.array),CP=new THREE.Group();CP.position.set(0,Y+1.8,-.27);G.add(CP);
  const ce=new THREE.Mesh(cg,M(0xffffff,{map:aliceTex('cape'),roughness:.8,bumpMap:GX.weave(),bumpScale:1,side:THREE.FrontSide})),cl=new THREE.Mesh(cg,P.cloth(0x8c1020,{side:THREE.BackSide}));CP.add(ce,cl);
  [-1,1].forEach(s=>B(new THREE.SphereGeometry(.035,10,8),Au,s*.3,Y+1.78,-.25));
- const cape=t=>{const p=cg.attributes.position;for(let i=0;i<p.count;i++){const x=cb[i*3],y=cb[i*3+1],k=-y/1.12;p.setZ(i,.07*(x/.49)*(x/.49)*(1-k*.4)-.1*k*k+.035*Math.sin(y*7+t*2.2+x*3)*k)}p.needsUpdate=true;cg.computeVertexNormals()};cape(0);
+ const capeU=GX.gpuCape([ce,cl]);
  // سر، صورت، مو
  GX.head(G,M,{skin:0xf2bd9f,hi:'#f8cdb2',y:Y+2,r:.27,ex:58,i1:'#ff6a6a',i2:'#d3152b',i3:'#5a0814',lash:'#3a0610',brow:'#6b1020',sl:7,lip:'#a0504a',sm:3});
  B(S(.3,1,.82,1),Hr,0,Y+2.07,-.05);B(S(.16,1.5,.6,.6),Hr,0,Y+2.18,.2);
@@ -1449,7 +1475,7 @@ function gxAlice(M,team){
  B(new THREE.TorusGeometry(.32,.016,8,40),Tm,0,Y+2.34,-.03).rotation.x=Math.PI/2;
  B(new THREE.CylinderGeometry(.24,.24,.025,24,1,false,-Math.PI*.45,Math.PI*.9),Kl,0,Y+2.26,.1).rotation.x=.18;
  B(new THREE.CylinderGeometry(.06,.06,.016,20),Au,0,Y+2.33,.33).rotation.x=Math.PI/2;B(new THREE.SphereGeometry(.03,12,10),Tm,0,Y+2.33,.34);
- GX.anim(G,t=>{G.position.y=.01*Math.sin(t*2);HP.rotation.x=.04*Math.sin(t*1.6);HP.rotation.z=.05*Math.sin(t*1.1+1);CP.rotation.x=.03*Math.sin(t*1.4);cape(t)});
+ GX.anim(G,t=>{G.position.y=.01*Math.sin(t*2);HP.rotation.x=.04*Math.sin(t*1.6);HP.rotation.z=.05*Math.sin(t*1.1+1);CP.rotation.x=.03*Math.sin(t*1.4);capeU.value=t});
  return G}
 
 /* ---------- ملکهٔ ماکائو ---------- */
