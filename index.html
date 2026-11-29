@@ -1125,7 +1125,7 @@ GX.bakeOn=!/[?&]nobake/.test(location.search);
 GX.BN=+((/[?&]bn=(\d+)/.exec(location.search)||[])[1]||24);
 GX.BT=+((/[?&]bt=([\d.]+)/.exec(location.search)||[])[1]||6);
 GX.BK={};GX.bakeN=0;GX.bakeBytes=0;
-const _tq=new THREE.Quaternion();
+const _bkQ=new THREE.Quaternion();
 GX.bakeNew=function(a){
  const G=a.G,nodes=[];G.traverse(o=>nodes.push(o));
  const vm=nodes.filter(o=>o.isMesh&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position&&o.geometry.attributes.position.array instanceof Float32Array);
@@ -1145,10 +1145,10 @@ GX.bakeSnap=function(a,bk){
   const at=a.vm[m].geometry.attributes;v.push(at.position.array.slice());
   nm.push(bk.hasN[m]&&at.normal?at.normal.array.slice():null)}
  return {n:A,v,nm}};
-const _df=(A,B,st)=>{for(let k=0;k<A.length;k+=st)if(Math.abs(A[k]-B[k])>1e-6)return true;return false};
+const _bkDf=(A,B,st)=>{for(let k=0;k<A.length;k+=st)if(Math.abs(A[k]-B[k])>1e-6)return true;return false};
 GX.bakePrune=function(bk){ /* بعد از ۳ فریم: مش‌های ثابت را کنار بگذار تا حافظه هدر نرود */
  const F=bk.fr.filter(Boolean);bk.dyn=[];
- for(let m=0;m<bk.VL;m++){let d=false;for(let f=1;f<F.length&&!d;f++)if(_df(F[0].v[m],F[f].v[m],5))d=true;
+ for(let m=0;m<bk.VL;m++){let d=false;for(let f=1;f<F.length&&!d;f++)if(_bkDf(F[0].v[m],F[f].v[m],5))d=true;
   bk.dyn.push(d);if(!d)F.forEach(f=>{f.v[m]=null;f.nm[m]=null})}};
 GX.bakeFinish=function(bk){
  const F=bk.fr,L=bk.L,N=bk.N,dn=[],dv=[];
@@ -1159,7 +1159,7 @@ GX.bakeFinish=function(bk){
  const pf=F.map(f=>{const n=new Float32Array(dn.length*10);dn.forEach((i,r)=>{for(let k=0;k<10;k++)n[r*10+k]=f.n[i*10+k]});
   return {n,v:dv.map(m=>f.v[m]),nm:dv.map(m=>f.nm[m])}});
  /* نرمال‌ها فقط اگر واقعاً تغییر می‌کنند */
- const nvar=dv.map((m,r)=>{const A=pf[0].nm[r];if(!A)return false;for(let f=1;f<N;f++)if(_df(A,pf[f].nm[r],5))return true;return false});
+ const nvar=dv.map((m,r)=>{const A=pf[0].nm[r];if(!A)return false;for(let f=1;f<N;f++)if(_bkDf(A,pf[f].nm[r],5))return true;return false});
  pf.forEach(f=>f.nm=f.nm.map((x,r)=>nvar[r]?x:null));
  /* کراس‌فید درز حلقه: K فریم آخر به K فریم اول */
  const K=Math.max(1,Math.round(N*.15)),src=pf.slice(0,K).map(f=>({n:f.n.slice(),v:f.v.map(x=>x.slice()),nm:f.nm.map(x=>x&&x.slice())}));
@@ -1175,7 +1175,7 @@ GX.bakePlay=function(a,bk,t){
  const N=bk.N,x=((t/bk.T*N)%N+N)%N,i0=x|0,i1=(i0+1)%N,w=x-i0,A=bk.pf[i0],B=bk.pf[i1],dn=bk.dn,nd=a.nd,an=A.n,bn=B.n;
  for(let r=0;r<dn.length;r++){const o=nd[dn[r]],j=r*10;
   o.position.set(an[j]+(bn[j]-an[j])*w,an[j+1]+(bn[j+1]-an[j+1])*w,an[j+2]+(bn[j+2]-an[j+2])*w);
-  o.quaternion.set(an[j+3],an[j+4],an[j+5],an[j+6]);_tq.set(bn[j+3],bn[j+4],bn[j+5],bn[j+6]);o.quaternion.slerp(_tq,w);
+  o.quaternion.set(an[j+3],an[j+4],an[j+5],an[j+6]);_bkQ.set(bn[j+3],bn[j+4],bn[j+5],bn[j+6]);o.quaternion.slerp(_bkQ,w);
   o.scale.set(an[j+7]+(bn[j+7]-an[j+7])*w,an[j+8]+(bn[j+8]-an[j+8])*w,an[j+9]+(bn[j+9]-an[j+9])*w);
   o.matrixWorldNeedsUpdate=true}
  for(let r=0;r<bk.dv.length;r++){const at=a.vm[bk.dv[r]].geometry.attributes,pa=at.position,ar=pa.array,u=A.v[r],v=B.v[r];
