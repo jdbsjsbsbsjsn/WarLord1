@@ -1,28 +1,48 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}body:has(.scr:not([hidden]):not(#scrLoad)) #app{visibility:hidden}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>جنگ‌سالار سه‌بعدی</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
 <script>addEventListener("error",e=>{const d=document.createElement("div");d.style.cssText="position:fixed;z-index:99;inset:auto 8px 8px 8px;background:#300;color:#fff;font:12px monospace;padding:8px;border-radius:8px;direction:ltr;white-space:pre-wrap";d.textContent="ERR: "+(e.message||(e.target&&e.target.src)||"?");document.body&&document.body.appendChild(d)},true)</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://unpkg.com/three@0.160.0/build/three.min.js"><\/script>')</script>
+<script>
+/* ===== ?lp — لو‌پلی خودکار: قطعه‌های کوچک سگمنت کمتر می‌گیرن (سر و قطعه‌های بزرگ دست‌نخورده) =====
+   آزمایشی و اختیاری؛ با ?lp روشن می‌شه. هدف: کم‌کردن تعداد مثلث‌ها بدون بازنویسی تک‌تک اسکین‌ها. */
+(function(){
+ if(!/[?&]lp(?:&|$|=)/.test(location.search)||!window.THREE)return;
+ var T=THREE,N=function(v,d){return v==null?d:v};
+ function wrap(name,fn){var O=T[name];if(!O)return;
+  var C=class extends O{constructor(...a){super(...fn(a))}};try{T[name]=C}catch(e){}}
+ wrap('SphereGeometry',function(a){var r=N(a[0],1);if(!(r<.2))return a;var b=a.slice();
+  var w=N(a[1],32),h=N(a[2],16);b[1]=Math.min(w,Math.max(8,Math.round(r*80)));b[2]=Math.min(h,Math.max(6,Math.round(b[1]*.75)));return b});
+ wrap('CylinderGeometry',function(a){var m=Math.max(N(a[0],1),N(a[1],1));if(!(m<.12))return a;var b=a.slice();
+  b[3]=Math.min(N(a[3],32),Math.max(6,Math.round(m*100)));return b});
+ wrap('ConeGeometry',function(a){var r=N(a[0],1);if(!(r<.12))return a;var b=a.slice();
+  b[2]=Math.min(N(a[2],32),Math.max(6,Math.round(r*100)));return b});
+ wrap('TorusGeometry',function(a){var R=N(a[0],1);if(!(R<.2))return a;var b=a.slice();
+  b[2]=Math.min(N(a[2],12),Math.max(5,Math.round(N(a[1],.4)*200)));b[3]=Math.min(N(a[3],48),Math.max(12,Math.round(R*120)));return b});
+ window.__LP=true;console.info('[lowpoly] ?lp active');
+})();
+</script>
 <script>THREE.ColorManagement&&(THREE.ColorManagement.enabled=false)</script>
 <script>
 /* ===== جزئیات بیشتر قطعات مهره‌ها (فقط در کیفیت «بالا») =====
    تعداد سگمنت کره/استوانه/مخروط/لاثه/تورس/کپسول موقع ساخت مهره‌ها بیشتر می‌شود. */
-window.__HQ=false;window.__MS=false;window.__UL=false;window.__MX=false;try{var _q0=localStorage.getItem('jt_gq');window.__MX=_q0==='max';window.__HQ=_q0==='high'||_q0==='master'||(_q0==='ultra'||_q0==='max');window.__MS=_q0==='high'||_q0==='master'||(_q0==='ultra'||_q0==='max');window.__UL=_q0==='master'||(_q0==='ultra'||_q0==='max')}catch(e){}
+window.__GQ=null;try{window.__GQ=localStorage.getItem('jt_gq')}catch(e){}window.__aaOf=function(q){return q==='high'?(devicePixelRatio||1)<2:(q==='master'||q==='ultra'||q==='max')};window.__HQ=false;window.__MS=false;window.__UL=false;window.__MX=false;try{var _q0=localStorage.getItem('jt_gq');window.__MX=_q0==='max';window.__HQ=_q0==='high'||_q0==='master'||(_q0==='ultra'||_q0==='max');window.__MS=_q0==='high'||_q0==='master'||(_q0==='ultra'||_q0==='max');window.__UL=_q0==='master'||(_q0==='ultra'||_q0==='max')}catch(e){}
 window.__TXMAX=function(q){return q==='high'?2:(q==='master'||(q==='ultra'||q==='max'))?8:1};window.__TXDEF=function(q){return q==='max'?8:q==='high'?2:(q==='master'||(q==='ultra'||q==='max'))?4:1};window.__TEX=1;try{var _tq=localStorage.getItem('jt_gq'),_tv=(localStorage.getItem('jt_tx')||'').split(':'),_tn=+_tv[1];window.__TEX=(_tv[0]===_tq&&[1,2,4,8].indexOf(_tn)>=0&&_tn<=window.__TXMAX(_tq))?_tn:window.__TXDEF(_tq)}catch(e){}
 window.__BDK=function(){return window.__UL?.3:window.__MS?.45:window.__HQ?.6:.8};window.__GD=false;window.__FXQ=1;try{var _q=localStorage.getItem('jt_gq');window.__FXQ=((_q==='ultra'||_q==='max')||_q==='master')?2:_q==='high'?1.5:.3}catch(e){}
 (function(){
- var D=function(v,d,k,c){var X=window.__UL?2:window.__MS?1.5:1;v=(v==null?d:v);return Math.min(Math.round(c*X),Math.max(v,Math.round(v*k*X)))};
+ var F=function(r,r0){r=+r;return r>0?Math.min(1,r/r0):1};
+ var D=function(v,d,k,c,f){var q=window.__GQ,X=(q==='ultra'||q==='max')?2:q==='master'?1.25:q==='high'?.75:(window.__UL?2:window.__MS?.75:1);v=(v==null?d:v);f=f==null?1:f;var m=Math.max(1,k*X),e=1+(m-1)*f;return Math.min(Math.round(c*X),Math.max(v,Math.round(v*e)))};
  var wrap=function(name,fn){var B=THREE[name];if(!B)return;
   var C=class extends B{constructor(){var a=[].slice.call(arguments);if(window.__GD&&window.__HQ)a=fn(a);super(...a)}};
   Object.defineProperty(C,'name',{value:name});THREE[name]=C};
- wrap('SphereGeometry',function(a){a[1]=D(a[1],32,2,96);a[2]=D(a[2],16,2,72);return a});
- wrap('CylinderGeometry',function(a){a[3]=D(a[3],32,2,48);return a});
- wrap('ConeGeometry',function(a){a[2]=D(a[2],32,2,48);return a});
- wrap('LatheGeometry',function(a){a[1]=D(a[1],12,1.6,96);return a});
- wrap('TorusGeometry',function(a){a[2]=D(a[2],12,1.6,32);a[3]=D(a[3],48,1.6,96);return a});
- wrap('CapsuleGeometry',function(a){a[2]=D(a[2],4,2,12);a[3]=D(a[3],8,2,24);return a});
+ wrap('SphereGeometry',function(a){var f=F(a[0],.25);a[1]=D(a[1],32,2,96,f);a[2]=D(a[2],16,2,72,f);return a});
+ wrap('CylinderGeometry',function(a){a[3]=D(a[3],32,2,48,F(Math.max(a[0]==null?1:a[0],a[1]==null?1:a[1]),.25));return a});
+ wrap('ConeGeometry',function(a){a[2]=D(a[2],32,2,48,F(a[0],.25));return a});
+ wrap('LatheGeometry',function(a){var r=0;try{(a[0]||[]).forEach(function(p){if(p.x>r)r=p.x})}catch(e){}a[1]=D(a[1],12,1.6,96,r?F(r,.25):1);return a});
+ wrap('TorusGeometry',function(a){a[2]=D(a[2],12,1.6,32,F(a[1]==null?.4:a[1],.06));a[3]=D(a[3],48,1.6,96,F(a[0],.25));return a});
+ wrap('CapsuleGeometry',function(a){var f=F(a[0],.25);a[2]=D(a[2],4,2,12,f);a[3]=D(a[3],8,2,24,f);return a});
 })();
 </script>
 <style>
@@ -836,11 +856,11 @@ function plate(x,name,num,frac,col,sel,barCol){
  x.direction='ltr';x.textAlign='right';x.font='700 56px '+FONT;x.fillStyle='#fff';x.fillText(num,px+pw-pad,cy+2)}
 
 function initScene(){
- renderer=new THREE.WebGLRenderer({canvas:cv,antialias:(function(){try{var q=localStorage.getItem('jt_gq');return q==='high'||q==='master'||q==='ultra'||q==='max'}catch(e){return false}})(),powerPreference:'high-performance'});
+ renderer=new THREE.WebGLRenderer({canvas:cv,antialias:(function(){try{return window.__aaOf(localStorage.getItem('jt_gq'))}catch(e){return false}})(),powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.useLegacyLights=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  scene=new THREE.Scene();scene.background=new THREE.Color(0x2a1d13);scene.fog=new THREE.Fog(0x2a1d13,28,48);
- camera=new THREE.PerspectiveCamera(38,1,.5,100);clock=new THREE.Clock();raycaster=new THREE.Raycaster();
+ camera=new THREE.PerspectiveCamera(38,1,.5,100);clock=new THREE.Clock();raycaster=new THREE.Raycaster();raycaster.layers.enable(30);
  scene.add(new THREE.HemisphereLight(0xfff1dc,0x3a3128,.7));
  const sun=new THREE.DirectionalLight(0xffeccc,.8);sun.position.set(-4,16,16);sun.castShadow=true;sun.shadow.mapSize.set(512,512);
  Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:50});sun.target.position.copy(CTR);scene.add(sun,sun.target);
@@ -853,7 +873,13 @@ function initScene(){
  for(let c=0;c<COLS;c++){tiles[c]=[];for(let r=0;r<ROWS;r++){
   const mat=new THREE.MeshStandardMaterial({color:(c+r)%2?0x17130f:0x1c1713,roughness:.85,emissive:0x000000});
   const m=new THREE.Mesh(GEO.tile,mat);m.position.set(CELL_X(c),-.17,CELL_Z(c,r));m.receiveShadow=true;m.userData={c,r};scene.add(m);tiles[c][r]=m;pickables.push(m);
-  const bd=new THREE.Mesh(bdGeo,bdMat);bd.position.set(CELL_X(c),.012,CELL_Z(c,r));scene.add(bd)}}
+  }}
+ {const pa=bdGeo.attributes.position,na=bdGeo.attributes.normal,ua=bdGeo.attributes.uv,ix=bdGeo.index,vc=pa.count,ic=ix.count,n=COLS*ROWS,P=new Float32Array(vc*3*n),Nn=new Float32Array(vc*3*n),Uv=new Float32Array(vc*2*n),I=new Uint32Array(ic*n);let k=0;
+  for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){const ox=CELL_X(c),oz=CELL_Z(c,r),vo=k*vc;
+   for(let i=0;i<vc;i++){const j=vo+i;P[j*3]=pa.getX(i)+ox;P[j*3+1]=pa.getY(i)+.012;P[j*3+2]=pa.getZ(i)+oz;Nn[j*3]=na.getX(i);Nn[j*3+1]=na.getY(i);Nn[j*3+2]=na.getZ(i);Uv[j*2]=ua.getX(i);Uv[j*2+1]=ua.getY(i)}
+   for(let i=0;i<ic;i++)I[k*ic+i]=ix.getX(i)+vo;k++}
+  const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P,3));bg.setAttribute('normal',new THREE.BufferAttribute(Nn,3));bg.setAttribute('uv',new THREE.BufferAttribute(Uv,2));bg.setIndex(new THREE.BufferAttribute(I,1));
+  scene.add(new THREE.Mesh(bg,bdMat))}
  ringMesh=new THREE.Mesh(new THREE.RingGeometry(.8,.95,6,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff}));ringMesh.position.y=.03;ringMesh.visible=false;scene.add(ringMesh);
  stGroup=new THREE.Group();scene.add(stGroup);
  resize();loop();
@@ -1000,6 +1026,39 @@ GX.pal=M=>{const C=GX.c,D=THREE.DoubleSide;return{
  gem:c=>M(C(c),{roughness:.06,metalness:.35,clearcoat:1,clearcoatRoughness:.05}),
  wood:()=>M(0xffffff,{map:GX.wood(),roughness:.45,clearcoat:.5,clearcoatRoughness:.3})}};
 /* پروفایل [شعاع،ارتفاع] از پایین به بالا؛ n=تعداد چین، a=عمق چین */
+/* بهینه‌سازی اسکین بعد از ساخت: (۱) قطعه‌های بستهٔ DoubleSide فقط یک‌رو کشیده می‌شوند (۲) متریال‌های کاملاً یکسان یکی می‌شوند تا ادغام مش‌ها Draw Call کمتری بدهد */
+GX.opt=function(fig,mats,n0){
+ var TAU=Math.PI*2-1e-3,PI=Math.PI-1e-3;
+ function closed(g){var t=g&&g.type,p=(g&&g.parameters)||{};
+  if(t==='BoxGeometry'||t==='OctahedronGeometry'||t==='IcosahedronGeometry'||t==='DodecahedronGeometry'||t==='TetrahedronGeometry'||t==='CapsuleGeometry')return true;
+  if(t==='SphereGeometry')return (p.phiLength==null||p.phiLength>=TAU)&&(p.thetaLength==null||p.thetaLength>=PI);
+  if(t==='CylinderGeometry'||t==='ConeGeometry')return !p.openEnded&&(p.thetaLength==null||p.thetaLength>=TAU);
+  if(t==='TorusGeometry')return p.arc==null||p.arc>=TAU;
+  return false}
+ var info=new Map();
+ fig.traverse(function(o){if(!o.isMesh||Array.isArray(o.material))return;var m=o.material,r=info.get(m);if(!r){r={c:true};info.set(m,r)}if(r.c&&!closed(o.geometry))r.c=false});
+ info.forEach(function(r,m){if(r.c&&m.side===THREE.DoubleSide&&!m.transparent){m.side=THREE.FrontSide;m.shadowSide=THREE.DoubleSide}});
+ function sigOf(m){
+  if(m.transparent||m.visible===false||m.isShaderMaterial)return null;
+  var e=m.emissive;if(e&&(e.r||e.g||e.b))return null;
+  var u=m.userData||{};for(var k0 in u)if(k0!=='nt')return null;
+  var parts=[m.type,'nt='+u.nt],ks=Object.keys(m).sort();
+  for(var i=0;i<ks.length;i++){var key=ks[i];
+   if(key==='uuid'||key==='id'||key==='name'||key==='version'||key==='_version'||key==='userData')continue;
+   var v=m[key],t=typeof v;
+   if(v==null||t==='number'||t==='boolean'||t==='string')parts.push(key+'='+v);
+   else if(t==='function')return null;
+   else if(v.isColor)parts.push(key+'='+v.getHex());
+   else if(v.isTexture)parts.push(key+'='+v.uuid);
+   else if(Array.isArray(v)){if(v.length)return null}
+   else if(v.isVector2||v.isVector3)parts.push(key+'='+v.toArray().join(','));
+   else{try{parts.push(key+'='+JSON.stringify(v))}catch(err){return null}}}
+  return parts.join('|')}
+ var canon=new Map(),rep=new Map();
+ for(var i=n0;i<mats.length;i++){var m=mats[i],sg=sigOf(m);if(sg===null)continue;var c=canon.get(sg);if(!c)canon.set(sg,m);else rep.set(m,c)}
+ if(!rep.size)return;
+ fig.traverse(function(o){if(o.isMesh&&!Array.isArray(o.material)){var c=rep.get(o.material);if(c)o.material=c}});
+ for(var j=mats.length-1;j>=n0;j--){if(rep.has(mats[j])){try{mats[j].dispose()}catch(err){}mats.splice(j,1)}}};
 GX.lathe=(p,seg,n,a)=>{const g=new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(q[0],q[1])),seg||40),P=g.attributes.position;
  if(n)for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),f=1+a*Math.sin(n*Math.atan2(z,x));P.setX(i,x*f);P.setZ(i,z*f)}
  g.computeVertexNormals();return g};
@@ -1025,13 +1084,142 @@ GX.head=(G,M,o)=>{const p=new THREE.Vector3(0,o.y,0),h=new THREE.Mesh(new THREE.
  const f=new THREE.Mesh(new THREE.SphereGeometry(o.r*(o.nat?1.008:1.004),28,20,Math.PI/2-.5,1,1.07,1),M(0xffffff,{map:(o.nat?GX.faceN:GX.face)(o),roughness:o.nat?.6:.65,polygonOffset:!!o.nat,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));f.position.copy(p);G.add(f);
  [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8).scale(.5,1,.8),h.material);e.position.set(s*o.r*.97,o.y-.02,0);G.add(e)})};
 GX.anim=(G,fn)=>GX.A.push({G,fn,ph:Math.random()*6.28});
+
+/* ===== GX.gpuCape — شبیه‌سازی شنل روی GPU (vertex shader) =====
+ به‌جای اینکه هر فریم روی CPU همهٔ رأس‌ها جابه‌جا و نرمال‌ها دوباره ساخته بشن، همون فرمول
+ (z = f(x,y,t)) داخل vertex shader حساب می‌شه و CPU فقط uT.value=t رو می‌ده.
+ فرمول و نرمال تحلیلی دقیقاً معادل کد قدیمی‌اند (شنل Plane با 1.12 ارتفاع و .98 عرض). */
+GX.gpuCape=function(meshes){
+ var uT={value:0};
+ meshes.forEach(function(m){
+  m.userData.keep=1; /* ادغام‌کنندهٔ GX.MG نباید این را «ثابت» فرض کند چون هندسه‌اش دیگر تغییر نمی‌کند */
+  var mat=m.material;
+  mat.onBeforeCompile=function(sh){
+   sh.uniforms.uT=uT;
+   sh.vertexShader=sh.vertexShader
+    .replace('#include <common>','#include <common>\nuniform float uT;')
+    .replace('#include <beginnormal_vertex>',
+     'float gk=-position.y/1.12;float gph=position.y*7.+uT*2.2+position.x*3.;\n'+
+     'float gxn=position.x/.49;\n'+
+     'float gz=.07*gxn*gxn*(1.-gk*.4)-.1*gk*gk+.035*sin(gph)*gk;\n'+
+     'float gdx=.14*position.x/(.49*.49)*(1.-gk*.4)+.105*cos(gph)*gk;\n'+
+     'float gdy=.07*gxn*gxn*(.4/1.12)+.2*gk/1.12+.035*(7.*cos(gph)*gk-sin(gph)/1.12);\n'+
+     'vec3 objectNormal=normalize(vec3(-gdx,-gdy,1.));\n'+
+     '#ifdef USE_TANGENT\nvec3 objectTangent=vec3(tangent.xyz);\n#endif')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.z=gz;')};
+  mat.customProgramCacheKey=function(){return 'gxcape1'};
+  mat.needsUpdate=true});
+ return uT};
 GX.up=o=>{while(o){if(o===scene)return true;o=o.parent}return false};
 GX.idle=true;try{GX.idle=localStorage.getItem('jt_idle')!=='0'}catch(e){}
 GX.wrapAct=G=>{const U=G.userData;if(U.__aw)return;U.__aw=1;for(const k of Object.keys(U)){const o=U[k];if(o&&typeof o==='object'&&Object.getPrototypeOf(o)===Object.prototype){for(const f of Object.keys(o)){if(typeof o[f]==='function'){const fn=o[f];o[f]=function(){U.act=performance.now();return fn.apply(this,arguments)}}}}}};
+
+/* ===== GX.bake — بیک‌کردن کامل انیمیشن بیکار (شبیه GIF) =====
+ • فریم‌ها هنگام بیکاریِ واقعی ضبط می‌شوند (fn با زمان ساختگی اجرا نمی‌شود، پس فنر/زمان‌بندی خراب نمی‌شود).
+ • حلقه GX.BN اسلات دارد؛ هر اسلات اولین‌بار که زنده اجرا شد ضبط می‌شود. بعد از پر شدن، فقط پخش (با درون‌یابی) و بدون اجرای fn.
+ • فقط گره‌ها/رأس‌ها/نرمال‌هایی که واقعاً تغییر می‌کنند ذخیره می‌شوند (تشخیص خودکار).
+ • دادهٔ بیک بین همهٔ مهره‌های هم‌نوع (userData.bkKey) مشترک است؛ هر مهره فقط فاز خودش را دارد.
+ • درز حلقه: ۱۵٪ آخر فریم‌ها به ابتدای حلقه کراس‌فید می‌شوند تا پرش نباشد.
+ • حمله/حرکت (act/mov) → برگشت به حالت زنده. خاموش: ?nobake | فریم: ?bn=24 | طول حلقه: ?bt=6 | گزارش: GX.bakeReport() */
+GX.bakeOn=!/[?&]nobake/.test(location.search);
+GX.BN=+((/[?&]bn=(\d+)/.exec(location.search)||[])[1]||24);
+GX.BT=+((/[?&]bt=([\d.]+)/.exec(location.search)||[])[1]||6);
+GX.BK={};GX.bakeN=0;GX.bakeBytes=0;
+const _bkQ=new THREE.Quaternion();
+GX.bakeNew=function(a){
+ const G=a.G,nodes=[];G.traverse(o=>nodes.push(o));
+ const vm=nodes.filter(o=>o.isMesh&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position&&o.geometry.attributes.position.array instanceof Float32Array);
+ let vs=0;vm.forEach(m=>vs+=m.geometry.attributes.position.array.length);
+ const key=G.userData.bkKey,sig=key?key+'|'+nodes.length+'|'+vm.length+'|'+vs:null;
+ a.nd=nodes;a.vm=vm;
+ if(sig&&GX.BK[sig]){a.bk=GX.BK[sig];return}
+ const bk={N:GX.BN,T:GX.BT,fr:new Array(GX.BN).fill(null),got:0,done:false,L:nodes.length,VL:vm.length,dyn:null,hasN:vm.map(m=>!!m.geometry.attributes.normal),users:0};
+ if(sig)GX.BK[sig]=bk;a.bk=bk};
+GX.bakeSnap=function(a,bk){
+ const n=a.nd,L=n.length,A=new Float32Array(L*10);
+ for(let i=0;i<L;i++){const o=n[i],p=o.position,q=o.quaternion,s=o.scale,j=i*10;
+  A[j]=p.x;A[j+1]=p.y;A[j+2]=p.z;A[j+3]=q.x;A[j+4]=q.y;A[j+5]=q.z;A[j+6]=q.w;A[j+7]=s.x;A[j+8]=s.y;A[j+9]=s.z}
+ const v=[],nm=[];
+ for(let m=0;m<bk.VL;m++){
+  if(bk.dyn&&!bk.dyn[m]){v.push(null);nm.push(null);continue}
+  const at=a.vm[m].geometry.attributes;v.push(at.position.array.slice());
+  nm.push(bk.hasN[m]&&at.normal?at.normal.array.slice():null)}
+ return {n:A,v,nm}};
+const _bkDf=(A,B,st)=>{for(let k=0;k<A.length;k+=st)if(Math.abs(A[k]-B[k])>1e-6)return true;return false};
+GX.bakePrune=function(bk){ /* بعد از ۳ فریم: مش‌های ثابت را کنار بگذار تا حافظه هدر نرود */
+ const F=bk.fr.filter(Boolean);bk.dyn=[];
+ for(let m=0;m<bk.VL;m++){let d=false;for(let f=1;f<F.length&&!d;f++)if(_bkDf(F[0].v[m],F[f].v[m],5))d=true;
+  bk.dyn.push(d);if(!d)F.forEach(f=>{f.v[m]=null;f.nm[m]=null})}};
+GX.bakeFinish=function(bk){
+ const F=bk.fr,L=bk.L,N=bk.N,dn=[],dv=[];
+ for(let i=0;i<L;i++){let ch=false;const j=i*10;
+  for(let f=1;f<N&&!ch;f++)for(let k=0;k<10;k++)if(Math.abs(F[f].n[j+k]-F[0].n[j+k])>1e-6){ch=true;break}
+  if(ch)dn.push(i)}
+ for(let m=0;m<bk.VL;m++)if(bk.dyn[m])dv.push(m);
+ const pf=F.map(f=>{const n=new Float32Array(dn.length*10);dn.forEach((i,r)=>{for(let k=0;k<10;k++)n[r*10+k]=f.n[i*10+k]});
+  return {n,v:dv.map(m=>f.v[m]),nm:dv.map(m=>f.nm[m])}});
+ /* نرمال‌ها فقط اگر واقعاً تغییر می‌کنند */
+ const nvar=dv.map((m,r)=>{const A=pf[0].nm[r];if(!A)return false;for(let f=1;f<N;f++)if(_bkDf(A,pf[f].nm[r],5))return true;return false});
+ pf.forEach(f=>f.nm=f.nm.map((x,r)=>nvar[r]?x:null));
+ /* کراس‌فید درز حلقه: K فریم آخر به K فریم اول */
+ const K=Math.max(1,Math.round(N*.15)),src=pf.slice(0,K).map(f=>({n:f.n.slice(),v:f.v.map(x=>x.slice()),nm:f.nm.map(x=>x&&x.slice())}));
+ for(let j=0;j<K;j++){const i=N-K+j,w=(j+1)/(K+1),f=pf[i],s=src[j];
+  for(let k=0;k<f.n.length;k++)f.n[k]+=(s.n[k]-f.n[k])*w;
+  for(let r=0;r<dn.length;r++){const o=r*10+3;const l=Math.hypot(f.n[o],f.n[o+1],f.n[o+2],f.n[o+3])||1;for(let k=0;k<4;k++)f.n[o+k]/=l}
+  f.v.forEach((x,r)=>{const y=s.v[r];for(let k=0;k<x.length;k++)x[k]+=(y[k]-x[k])*w});
+  f.nm.forEach((x,r)=>{if(!x)return;const y=s.nm[r];for(let k=0;k<x.length;k++)x[k]+=(y[k]-x[k])*w})}
+ bk.dn=dn;bk.dv=dv;bk.pf=pf;bk.fr=null;bk.done=true;
+ let by=0;pf.forEach(f=>{by+=f.n.byteLength;f.v.forEach(x=>by+=x.byteLength);f.nm.forEach(x=>{if(x)by+=x.byteLength})});
+ bk.bytes=by;GX.bakeBytes+=by;GX.bakeN++};
+GX.bakePlay=function(a,bk,t){
+ const N=bk.N,x=((t/bk.T*N)%N+N)%N,i0=x|0,i1=(i0+1)%N,w=x-i0,A=bk.pf[i0],B=bk.pf[i1],dn=bk.dn,nd=a.nd,an=A.n,bn=B.n;
+ for(let r=0;r<dn.length;r++){const o=nd[dn[r]],j=r*10;
+  o.position.set(an[j]+(bn[j]-an[j])*w,an[j+1]+(bn[j+1]-an[j+1])*w,an[j+2]+(bn[j+2]-an[j+2])*w);
+  o.quaternion.set(an[j+3],an[j+4],an[j+5],an[j+6]);_bkQ.set(bn[j+3],bn[j+4],bn[j+5],bn[j+6]);o.quaternion.slerp(_bkQ,w);
+  o.scale.set(an[j+7]+(bn[j+7]-an[j+7])*w,an[j+8]+(bn[j+8]-an[j+8])*w,an[j+9]+(bn[j+9]-an[j+9])*w);
+  o.matrixWorldNeedsUpdate=true}
+ for(let r=0;r<bk.dv.length;r++){const at=a.vm[bk.dv[r]].geometry.attributes,pa=at.position,ar=pa.array,u=A.v[r],v=B.v[r];
+  for(let k=0;k<ar.length;k++)ar[k]=u[k]+(v[k]-u[k])*w;pa.needsUpdate=true;
+  const nu=A.nm[r];if(nu&&at.normal){const nv=B.nm[r],na=at.normal.array;for(let k=0;k<na.length;k++)na[k]=nu[k]+(nv[k]-nu[k])*w;at.normal.needsUpdate=true}}};
+/* true: این فریم پخش شد و fn نباید اجرا شود */
+GX.bakeStep=function(a,t,hot){
+ if(!GX.bakeOn||a.nobake||hot)return false;
+ if(!a.bk){GX.bakeNew(a)}
+ const bk=a.bk;
+ if(bk.done){ if(a.chk!==1){a.chk=1;/* اعتبارسنجی ساختار با دادهٔ مشترک */
+   if(a.nd.length!==bk.L||a.vm.length!==bk.VL){a.nobake=true;return false}}
+  GX.bakePlay(a,bk,t);return true}
+ const i=((t/bk.T*bk.N)|0)%bk.N;a.rec=bk.fr[i]?-1:i;return false};
+GX.bakeAfter=function(a){
+ if(a.rec===undefined||a.rec<0||!a.bk||a.bk.done)return;
+ const bk=a.bk;if(bk.fr[a.rec]){a.rec=-1;return}
+ if(a.nd.length!==bk.L||a.vm.length!==bk.VL){a.nobake=true;return}
+ bk.fr[a.rec]=GX.bakeSnap(a,bk);bk.got++;a.rec=-1;
+ if(bk.got===3&&!bk.dyn)GX.bakePrune(bk);
+ if(bk.got>=bk.N)GX.bakeFinish(bk)};
+GX.bakeReport=function(){const r=Object.keys(GX.BK).map(k=>{const b=GX.BK[k];return {key:k,done:b.done,frames:b.got+'/'+b.N,nodes:b.dn&&b.dn.length,vmeshes:b.dv&&b.dv.length,MB:b.bytes?+(b.bytes/1048576).toFixed(2):0}});
+ console.info('[GX.bake] '+GX.bakeN+' بیک آماده، '+(GX.bakeBytes/1048576).toFixed(1)+' MB');console.table(r);return r};
 GX.tick=t=>{const idle=GX.idle!==false,now=performance.now();for(let i=GX.A.length-1;i>=0;i--){const a=GX.A[i];if(!GX.up(a.G)){if(a.G.userData.seen)GX.A.splice(i,1);continue}a.G.userData.seen=1;
  let vis=a.G;while(vis&&vis!==scene){if(vis.visible===false)break;vis=vis.parent}if(vis!==scene)continue;
  if(!idle){GX.wrapAct(a.G);{const e=a.G.matrixWorld.elements;if(a.px!==undefined&&Math.abs(e[12]-a.px)+Math.abs(e[14]-a.pz)>.003)a.G.userData.mov=now;a.px=e[12];a.pz=e[14]}if((a.w||0)>=8&&now-(a.G.userData.act||0)>3000&&now-(a.G.userData.mov||0)>1000)continue;a.w=(a.w||0)+1}
- a.fn(t+a.ph)}};
+ /* --- LOD انیمیشن + بیک: مهره‌ای که کاری نمی‌کند و تکان نمی‌خورد یا فریم بیک‌شده پخش می‌کند یا کم‌دفعه‌تر آپدیت می‌شود --- */
+ a.rec=-1;
+ if(GX.lodOn||GX.bakeOn){GX.wrapAct(a.G);const U=a.G.userData,e=a.G.matrixWorld.elements;
+  if(a.lx!==undefined&&Math.abs(e[12]-a.lx)+Math.abs(e[14]-a.lz)>.003)U.mov=now;a.lx=e[12];a.lz=e[14];
+  const hot=now-(U.act||0)<2500||now-(U.mov||0)<800;
+  if(GX.bakeStep(a,t+a.ph,hot))continue;
+  if(GX.lodOn&&!hot&&GX.lod>1&&((GX.fr+i)%GX.lod)!==0)continue}
+ a.fn(t+a.ph);GX.bakeAfter(a)}};
+/* ===== کنترل‌کنندهٔ خودکار بار انیمیشن =====
+ میانگین هزینهٔ انیمیشن‌ها (ms در هر فریم) اندازه‌گیری می‌شود؛ اگر از بودجه بیشتر بود، مهره‌های «بیکار» کندتر آپدیت می‌شوند
+ (lod=2 یعنی یک‌فریم‌درمیون، 3 یعنی هر سه فریم) و اگر بار کم شد برمی‌گردد. مهرهٔ فعال (حمله/حرکت) همیشه هر فریم آپدیت می‌شود.
+ خاموش‌کردن: ?nolod  |  قفل روی یک مقدار: ?lod=2  |  بودجه (ms): ?bud=1.5 */
+GX.lodOn=!/[?&]nolod/.test(location.search);GX.lod=1;GX.fr=0;GX.aMs=0;
+GX.bud=+((/[?&]bud=([\d.]+)/.exec(location.search)||[])[1]||2);
+GX.lodFix=+((/[?&]lod=(\d)/.exec(location.search)||[])[1]||0);if(GX.lodFix)GX.lod=GX.lodFix;
+{const _tk=GX.tick;GX.tick=t=>{const a=performance.now();GX.fr++;_tk(t);GX.aMs+=(performance.now()-a-GX.aMs)*.05;
+ if(GX.lodOn&&!GX.lodFix&&GX.fr%30===0){if(GX.aMs>GX.bud&&GX.lod<3)GX.lod++;else if(GX.aMs<GX.bud*.45&&GX.lod>1)GX.lod--}}}
+
 /* ===== GX.MG — ادغام هندسی خودکار قطعات مهره‌ها (کاهش Draw Call) =====
  هر مهره از ده‌ها/صدها Mesh جدا ساخته شده و هر Mesh یک Draw Call است. این ماژول قطعاتی را که «ثابت» هستند
  (در انیمیشن‌ها هیچ‌وقت تکان نمی‌خورند) پس از چند فریم تشخیص می‌دهد و آن‌هایی را که متریال مشترک دارند به یک Mesh تبدیل می‌کند.
@@ -1055,7 +1243,7 @@ GX.MG=(function(){
   if(c.onBeforeRender!==OBR||c.onAfterRender!==OAR||c.customDepthMaterial||c.customDistanceMaterial)return false;
   const m=c.material,g=c.geometry;
   if(!m||Array.isArray(m)||!g||m.transparent||m.visible===false||m.isShaderMaterial)return false;
-  if(g.groups&&g.groups.length)return false;
+  if(!SKIN&&g.groups&&g.groups.length)return false; /* با متریال تکی، groups اثری ندارد */
   if(g.morphAttributes&&Object.keys(g.morphAttributes).length)return false;
   if(g.drawRange&&(g.drawRange.start!==0||g.drawRange.count!==Infinity))return false;
   const a=g.attributes;if(!a.position)return false;
@@ -1105,6 +1293,9 @@ GX.MG=(function(){
    if(ch){D[i]=1;r.reg.add(r.paths[i]);nf++}}
   if(nf)r.rn=r.reg.size;
   return nf}
+
+ /* در حالت اسکینی فقط تغییر هندسه/متریال مهم است؛ حرکت قطعه مشکلی ندارد */
+ function scanGeo(r){r.nodes.forEach((n,i)=>{if(r.Vr[i]===-1)return;const a=n.geometry&&n.geometry.attributes.position;if(!a||n.geometry!==r.Gm[i]||n.material!==r.Mt[i]||a.version!==r.Vr[i])r.D[i]=1})}
 
  /* ---- ساخت Meshهای ادغام‌شده ---- */
  function doMerge(r){
@@ -1158,8 +1349,80 @@ GX.MG=(function(){
   r.n1=made;r.state=1;r.pend=0;
   if(MG.log&&made)console.info('[GX.MG] '+r.key+': '+hidden+' mesh → '+made+' (متحرک: '+D.reduce((s,v)=>s+v,0)+' گره)')}
 
+ /* ===== ادغام اسکینی: قطعات متحرک هم در یک Draw Call =====
+  هر قطعه یک «استخوان» است و ماتریس خودش را هر فریم می‌دهد؛ کد انیمیشن‌ها تغییری نمی‌کند.
+  قطعهٔ اصلی فقط به لایهٔ ۳۰ می‌رود (دیده نمی‌شود ولی قابل لمس است). به‌صورت پیش‌فرض روشن است (تست: FPS از ۴۰–۵۰ به ۱۰۰+ رسید)؛ برای خاموش‌کردن: ?noskin */
+ const SKIN=!/[?&]noskin(?:&|$|=)/.test(location.search),HIDE=1<<30,ZERO=new M4().set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),I4=new M4();
+ if(SKIN){
+  /* نرمال درست برای مقیاس غیریکنواخت یا آینه‌ای (ماتریس همسازه) */
+  THREE.ShaderChunk.skinnormal_vertex=`#ifdef USE_SKINNING
+  mat4 skinMatrix=skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW;
+  mat3 sm=mat3(bindMatrixInverse*skinMatrix*bindMatrix);
+  mat3 cof=mat3(cross(sm[1],sm[2]),cross(sm[2],sm[0]),cross(sm[0],sm[1]));
+  float sdet=dot(sm[0],cof[0]);
+  vec3 sn=cof*objectNormal*(sdet<0.0?-1.0:1.0);
+  objectNormal=dot(sn,sn)>0.0?normalize(sn):objectNormal;
+  #ifdef USE_TANGENT
+  objectTangent=sm*objectTangent;
+  #endif
+#endif`}
+ function release(p){if(p.on){p.on=0;p.mesh.layers.mask=1}p.bone.matrixWorld.copy(ZERO)}
+ function updateBones(r){
+  for(const p of r.parts){
+   if(!p.on)continue;
+   const c=p.mesh,a=c.geometry.attributes.position;
+   /* هندسه یا متریال عوض شد: این قطعه از ادغام بیرون می‌رود و جداگانه رسم می‌شود */
+   if(c.geometry!==p.g||c.material!==p.m||a.version!==p.v){release(p);continue}
+   let o=c,vis=true;while(o&&o!==r.fig){if(!o.visible)vis=false;o=o.parent}
+   if(!o){release(p);continue}
+   p.bone.matrixWorld.copy(vis?c.matrixWorld:ZERO)}}
+ function doSkin(r){
+  r.fig.updateWorldMatrix(true,true);
+  const inv=r.fig.matrixWorld.clone().invert(),groups=new Map(),perMat=new Map();
+  r.fig.traverse(c=>{
+   if(c===r.fig||!eligible(c))return;
+   const i=r.idx.get(c);if(i===undefined||r.D[i])return;
+   const a=c.geometry.attributes,key=c.material.uuid+'|'+(c.castShadow?1:0)+(c.receiveShadow?1:0)+'|'+(a.normal?1:0)+(a.uv?1:0)+(a.color?a.color.itemSize:0);
+   let G=groups.get(key);if(!G){G={mat:c.material,cs:c.castShadow,rs:c.receiveShadow,items:[]};groups.set(key,G)}
+   G.items.push(c);perMat.set(c.material,(perMat.get(c.material)||0)+1)});
+  const bones=[],parts=[];let made=0;const list=[];
+  groups.forEach(G=>{if(perMat.get(G.mat)>1)list.push(G)});
+  const built=list.map(G=>{
+   let V=0,I=0;G.items.forEach(c=>{const g=c.geometry;V+=g.attributes.position.count;I+=g.index?g.index.count:g.attributes.position.count});
+   const f=G.items[0].geometry.attributes,hasN=!!f.normal,hasU=!!f.uv,cs=f.color?f.color.itemSize:0;
+   const P=new Float32Array(V*3),Nn=hasN?new Float32Array(V*3):null,U=hasU?new Float32Array(V*2):null,C=cs?new Float32Array(V*cs):null,
+    X=V>65535?new Uint32Array(I):new Uint16Array(I),SI=new Uint16Array(V*4),SW=new Float32Array(V*4);
+   let vo=0,io=0;
+   G.items.forEach(c=>{
+    const g=c.geometry,a=g.attributes,cnt=a.position.count,b=bones.length,bone={matrixWorld:new M4()};
+    bones.push(bone);parts.push({mesh:c,bone,g,m:c.material,v:a.position.version,on:1});
+    const flip=inv.clone().multiply(c.matrixWorld).determinant()<0;
+    P.set(a.position.array.subarray(0,cnt*3),vo*3);
+    if(hasN)Nn.set(a.normal.array.subarray(0,cnt*3),vo*3);
+    if(hasU)U.set(a.uv.array.subarray(0,cnt*2),vo*2);
+    if(cs)C.set(a.color.array.subarray(0,cnt*cs),vo*cs);
+    for(let k=0;k<cnt;k++){SI[(vo+k)*4]=b;SW[(vo+k)*4]=1}
+    const ia=g.index&&g.index.array,n=ia?g.index.count:cnt;
+    for(let k=0;k<n;k+=3){const x=ia?ia[k]:k,y=ia?ia[k+1]:k+1,z=ia?ia[k+2]:k+2;X[io++]=x+vo;X[io++]=(flip?z:y)+vo;X[io++]=(flip?y:z)+vo}
+    vo+=cnt});
+   const geo=new THREE.BufferGeometry(),at=(n,d,s)=>geo.setAttribute(n,new THREE.BufferAttribute(d,s));
+   at('position',P,3);if(hasN)at('normal',Nn,3);if(hasU)at('uv',U,2);if(cs)at('color',C,cs);at('skinIndex',SI,4);at('skinWeight',SW,4);
+   geo.setIndex(new THREE.BufferAttribute(X,1));
+   return{G,geo}});
+  if(built.length){
+   const sk=new THREE.Skeleton(bones,bones.map(()=>new M4())),up=sk.update;
+   r.parts=parts;r.sk=sk;sk.update=function(){updateBones(r);up.call(this)};
+   built.forEach(({G,geo})=>{
+    const mm=new THREE.SkinnedMesh(geo,G.mat);mm.bind(sk,I4);mm.frustumCulled=false;mm.castShadow=G.cs;mm.receiveShadow=G.rs;mm.userData.gxm=1;mm.raycast=function(){};
+    r.fig.add(mm);r.mer.push(mm);made++});
+   parts.forEach(p=>{p.mesh.layers.mask=HIDE})}
+  r.n1=made;r.state=1;r.pend=0;
+  if(MG.log&&made)console.info('[GX.MG skin] '+r.key+': '+parts.length+' mesh → '+made)}
+
  /* ---- برگرداندن به حالت اولیه ---- */
  function unmerge(r){
+  if(r.parts){r.parts.forEach(release);r.parts=null}
+  if(r.sk){r.sk.dispose();r.sk=null}
   r.mer.forEach(m=>{if(m.parent)m.parent.remove(m);m.geometry.dispose()});
   r.hid.forEach(i=>{r.nodes[i].visible=true;r.E[i]=1});
   r.mer=[];r.hid=[];r.n1=0}
@@ -1169,6 +1432,7 @@ GX.MG=(function(){
  function step(r){
   if(r.f===0){snapshot(r);r.f=1;return}
   r.f++;
+  if(SKIN){if(r.state===0){scanGeo(r);if(r.f>=WARM&&!r.pend){r.pend=1;MG.q.push(r)}}return}
   const nf=scan(r),sa=r.rn!==r.reg.size?sync(r):false;
   if(r.state===0){if(r.f>=WARM&&!r.pend){r.pend=1;MG.q.push(r)}}
   else if(r.state===1){
@@ -1191,10 +1455,10 @@ GX.MG=(function(){
   }
   /* هر فریم حداکثر یک مهره ادغام می‌شود تا هنگام شروع بازی پرش (hitch) نداشته باشد */
   while(MG.q.length){const r=MG.q.shift();if(!r.alive||!GX.up(r.fig)){r.pend=0;continue}
-   try{doMerge(r)}catch(e){console.warn('[GX.MG] merge',e);MG.kill(r);const i=MG.recs.indexOf(r);if(i>=0)MG.recs.splice(i,1)}
+   try{if(SKIN){scanGeo(r);doSkin(r)}else doMerge(r)}catch(e){console.warn('[GX.MG] merge',e);MG.kill(r);const i=MG.recs.indexOf(r);if(i>=0)MG.recs.splice(i,1)}
    break}};
 
- MG.report=function(){let a=0,b=0,h=0;MG.recs.forEach(r=>{a+=r.n0;b+=r.mer.length;h+=r.hid.length});
+ MG.report=function(){let a=0,b=0,h=0;MG.recs.forEach(r=>{a+=r.n0;b+=r.mer.length;h+=r.parts?r.parts.filter(p=>p.on).length:r.hid.length});
   const s='مهره‌ها: '+MG.recs.length+' | Meshهای اصلی: '+a+' | پنهان‌شده: '+h+' | جایگزین‌شده با: '+b+' | کم‌شدن Draw Call تقریباً: '+(h-b);console.log(s);return s};
  return MG})();
 
@@ -1321,7 +1585,7 @@ function gxAlice(M,team){
  const cg=new THREE.PlaneGeometry(.98,1.12,10,14);cg.translate(0,-.56,0);const cb=Float32Array.from(cg.attributes.position.array),CP=new THREE.Group();CP.position.set(0,Y+1.8,-.27);G.add(CP);
  const ce=new THREE.Mesh(cg,M(0xffffff,{map:aliceTex('cape'),roughness:.8,bumpMap:GX.weave(),bumpScale:1,side:THREE.FrontSide})),cl=new THREE.Mesh(cg,P.cloth(0x8c1020,{side:THREE.BackSide}));CP.add(ce,cl);
  [-1,1].forEach(s=>B(new THREE.SphereGeometry(.035,10,8),Au,s*.3,Y+1.78,-.25));
- const cape=t=>{const p=cg.attributes.position;for(let i=0;i<p.count;i++){const x=cb[i*3],y=cb[i*3+1],k=-y/1.12;p.setZ(i,.07*(x/.49)*(x/.49)*(1-k*.4)-.1*k*k+.035*Math.sin(y*7+t*2.2+x*3)*k)}p.needsUpdate=true;cg.computeVertexNormals()};cape(0);
+ const capeU=GX.gpuCape([ce,cl]);
  // سر، صورت، مو
  GX.head(G,M,{skin:0xf2bd9f,hi:'#f8cdb2',y:Y+2,r:.27,ex:58,i1:'#ff6a6a',i2:'#d3152b',i3:'#5a0814',lash:'#3a0610',brow:'#6b1020',sl:7,lip:'#a0504a',sm:3});
  B(S(.3,1,.82,1),Hr,0,Y+2.07,-.05);B(S(.16,1.5,.6,.6),Hr,0,Y+2.18,.2);
@@ -1333,7 +1597,7 @@ function gxAlice(M,team){
  B(new THREE.TorusGeometry(.32,.016,8,40),Tm,0,Y+2.34,-.03).rotation.x=Math.PI/2;
  B(new THREE.CylinderGeometry(.24,.24,.025,24,1,false,-Math.PI*.45,Math.PI*.9),Kl,0,Y+2.26,.1).rotation.x=.18;
  B(new THREE.CylinderGeometry(.06,.06,.016,20),Au,0,Y+2.33,.33).rotation.x=Math.PI/2;B(new THREE.SphereGeometry(.03,12,10),Tm,0,Y+2.33,.34);
- GX.anim(G,t=>{G.position.y=.01*Math.sin(t*2);HP.rotation.x=.04*Math.sin(t*1.6);HP.rotation.z=.05*Math.sin(t*1.1+1);CP.rotation.x=.03*Math.sin(t*1.4);cape(t)});
+ GX.anim(G,t=>{G.position.y=.01*Math.sin(t*2);HP.rotation.x=.04*Math.sin(t*1.6);HP.rotation.z=.05*Math.sin(t*1.1+1);CP.rotation.x=.03*Math.sin(t*1.4);capeU.value=t});
  return G}
 
 /* ---------- ملکهٔ ماکائو ---------- */
@@ -1702,7 +1966,7 @@ function gxAlice3(M,team){
  const cg=new THREE.PlaneGeometry(.98,1.12,10,14);cg.translate(0,-.56,0);const cb=Float32Array.from(cg.attributes.position.array),CP=new THREE.Group();CP.position.set(0,Y+1.8,-.36);G.add(CP);
  CP.add(new THREE.Mesh(cg,M(0xffffff,{map:aliceTex('cape'),roughness:.8,bumpMap:GX.weave(),bumpScale:1,side:THREE.FrontSide})),new THREE.Mesh(cg,P.cloth(0x8c1020,{side:THREE.BackSide})));
  [-1,1].forEach(s=>B(new THREE.SphereGeometry(.04,10,8),Au,s*.3,Y+1.78,-.3));
- const cape=t=>{const p=cg.attributes.position;for(let i=0;i<p.count;i++){const x=cb[i*3],y=cb[i*3+1],k=-y/1.12;p.setZ(i,.07*(x/.49)*(x/.49)*(1-k*.4)-.1*k*k+.035*Math.sin(y*7+t*2.2+x*3)*k)}p.needsUpdate=true;cg.computeVertexNormals()};cape(0);
+ const capeU=GX.gpuCape(CP.children.filter(o=>o.isMesh));
  // ---- سر، چشم سرخ، موی بلند موج‌دار ----
  GX.head(G,M,{skin:0xf2bd9f,hi:'#f8cdb2',y:Y+2,r:.27,ex:58,i1:'#ff7a7a',i2:'#e0152b',i3:'#5a0814',lash:'#3a0610',brow:'#7a1020',sl:7,lip:'#a0504a',sm:-1});
  B(S(.3,1,.82,1),Hr,0,Y+2.07,-.05);B(S(.16,1.5,.6,.6),Hr,0,Y+2.18,.2);[-1,1].forEach(s=>B(S(.12,.6,1.2,.5),Hr,s*.17,Y+2.02,.22).rotation.z=s*.35);
@@ -1729,7 +1993,7 @@ function gxAlice3(M,team){
    glint.material.opacity=ST.ab?(e<p.fT?ez((e-.2)/(p.fT-.2))*.9:Math.max(0,1-(e-p.fT)*5)*.9):0}
   else if(ST.on){pose(0,0,0,0,0);ST.on=false;glint.material.opacity=0}
   G.rotation.x=-kick*.045;G.position.y=.01*Math.sin(t*2);
-  HP.rotation.x=.04*Math.sin(t*1.6)+kick*.12;HP.rotation.z=.05*Math.sin(t*1.1+1);CP.rotation.x=.03*Math.sin(t*1.4)+kick*.08;cape(t)});
+  HP.rotation.x=.04*Math.sin(t*1.6)+kick*.12;HP.rotation.z=.05*Math.sin(t*1.1+1);CP.rotation.x=.03*Math.sin(t*1.4)+kick*.08;capeU.value=t});
  G.userData.ali={fire:ab=>{ST.t0=performance.now();ST.ab=!!ab;ST.p=ab?PR.a:PR.n;ST.ej=0},delay:ab=>(ab?PR.a:PR.n).fT*1000,muzzle};
  return G}
 GX.reg('ali',gxAlice3,gxAlice2);
@@ -1861,7 +2125,7 @@ function gxAlice4(M,team){
   const cg=new THREE.PlaneGeometry(.98,1.12,10,14);cg.translate(0,-.56,0);const cb=Float32Array.from(cg.attributes.position.array),CP=new THREE.Group();CP.position.set(0,Y+1.8,-.36);G.add(CP);
   CP.add(new THREE.Mesh(cg,M(0xffffff,{map:GX.alCape(),roughness:.78,bumpMap:GX.weave(),bumpScale:1.2,side:THREE.FrontSide,alphaTest:.5})),new THREE.Mesh(cg,M(0xffffff,{map:GX.alLin(),roughness:.85,bumpMap:GX.weave(),bumpScale:1,side:THREE.BackSide,alphaTest:.5})));
   [-1,1].forEach(s=>B(new THREE.SphereGeometry(.04,10,8),Au,s*.3,Y+1.78,-.3));B(Tr(.3,.008,20,Math.PI),Au,0,Y+1.78,-.3).rotation.z=Math.PI;
- const cape=t=>{const p=cg.attributes.position;for(let i=0;i<p.count;i++){const x=cb[i*3],y=cb[i*3+1],k=-y/1.12;p.setZ(i,.07*(x/.49)*(x/.49)*(1-k*.4)-.1*k*k+.035*Math.sin(y*7+t*2.2+x*3)*k)}p.needsUpdate=true;cg.computeVertexNormals()};cape(0);
+ const capeU=GX.gpuCape(CP.children.filter(o=>o.isMesh));
  // ---- سر، چشم سرخ، موی بلند موج‌دار ----
   (()=>{const o={skin:0xf2bd9f,hi:'#f8cdb2',ex:58,i1:'#ff8a8a',i2:'#e0152b',i3:'#5a0814',lash:'#2a040c',brow:'#6a0e1c'},p=new V(0,Y+2,0),
    h=new THREE.Mesh(GX.ashape(new THREE.SphereGeometry(.27,48,36),.27),M(GX.c(o.skin),{roughness:.6}));h.position.copy(p);G.add(h);
@@ -1898,7 +2162,7 @@ function gxAlice4(M,team){
    glint.material.opacity=ST.ab?(e<p.fT?ez((e-.2)/(p.fT-.2))*.9:Math.max(0,1-(e-p.fT)*5)*.9):0}
   else if(ST.on){pose(0,0,0,0,0);ST.on=false;glint.material.opacity=0}
   G.rotation.x=-kick*.045;G.position.y=.01*Math.sin(t*2);
-  HP.rotation.x=.04*Math.sin(t*1.6)+kick*.12;HP.rotation.z=.05*Math.sin(t*1.1+1);CP.rotation.x=.03*Math.sin(t*1.4)+kick*.08;cape(t)});
+  HP.rotation.x=.04*Math.sin(t*1.6)+kick*.12;HP.rotation.z=.05*Math.sin(t*1.1+1);CP.rotation.x=.03*Math.sin(t*1.4)+kick*.08;capeU.value=t});
  G.userData.ali={fire:ab=>{ST.t0=performance.now();ST.ab=!!ab;ST.p=ab?PR.a:PR.n;ST.ej=0},delay:ab=>(ab?PR.a:PR.n).fT*1000,muzzle};
  return G}
 GX.reg('ali',gxAlice4,gxAlice3);
@@ -2156,7 +2420,7 @@ B(GX.ashape(new THREE.SphereGeometry(hr*1.008,36,26,Math.PI/2-.5,1,1.07,1),hr,{j
    a[k*3]=cb[k*3]*(1+d*(.06+.03*wg)*sa)+d*(SW.x*.7+.035*sb+.015*sc*v);
    a[k*3+1]=cb[k*3+1]+d*(.03*sb+.012*sc*v)-d*Math.abs(SW.z)*.05;
    a[k*3+2]=cb[k*3+2]-d*(.07+.07*sa+.03*wg)+d*cl(SW.z,.55)*.9+.02*sc*v*v}
-  cg.attributes.position.needsUpdate=true;cg.computeVertexNormals()});
+  cg.attributes.position.needsUpdate=true;if(GX.fr%3===0)cg.computeVertexNormals()});
  G.userData.cri={fire:ab=>{ST.t0=performance.now();ST.kind=ab?2:1;trM.color.setHex(ab?0xff5a3a:0xffd6a0);const T=TIM[ST.kind];return(T.wu+T.st*.85)*1000},rally:()=>{ST.t0=performance.now();ST.kind=3;trM.color.setHex(0xff5a3a);return 1100},tip};
  return G}
 GX.reg('cri',gxCrimson);
@@ -2394,7 +2658,7 @@ function gxDojina(M,team){
    a[k*3]=cb[k*3]*(1+d*(.05+.03*wg)*sa)+d*(SW.x*.7+.03*sb);
    a[k*3+1]=cb[k*3+1]+d*.025*sb-d*Math.abs(SW.z)*.05;
    a[k*3+2]=cb[k*3+2]-d*(.06+.06*sa+.03*wg)+d*cl(SW.z,.55)*.9}
-  cg.attributes.position.needsUpdate=true;cg.computeVertexNormals()});
+  cg.attributes.position.needsUpdate=true;if(GX.fr%3===0)cg.computeVertexNormals()});
  // fire(i, ab, delayMs): ضربهٔ i‌ام؛ i=0 شمشیر راست، i=1 شمشیر چپ؛ ab=ضربهٔ ویژهٔ هر دو شمشیر
  G.userData.doj={fire:(i,ab,delay)=>{const d=delay||0,T=ab?TIM.b:TIM.n;SL.push({t0:performance.now()+d,side:ab?2:(i%2),big:!!ab});return d+(T.wu+T.st*.5)*1000}};
  return G}
@@ -2451,7 +2715,7 @@ function gxDemonKing0(M,team){
   gem.material.emissiveIntensity=.8+.4*Math.sin(t*2.2);tb.rotation.x=.04*Math.sin(t*1.8);
   const a=cg.attributes.position.array;
   for(let k=0;k<cb.length/3;k++){const v=Math.min(1,-cb[k*3+1]/1.9);a[k*3]=cb[k*3]*(1+.3*v);a[k*3+1]=cb[k*3+1];a[k*3+2]=cb[k*3+2]+v*(.12+.06*Math.sin(t*1.7+v*3+cb[k*3]*3))+.02*Math.sin(t*4+k)*v*v}
-  cg.attributes.position.needsUpdate=true;cg.computeVertexNormals()});
+  cg.attributes.position.needsUpdate=true;if(GX.fr%3===0)cg.computeVertexNormals()});
  return G}
 /* ---------- پادشاه اهریمن · نسخهٔ ۲ (مطابق تصویر مرجع: غول بنفش عضلانی، زره سیاه-طلایی خاردار، یالِ خزی، شنل پاره، چهار دست پنجه‌دار، تاج خاردار) ---------- */
 GX.dkSkin=()=>GX._dks||(GX._dks=GX.tex(256,256,(x,w,h)=>{
@@ -2680,10 +2944,10 @@ gxMerge(FUR);
   const ca=cg.attributes.position.array,wg=.5+.5*Math.sin(t*.7);
   for(let k=0;k<cn;k++){const v=cv[k],d=Math.pow(v,1.2),sa=Math.sin(t*1.6+v*3.4+cu[k]*2.6),sb=Math.sin(t*3+v*6+cu[k]*5.5);
    ca[k*3]=cb[k*3]*(1+d*(.06+.03*wg)*sa)+d*(ST.sx*.7+.03*sb);ca[k*3+1]=cb[k*3+1]+d*.025*sb-d*Math.abs(ST.sz)*.05;ca[k*3+2]=cb[k*3+2]-d*(.07+.06*sa+.03*wg)+d*cl(ST.sz,.55)*.9-d*Math.max(0,p[9])*.4}
-  cg.attributes.position.needsUpdate=true;cg.computeVertexNormals();
+  cg.attributes.position.needsUpdate=true;if(GX.fr%3===0)cg.computeVertexNormals();
   const ta=tg.attributes.position.array;
   for(let k=0;k<ta.length/3;k++){const v=-tb[k*3+1]/1.3;ta[k*3]=tb[k*3]+v*ST.sx*.3;ta[k*3+2]=tb[k*3+2]+v*v*(.04*Math.sin(t*1.8+v*4+tb[k*3]*3)+cl(ST.sz,.5)*.3+Math.max(0,p[9])*.2)}
-  tg.attributes.position.needsUpdate=true;tg.computeVertexNormals();
+  tg.attributes.position.needsUpdate=true;if(GX.fr%3===0)tg.computeVertexNormals();
  }catch(e){console.error('dk anim',e)}});
  G.userData.dk={atk:ab=>{if(ST.dead)return;ST.t0=performance.now();ST.kind=ab?2:1},hurt:()=>{if(!ST.dead)ST.h0=performance.now()},die:()=>{ST.dead=1;ST.d0=performance.now()}};
  return G}
@@ -2974,7 +3238,7 @@ function gxAka(M,team){
   const a=cg.attributes.position.array,n3=cu.length,wg=.5+.5*Math.sin(t*.7);
   for(let k=0;k<n3;k++){const v=cv[k],d=Math.pow(v,1.25),sa=Math.sin(t*1.6+v*3.2+cu[k]*2.5),sb=Math.sin(t*2.9+v*5.5+cu[k]*5);
    a[k*3]=cb[k*3]*(1+d*(.05+.03*wg)*sa)+d*(SW.x*.7+.03*sb);a[k*3+1]=cb[k*3+1]+d*.025*sb-d*Math.abs(SW.z)*.05;a[k*3+2]=cb[k*3+2]-d*(.06+.06*sa+.03*wg)+d*cl(SW.z,.55)*.9}
-  cg.attributes.position.needsUpdate=true;cg.computeVertexNormals();AKX(t,dt,nw?nw:null,lx,lz)});
+  cg.attributes.position.needsUpdate=true;if(GX.fr%3===0)cg.computeVertexNormals();AKX(t,dt,nw?nw:null,lx,lz)});
  G.userData.aka={fire:(ab,delay)=>{const d=delay||0,T=ab?TIM.b:TIM.n;SL.push({t0:performance.now()+d,big:!!ab});if(ab)akHalo(d);return d+(T.wu+T.st*.5)*1000}};
  return G}
 GX.reg('aka',gxAka);
@@ -2983,13 +3247,13 @@ function akaFX(a,t,d,ab){const ga=unitG.get(a),f=akaFig(ga);if(!ga||!f)return;f.
 
 function mkUnit(u){
  const h=H[u.k],g=new THREE.Group(),s=['ali','mak','cri','doj','dk','fd','ft','acro','aka'].includes(u.k)?.85:.85+.3*Math.min(1,h.hp/4200),team=new THREE.Color(TEAM[u.o]),acc=team.clone(),pale=team.clone().lerp(new THREE.Color(0xffffff),.3),dark=team.clone().multiplyScalar(.7);
- const mats=[];const M=(c,o)=>{o=o||{};if(!window.__HQ){o=Object.assign({},o);['clearcoat','clearcoatRoughness','sheen','sheenRoughness','sheenColor','bumpMap','bumpScale'].forEach(k=>{delete o[k]})}const m=new (o.clearcoat!=null?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial)(Object.assign({color:c,roughness:.6,emissive:0x000000},o));mats.push(m);return m};
+ const mats=[];const M=(c,o)=>{o=o||{};if(!window.__HQ){o=Object.assign({},o);['clearcoat','clearcoatRoughness','sheen','sheenRoughness','sheenColor','bumpMap','bumpScale'].forEach(k=>{delete o[k]})}else if(!(window.__GQ==='ultra'||window.__GQ==='max')){o=Object.assign({},o);['clearcoat','clearcoatRoughness','sheen','sheenRoughness','sheenColor'].forEach(k=>{delete o[k]})}const m=new (o.clearcoat!=null?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial)(Object.assign({color:c,roughness:.6,emissive:0x000000},o));mats.push(m);return m};
  const base=new THREE.Mesh(GEO.base,M(dark));base.position.y=.09;
  const ranged=h.r>1,body=new THREE.Mesh(ranged?GEO.cone:GEO.body,M(acc));body.position.y=ranged?.18+.62:.18+.45;
  const head=new THREE.Mesh(GEO.head,M(pale));head.position.y=ranged?1.62:1.32;
  const band=new THREE.Mesh(GEO.band,M(0xf3ead8));band.rotation.x=Math.PI/2;band.position.y=.5;
  const inner=new THREE.Group();inner.add(body,head,band);inner.scale.setScalar(s);inner.rotation.y=u.o===0?Math.PI:0;
- let fig=null,figM=[];if(FIG[u.k]){const n0=mats.length;fig=FIG[u.k](M,team);try{window.__WL_GLB_SOURCES=window.__WL_GLB_SOURCES||{};if(!window.__WL_GLB_SOURCES[u.k]){const snap=fig.clone(true);snap.name='WarLord_'+String(u.k).replace(/[^a-z0-9_-]/gi,'_');snap.traverse(o=>{if(o.isMesh){o.visible=true;o.castShadow=false;o.receiveShadow=false}});snap.updateMatrixWorld(true);window.__WL_GLB_SOURCES[u.k]=snap}}catch(e){console.warn('GLB capture',u.k,e)}mats.slice(n0).forEach(m=>{m.userData.nt=1});fig.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.u=u;figM.push(o)}});[body,head,band].forEach(m=>{m.material.visible=false});inner.add(fig);try{GX.MG.add(fig,u.k)}catch(e){console.warn('GX.MG.add',e)}}
+ let fig=null,figM=[];if(FIG[u.k]){const n0=mats.length;fig=FIG[u.k](M,team);fig.userData.bkKey=u.k;mats.slice(n0).forEach(m=>{m.userData.nt=1});try{GX.opt(fig,mats,n0)}catch(e){console.warn('GX.opt',e)}fig.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.u=u;figM.push(o)}});[body,head,band].forEach(m=>{m.material.visible=false});inner.add(fig);try{GX.MG.add(fig,u.k)}catch(e){console.warn('GX.MG.add',e)}}
  [base,body,head,band].forEach(m=>{m.castShadow=true;m.userData.u=u});pickables.push(base,body,head);figM.forEach(m=>pickables.push(m));
  const shield=new THREE.Mesh(GEO.shield,new THREE.MeshBasicMaterial({color:0xffd34d}));shield.rotation.x=Math.PI/2;shield.position.y=.9;
  const hack=new THREE.Mesh(GEO.shield,new THREE.MeshBasicMaterial({color:0x39ff88}));hack.rotation.x=Math.PI/2;hack.position.y=.12;hack.scale.setScalar(.95);
@@ -3069,7 +3333,7 @@ function loop(){
  unitG.forEach((g,u)=>{if(!g.visible)return;const d=g.userData,k=1-Math.exp(-dt*10);
   if(!d.anim){g.position.x+=(d.tx-g.position.x)*k;g.position.z+=(d.tz-g.position.z)*k;
   g.position.y+=(d.ty+(u.fly>0?.12*Math.sin(t*3):0)-g.position.y)*k}
-  d.flash=Math.max(0,d.flash-dt*2.5);d.mats.forEach(m=>{const q=m.userData.nt?0:1,w=m.userData.nt?.45:1;m.emissive.setRGB(d.em[0]*q+d.tint[0]*w+d.flash*.8,d.em[1]*q+d.tint[1]*w+d.flash*.1,d.em[2]*q+d.tint[2]*w+d.flash*.1)});
+  d.flash=Math.max(0,d.flash-dt*2.5);{const ek=d.flash*3.1+d.tint[0]*5.3+d.tint[1]*7.7+d.tint[2]*11.9+d.em[0]*13.1+d.em[1]*17.3+d.em[2]*19.7;if(d._ek!==ek){d._ek=ek;d.mats.forEach(m=>{const q=m.userData.nt?0:1,w=m.userData.nt?.45:1;m.emissive.setRGB(d.em[0]*q+d.tint[0]*w+d.flash*.8,d.em[1]*q+d.tint[1]*w+d.flash*.1,d.em[2]*q+d.tint[2]*w+d.flash*.1)})}}
   g.children[0].scale.setScalar(d.s*(1+(sel_===u?.04*Math.sin(t*6):0)));{const iw=g.children[0];if(d.ft>0)d.hf=1;const tg=d.hf?d.fy:d.y0;d.ft-=dt;let df=tg-iw.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));iw.rotation.y+=df*(1-Math.exp(-dt*14))}
   try{mvFX(g,u,d,dt)}catch(e){}
   if(d.shield.visible)d.shield.rotation.z=t*2});
@@ -3322,7 +3586,7 @@ function drApply(d){
 /* ===== جزئیات گرافیکی و صدا (افزوده؛ منطق بازی دست‌نخورده) ===== */
 let AC,MG,NBF,FXI=0,PA=[],PB,PTS,PU,GL,RGG,RG=[],PJ=[],BL=[],CX=null,shk=0,t0=performance.now();
 const FS=new Map(),NPT=1400,gate={},rd=Math.random,rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],gok=(n,ms)=>{const t=performance.now();if(t-(gate[n]||0)<ms)return false;gate[n]=t;return true};
-function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();MG=AC.createGain();MG.gain.value=.8;MG.connect(c);c.connect(AC.destination)}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function au(){if(document.hidden)return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();MG=AC.createGain();MG.gain.value=.8;MG.connect(c);c.connect(AC.destination)}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 addEventListener('pointerdown',au,{passive:true});
 function nz(d,ft,f0,f1,q,g,dl){const a=au();if(!a)return;if(!NBF){NBF=a.createBuffer(1,a.sampleRate,a.sampleRate);const x=NBF.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=rd()*2-1}
  const t=a.currentTime+(dl||0),s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=NBF;f.type=ft;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(v);v.connect(MG);s.start(t,rd()*.4,d)}
@@ -3423,7 +3687,7 @@ function fxStep(dt){try{fxWarm()}catch(e){}PU.value=renderer.domElement.height/(
   if(p.f===1){const q=fireRamp(k);cr=q[0];cg=q[1];cb=q[2];al=Math.min(1,(1-k)*1.5);sz=p.s*(k<.25?.55+k*1.8:1.0-(k-.25)*.95)}
   else if(p.f===2){const q=fireRamp(Math.min(1,k*.8));cr=q[0];cg=q[1];cb=q[2];al=(1-k)*(.65+.35*Math.sin(p.l*60+p.w));sz=p.s*(1-.4*k)}
   {const o=i*4;PB.c[o]=cr;PB.c[o+1]=cg;PB.c[o+2]=cb;PB.c[o+3]=al}PB.s[i]=sz});
- const g=PTS.geometry;g.setDrawRange(0,PA.length);['position','col','size'].forEach(n=>g.attributes[n].needsUpdate=true)}
+ const g=PTS.geometry;g.setDrawRange(0,PA.length);if(PA.length)['position','col','size'].forEach(n=>g.attributes[n].needsUpdate=true)}
 /* افکت‌های رویدادی */
 const MAGC={raf:0xfff2a0,bri:0x7dff6a,and:0x7fd0ff,ear:0xd9a441,dw:0xc040ff},lvOf=u=>Math.min(4,Math.round((u.bonus|0)/200));
 function flash(g,c,n){if(g)burst(g.position,n||8,c||0xfff0b0,{sp:2,y:1.2,size:.4,life:.15,g:0,up:0,r:.2,h:.2})}
@@ -4610,7 +4874,7 @@ connect();
 (function(){
 'use strict';
 var NODOTS=true;var GQ='low';try{GQ=localStorage.getItem('jt_gq')||'low'}catch(e){}
-var AA0=(GQ==='high'||GQ==='master'||GQ==='ultra'||GQ==='max');
+var AA0=window.__aaOf(GQ);
 if(['high','mid','master','ultra','max'].indexOf(GQ)<0)GQ='low';
 var HQ=GQ==='high'||GQ==='master'||(GQ==='ultra'||GQ==='max'),MQ=GQ==='mid',MS=HQ,UL=GQ==='master'||(GQ==='ultra'||GQ==='max'),XT=(GQ==='ultra'||GQ==='max'),MX=GQ==='max',ulBuilt=false,sweep,bl,bctx,bfr=0,inst=false,built=false,ENV=null,emb,embPos,embVel,embSeed,lastKey='';
 var _r,dust,dustPos,dustVel,mist=[],lights=[],vig;
@@ -4652,10 +4916,10 @@ function rebuildUnits(){try{
   g.userData.pick.forEach(m=>{const i=pickables.indexOf(m);if(i>=0)pickables.splice(i,1)});unitG.delete(u)}
  if(typeof syncUnits==='function')syncUnits();
 }catch(e){console.warn('rebuildUnits',e)}}
-function setQ(q,msg){try{window.__UL=q==='master'||(q==='ultra'||q==='max');window.__MS=q==='high'||q==='master'||(q==='ultra'||q==='max');window.__HQ=window.__MS}catch(e){}GQ=q;HQ=q==='high'||q==='master'||(q==='ultra'||q==='max');MQ=q==='mid';MS=HQ;UL=q==='master'||(q==='ultra'||q==='max');XT=(q==='ultra'||q==='max');MX=q==='max';window.__MX=MX;window.__FXQ=UL?2:HQ?1.5:.3;window.__HQ=HQ;window.__MS=MS;window.__UL=UL;RS=1;sv(q);window.__TEX=window.__TXDEF(q);try{localStorage.setItem('jt_tx',q+':'+window.__TEX)}catch(e){}apply();try{applyBoard();if(MS)tiles.forEach(function(c){c&&c.forEach(function(t){if(t&&t.material)t.material.envMapIntensity=0})})}catch(e){}rebuildUnits();try{resize()}catch(e){}paintUI();
- if(msg&&typeof toast==='function')toast('کیفیت گرافیک: '+({low:'کم',mid:'متوسط',high:'بالا',master:'شاهکار',ultra:'فوق شاهکار',max:'حداکثر'})[q]+(((q==='high'||q==='master'||q==='ultra'||q==='max')!==AA0)?' — برای اعمال کامل صفحه رو رفرش کن':''))}
+function setQ(q,msg){window.__GQ=q;try{window.__UL=q==='master'||(q==='ultra'||q==='max');window.__MS=q==='high'||q==='master'||(q==='ultra'||q==='max');window.__HQ=window.__MS}catch(e){}GQ=q;HQ=q==='high'||q==='master'||(q==='ultra'||q==='max');MQ=q==='mid';MS=HQ;UL=q==='master'||(q==='ultra'||q==='max');XT=(q==='ultra'||q==='max');MX=q==='max';window.__MX=MX;window.__FXQ=UL?2:HQ?1.5:.3;window.__HQ=HQ;window.__MS=MS;window.__UL=UL;RS=1;sv(q);window.__TEX=window.__TXDEF(q);try{localStorage.setItem('jt_tx',q+':'+window.__TEX)}catch(e){}apply();try{applyBoard();if(MS)tiles.forEach(function(c){c&&c.forEach(function(t){if(t&&t.material)t.material.envMapIntensity=0})})}catch(e){}rebuildUnits();try{resize()}catch(e){}paintUI();
+ if(msg&&typeof toast==='function')toast('کیفیت گرافیک: '+({low:'کم',mid:'متوسط',high:'بالا',master:'شاهکار',ultra:'فوق شاهکار',max:'حداکثر'})[q]+((window.__aaOf(q)!==AA0)?' — برای اعمال کامل صفحه رو رفرش کن':''))}
 function lt(){var o={sun:null,hemi:null,dirs:[]};scene.traverse(function(x){if(x.isDirectionalLight){if(x.castShadow||x.userData.isSun){x.userData.isSun=true;o.sun=x}else o.dirs.push(x)}else if(x.isHemisphereLight)o.hemi=x});return o}
-var RS=1;function resTarget(){return Math.round((MX?1440:XT?1350:(HQ||MQ)?1080:720)*RS)}
+var RS=1;function resTarget(){return Math.round((MX?1440:XT?1350:UL?960:HQ?900:MQ?900:720)*RS)}
 function apply(){
  if(typeof renderer==='undefined'||!renderer)return;
   renderer.shadowMap.enabled=XT;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
@@ -4716,7 +4980,7 @@ function addEmbers(){var N=UL?140:80,C=CTR,g=new THREE.BufferGeometry();embPos=n
 function addUltra(){var C=CTR;
  var st=document.getElementById('stage');
  if(st){bl=document.createElement('canvas');bl.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;mix-blend-mode:screen;opacity:.3;display:none';st.appendChild(bl);bctx=bl.getContext('2d')}}
-function bloom(){if(!bl||!bctx||(++bfr%3))return;var st=bl.parentNode,w=Math.max(8,(st.clientWidth/8)|0),h=Math.max(8,(st.clientHeight/8)|0);
+function bloom(){if(!bl||!bctx||(++bfr%6))return;var st=bl.parentNode,w=Math.max(8,(st.clientWidth/16)|0),h=Math.max(8,(st.clientHeight/16)|0);
  if(bl.width!==w||bl.height!==h){bl.width=w;bl.height=h}bctx.drawImage(renderer.domElement,0,0,w,h)}
 /* --- Per-frame --- */
 var last=0,acc=0,n=0,t0=0,degraded=false;
@@ -4751,6 +5015,8 @@ function install(){
  
  renderer.render=function(s,c){
   if(s!==scene||c!==camera)return _r.call(renderer,s,c);
+  if(document.hidden)return;
+  try{if(curScr&&document.getElementById('scrLoad').hidden)return}catch(e){}
   try{frame()}catch(e){}
   c.layers.mask=3;var rr=_r.call(renderer,s,c);if(UL){try{bloom()}catch(e){}}return rr};
  var pc=placeCamera;
@@ -5484,14 +5750,28 @@ q('tmExit').onclick=function(){var b=q('tmExit');
  setInterval(function(){var t=performance.now(),fps=Math.round(n*1000/(t-t0)),i=(typeof renderer!=='undefined'&&renderer)?renderer.info:null;
   el.textContent=fps+' fps | worst '+Math.round(mx)+'ms'+(i?' | calls '+i.render.calls+' | tris '+Math.round(i.render.triangles/1000)+'k':'')+(typeof renderer!=='undefined'&&renderer?' | '+renderer.domElement.width+'x'+renderer.domElement.height:'');n=0;mx=0;t0=t},1000)})();
 </script>
-
-<script type="module">
-if(/[?&]exportModels(?:=1)?(?:&|$)/.test(location.search)){
- const panel=document.createElement('div');panel.style.cssText='position:fixed;z-index:99999;left:10px;right:10px;bottom:80px;max-height:42vh;overflow:auto;padding:12px;border:1px solid #d9b45c;border-radius:14px;background:#17151df2;color:#fff;font:13px sans-serif;direction:rtl';
- const title=document.createElement('b');title.textContent='استخراج مدل‌های واقعی جنگ‌سالار (GLB)';const info=document.createElement('div');info.style.cssText='margin:7px 0;color:#ddd';const list=document.createElement('div');list.style.cssText='margin:7px 0;color:#f4c34f';const btn=document.createElement('button');btn.textContent='ساخت فایل ZIP از مدل‌های شناسایی‌شده';btn.style.cssText='border:0;border-radius:9px;padding:11px 14px;background:#f4c34f;color:#21190b;font-weight:800';panel.append(title,info,list,btn);document.body.append(panel);
- const labels={ali:'کماندو آلیس',mak:'ملکه ماکائو',cri:'کریمسون',doj:'دوژینا',dk:'پادشاه اهریمن',aka:'اکاناها',raf:'رافائل',pri:'شاهدخت',acro:'شوالیه آکروبات',fd:'اژدهای آتشین',ft:'اژدهای رعدآسا',sno:'اسکین یخی'};
- const refresh=()=>{const src=window.__WL_GLB_SOURCES||{},keys=Object.keys(src);info.textContent=`مدل‌های ثبت‌شده: ${keys.length} — برای شناسایی همه، قهرمان‌های دارای اسکین را حداقل یک‌بار وارد میدان کن.`;list.textContent=keys.length?keys.map(k=>(labels[k]||k)+' ['+k+']').join('، '):'هنوز مدلی ثبت نشده؛ وارد نبرد شو و قهرمان‌ها را به میدان بیاور.'};refresh();setInterval(refresh,1500);
- btn.addEventListener('click',async()=>{const src=window.__WL_GLB_SOURCES||{},keys=Object.keys(src);if(!keys.length){refresh();return}btn.disabled=true;try{const [{GLTFExporter},{default:JSZip}]=await Promise.all([import('https://esm.sh/three@0.160.0/examples/jsm/exporters/GLTFExporter.js?bundle'),import('https://esm.sh/jszip@3.10.1')]);const zip=new JSZip(),exporter=new GLTFExporter();let done=0;for(const k of keys){info.textContent=`در حال استخراج ${k} (${++done}/${keys.length})…`;const root=src[k];root.updateMatrixWorld(true);const data=await new Promise((resolve,reject)=>exporter.parse(root,resolve,reject,{binary:true,onlyVisible:false,maxTextureSize:2048,truncateDrawRange:true}));zip.file(`${k}.glb`,data)}info.textContent='در حال فشرده‌سازی…';const blob=await zip.generateAsync({type:'blob'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='WarLord_models_GLB.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);info.textContent=`تمام شد: ${keys.length} مدل در ZIP قرار گرفت.`}catch(e){console.error(e);info.textContent='خطا: '+(e?.message||e)}finally{btn.disabled=false;refresh()}})
-}
+<script>
+/* ===== وقتی از بازی بیرون می‌روی: صدا متوقف می‌شود و رندر هم انجام نمی‌شود ===== */
+(function(){
+ function bg(h){try{if(typeof AC!=='undefined'&&AC){if(h){if(AC.state==='running')AC.suspend()}else if(AC.state==='suspended')AC.resume()}}catch(e){}}
+ document.addEventListener('visibilitychange',function(){bg(document.hidden)});
+ window.addEventListener('pagehide',function(){bg(true)});
+ window.addEventListener('pageshow',function(){if(!document.hidden)bg(false)});
+})();
 </script>
-</body></html>
+</body></html><script>
+/* ===== عیب‌یابی سرعت: فقط با ?perf در آخر آدرس ===== */
+(function(){
+ if(!/[?&]perf/.test(location.search)||typeof loop!=='function'||!window.renderer&&typeof renderer==='undefined')return;
+ var el=document.createElement('div');el.style.cssText='position:fixed;z-index:300;left:6px;top:6px;padding:6px 9px;border-radius:7px;background:rgba(0,0,0,.82);color:#9cff9c;font:12px monospace;direction:ltr;pointer-events:none;white-space:pre';document.body.appendChild(el);
+ var js=0,rd=0,n=0,calls=0,t0=performance.now(),lp=loop,rr=renderer.render;
+ renderer.render=function(s,c){var a=performance.now(),r=rr.apply(this,arguments);if(s===scene){rd+=performance.now()-a;calls=renderer.info.render.calls}return r};
+ loop=function(){var a=performance.now();lp.apply(this,arguments);var b=performance.now();js+=b-a;n++;
+  if(b-t0>=1000){var cap='120';try{cap=localStorage.getItem('jt_fps')||'120'}catch(e){}
+   var top='';try{var st={};unitG.forEach(function(g,u){var k=u.k||'?',q=st[k]||(st[k]={n:0,p:0,t:0});q.n++;g.traverse(function(o){if(!o.isMesh||o.userData.gxm||!o.geometry)return;var at=o.geometry.attributes.position;if(!at)return;q.p++;q.t+=((o.geometry.index?o.geometry.index.count:at.count)/3)|0})});
+    var arr=Object.keys(st).map(function(k){var q=st[k];return{k:k,p:Math.round(q.p/q.n),t:Math.round(q.t/q.n)}}).sort(function(x,y){return y.t-x.t});
+    top='\ntris '+Math.round(renderer.info.render.triangles/1000)+'k | heaviest skins (pieces/tris per unit):';arr.slice(0,5).forEach(function(x){top+='\n  '+x.k+': '+x.p+' / '+(x.t/1000).toFixed(1)+'k'})}catch(e){}
+   el.textContent='FPS '+Math.round(n*1000/(b-t0))+'  (limit '+cap+')\nframe CPU '+(js/n).toFixed(1)+' ms\n  render  '+(rd/n).toFixed(1)+' ms\ncalls '+calls+'  anim '+GX.aMs.toFixed(2)+' ms  lod '+GX.lod+(GX.lodOn?'':' (off)')+'\nunits '+unitG.size+'  q '+(localStorage.getItem('jt_gq')||'-')+top;
+   js=rd=n=0;t0=b}};
+})();
+</script>
