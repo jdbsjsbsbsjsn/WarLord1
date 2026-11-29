@@ -624,6 +624,46 @@ function gxAcro(M,team){
    [-.025,.045,.115].forEach(y=>kW.push(D(Tr(.032,.007,12),0,y,0,PI/2)));
    MG(SWD,Au,aW);MG(SWD,Gm,gW);MG(SWD,Bk,kW);
    GX.strand(SWD,Rb,[[0,.22,-.05],[.025,.12,-.09],[.045,.0,-.1],[.05,-.14,-.09]],.018,.008,8);
+   /* ===== جزئیات افزوده ۲ (آکروبات): حدود ۴۰۰ تکهٔ ریز دیگر، همه با هم ادغام می‌شوند ===== */
+   try{
+    const aT=[],gT=[],kT=[],wT=[],aH=[],gH=[],aW=[],gW=[];
+    /* دامن: منجوق‌های لبه و خط‌های چین */
+    for(let i=0;i<36;i++){const a=i/36*TAU;aT.push(D(Sm(.008),sn(a)*.364,-.255,cs(a)*.364))}
+    for(let i=0;i<24;i++){const a=(i+.5)/24*TAU;aT.push(D(Bx(.007,.07,.007),sn(a)*.348,-.2,cs(a)*.348,0,a,0))}
+    /* کرست: میخ‌های زیر سینه‌پوش، یقه، زنجیر و مروارید کمربند */
+    [-1,1].forEach(s=>{for(let k=0;k<9;k++){const a=-1.1+k*.275,e=-.45,dx=sn(a)*cs(e),dy=sn(e),dz=cs(a)*cs(e);aT.push(D(Sm(.007),s*.105+.152*dx,.44+.145*dy,.13+.145*dz))}});
+    for(let i=0;i<12;i++){const a=i/12*TAU;aT.push(D(Sm(.007),sn(a)*.114,.73,cs(a)*.114))}
+    kT.push(D(Tr(.113,.005,18),0,.69,0,PI/2),D(Tr(.113,.005,18),0,.77,0,PI/2));
+    for(let i=0;i<17;i++){const u=i/16,a=-.9+1.8*u;aT.push(D(Sm(.007),sn(a)*.224,.0-.05*sn(PI*u)+.02,cs(a)*.224))}
+    for(let i=0;i<16;i++){const a=i/16*TAU;aT.push(D(Sm(.01),sn(a)*.219,.075,cs(a)*.219))}
+    /* سردوشی بزرگ: فلس‌های همپوشان */
+    [[.55,8],[.95,12],[1.3,14]].forEach(([ph,n],r)=>{for(let i=0;i<n;i++){const a=i/n*TAU+r*.3,x=-.4+.222*sn(ph)*cs(a)*1.03,y=.63+.16*cs(ph)*1.03,z=.21*sn(ph)*sn(a)*1.03;wT.push(D(Oc(.028,1,.35,1.3),x,y,z,0,-a,0));if(r===1&&i%2)gT.push(D(Oc(.008,1,1.4,.6),x*1.01+.004,y+.004,z*1.01))}});
+    /* سر: گیره‌های طلایی، حلقهٔ گوش و نگین‌ها */
+    for(let i=0;i<8;i++){const th=.7+.1*(i%3),a=(i-3.5)*.55;aH.push(D(Bx(.05,.008,.012),sn(th)*.245*sn(a),hy+.01+.245*1.08*cs(th),-.012+.245*1.05*sn(th)*cs(a),0,0,a*.5));gH.push(D(Sm(.007),sn(th)*.247*sn(a),hy+.01+.247*1.08*cs(th)+.004,-.012+.247*1.05*sn(th)*cs(a)))}
+    [-1,1].forEach(s=>{aH.push(D(Tr(.03,.006,10),s*.226,hy+.02,-.01,0,PI/2));for(let k=0;k<3;k++)aH.push(D(Sm(.006),s*.228,hy+.045+k*.016,-.02-k*.004))});
+    /* پاها: بند چکمه، چشمک‌ها و نگین مچ */
+    legs.forEach(o=>{const aK=[],gK=[];
+     for(let j=0;j<5;j++){const y=-.12-.035*j;aK.push(D(Bx(.05,.007,.006),0,y,.121,0,0,.6),D(Bx(.05,.007,.006),0,y,.121,0,0,-.6),D(Sm(.005),-.03,y,.121),D(Sm(.005),.03,y,.121))}
+     [-1,1].forEach(s=>gK.push(D(Oc(.012,1,1.4,.6),s*.138,-.37,.02)));
+     for(let k=0;k<6;k++)aK.push(D(Bx(.006,.04,.006),(k-2.5)*.032,-.12,.13));
+     MG(o.K,Au,aK);MG(o.K,Gm,gK)});
+    /* بازوها: خط‌های برجسته و بند انگشت دستکش */
+    [RA,LA].forEach(ar=>{const aE=[],kE=[];
+     [-.12,-.18,-.26].forEach(y=>aE.push(D(Tr(.099,.006,20),0,y,0,PI/2)));
+     for(let k=0;k<12;k++){const a=k/12*TAU;aE.push(D(Sm(.007),sn(a)*.101,-.15,cs(a)*.101))}
+     for(let k=0;k<4;k++){kE.push(D(Sm(.014),-.036+.024*k,-.545,.052),D(Cy(.011,.009,.055,5),-.036+.024*k,-.585,.048))}
+     MG(ar.E,Au,aE);MG(ar.E,Bk,kE)});
+    /* شمشیر: دندانه‌های لبه، پیچ دسته، میخ سرشمشیر، منبت گارد و نقطه‌های آبی شیار */
+    for(let k=0;k<16;k++)[-1,1].forEach(q=>aW.push(D(Bx(.01,.014,.032),q*.058,-.42-.034*k,0)));
+    for(let k=0;k<14;k++){const y=.15-k*.02,a=k*1.1;aW.push(D(Sm(.008),sn(a)*.03,y,cs(a)*.03))}
+    for(let i=0;i<8;i++){const a=i/8*TAU;aW.push(D(Sm(.009),sn(a)*.05,.2,cs(a)*.05))}
+    [-1,1].forEach(q=>{for(let k=0;k<10;k++)aW.push(D(Sm(.008),q*(.08+.014*k),-.15-.03*sn(k*.35),.03))});
+    for(let k=0;k<12;k++)[-1,1].forEach(q=>gW.push(D(Sm(.005),0,-.3-k*.05,q*.0205)));
+    MG(TG,Au,aT);MG(TG,Gm,gT);MG(TG,Bk,kT);MG(TG,Wm,wT);MG(HD,Au,aH);MG(HD,Gm,gH);MG(SWD,Au,aW);MG(SWD,Gm,gW);
+    /* ۱۰ رشتهٔ موی پرحرکت دیگر پشت سر */
+    for(let i=0;i<10;i++){const a=(i-4.5)/4.5*1.3+.08,ph=i*1.91+.4,L=.7+.3*((i*.382)%1),ox=Math.sin(a),root=[ox*.15,hy-.02,-Math.cos(a)*.14-.04],m=i%2?Hr2:Hr3;
+     strand2(HD,m,root,[[0,0,0],[ox*.05,-.2*L,-.06],[ox*.1+Math.sin(ph)*.03,-.4*L,-.11]],[[0,0,0],[ox*.06+Math.sin(ph*1.3)*.05,-.36*L,-.04],[ox*.1+Math.sin(ph*2)*.08,-.74*L,-.03],[ox*.08+Math.sin(ph*2.7)*.1,-1.0*L,0]],.06,.04,.012,ph,1)}
+   }catch(e2){console.error('acro detail2',e2)}
   })()}catch(err){console.error('acro detail',err)}
  return G}
 /* مدل ساده‌ی پشتیبان (فقط اگر ساخت مدل اصلی خطا بدهد) */
@@ -1218,25 +1258,25 @@ function priDie(u,g){const d=g.userData;d.dgDie=1;unitG.delete(u);d.pick.forEach
 (function(){const _s=syncUnits;syncUnits=function(){
  try{for(const [u,g] of [...unitG]){if(!U.includes(u)&&u.hp<=0&&u.k==='pri'&&!g.userData.dgDie&&(phase!=='play'||(vhp(u),!u.vq)))priDie(u,g)}}catch(e){console.error('priDie',e)}
  return _s()}})();
-/* ===== ارتقای جزئیات و بافت اسکین‌ها (همهٔ اسکین‌های زیر ۶۰۰ تکه) =====
+/* ===== ارتقای جزئیات و بافت اسکین‌ها (همهٔ اسکین‌ها تا ۱۲۰۰ تکه) =====
  هر اسکین بعد از ساخته‌شدن، تعدادی تکهٔ ریز (گل‌میخ، پرچ، بخیه، خار/پولک) روی سطح قطعه‌های خودش می‌گیرد
- تا مجموعِ تکه‌ها به ۶۰۰ برسد؛ تکه‌ها به قطعهٔ پدرشان می‌چسبند (با دست و پا حرکت می‌کنند) و ادغام می‌شوند تا فشار گرافیکی کم بماند.
+ تا مجموعِ تکه‌ها به ۱۲۰۰ برسد؛ تکه‌ها به قطعهٔ پدرشان می‌چسبند (با دست و پا حرکت می‌کنند) و ادغام می‌شوند تا فشار گرافیکی کم بماند.
  جدول CFG: [تعداد تکهٔ افزوده، حالت]  حالت ۰=فقط فلز/چرم/پارچه، ۱=استخوان هم، ۲=پولک و خار (اژدها)
  بافت: برای مواد بدون نقشه، بامپ‌مپِ مناسب (خراش فلز، دانهٔ چرم، منفذ، پولک، ترک استخوان) اضافه می‌شود. */
 (()=>{
- const CFG={ali:[237,0],mak:[157,0],cri:[209,0],doj:[151,0],skl:[429,1],fd:[160,2],ft:[160,2],acro:[137,0],raf:[148,0],pri:[180,0]};
+ const CFG={ali:[837,0],mak:[757,0],cri:[809,0],doj:[751,0],skl:[1029,1],fd:[760,2],ft:[760,2],acro:[328,0],raf:[748,0],pri:[780,0]};
  const BT={},T0={};
- const bump=k=>BT[k]||(BT[k]=GX.tex(128,128,(x,w,h)=>{
+ const bump=k=>BT[k]||(BT[k]=GX.tex(256,256,(x,w,h)=>{
   let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
   x.fillStyle='#808080';x.fillRect(0,0,w,h);
-  if(k==='scratch'){for(let i=0;i<110;i++){const a=R()*.5+(i%7?0:1.2),X=R()*w,Y=R()*h,L=8+R()*40;x.strokeStyle=R()<.5?'rgba(255,255,255,.35)':'rgba(0,0,0,.35)';x.lineWidth=.5+R()*1.2;x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.cos(a)*L,Y+Math.sin(a)*L);x.stroke()}
-   for(let i=0;i<14;i++){const g=x.createRadialGradient(0,0,0,0,0,6);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.save();x.translate(R()*w,R()*h);x.fillStyle=g;x.beginPath();x.arc(0,0,6,0,7);x.fill();x.restore()}}
-  else if(k==='grain'){for(let i=0;i<1100;i++){x.fillStyle=R()<.5?'rgba(0,0,0,.28)':'rgba(255,255,255,.22)';x.beginPath();x.arc(R()*w,R()*h,.6+R()*1.3,0,7);x.fill()}
-   x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1;for(let i=0;i<18;i++){let X=R()*w,Y=R()*h;x.beginPath();x.moveTo(X,Y);for(let j=0;j<4;j++){X+=R()*20-10;Y+=R()*20-10;x.lineTo(X,Y)}x.stroke()}}
-  else if(k==='pore'){for(let i=0;i<650;i++){x.fillStyle=R()<.65?'rgba(0,0,0,.22)':'rgba(255,255,255,.14)';x.beginPath();x.arc(R()*w,R()*h,.5+R()*.9,0,7);x.fill()}}
-  else if(k==='scales'){const S=16;for(let r=-1;r<h/S*1.2+1;r++)for(let c=-1;c<w/S+1;c++){const X=c*S+(r%2?S/2:0),Y=r*S*.8,g=x.createRadialGradient(X,Y,1,X,Y,S*.62);g.addColorStop(0,'#d6d6d6');g.addColorStop(.7,'#8a8a8a');g.addColorStop(1,'#303030');x.fillStyle=g;x.beginPath();x.arc(X,Y,S*.62,0,7);x.fill()}}
-  else{for(let i=0;i<45;i++){let X=R()*w,Y=R()*h;x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=.8+R();x.beginPath();x.moveTo(X,Y);for(let j=0;j<5;j++){X+=R()*14-7;Y+=R()*14-4;x.lineTo(X,Y)}x.stroke()}
-   for(let i=0;i<260;i++){x.fillStyle=R()<.6?'rgba(0,0,0,.2)':'rgba(255,255,255,.18)';x.beginPath();x.arc(R()*w,R()*h,.5+R()*1.6,0,7);x.fill()}}
+  if(k==='scratch'){for(let i=0;i<330;i++){const a=R()*.5+(i%7?0:1.2),X=R()*w,Y=R()*h,L=8+R()*40;x.strokeStyle=R()<.5?'rgba(255,255,255,.35)':'rgba(0,0,0,.35)';x.lineWidth=.5+R()*1.2;x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.cos(a)*L,Y+Math.sin(a)*L);x.stroke()}
+   for(let i=0;i<40;i++){const g=x.createRadialGradient(0,0,0,0,0,6);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.save();x.translate(R()*w,R()*h);x.fillStyle=g;x.beginPath();x.arc(0,0,6,0,7);x.fill();x.restore()}}
+  else if(k==='grain'){for(let i=0;i<3300;i++){x.fillStyle=R()<.5?'rgba(0,0,0,.28)':'rgba(255,255,255,.22)';x.beginPath();x.arc(R()*w,R()*h,.6+R()*1.3,0,7);x.fill()}
+   x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1;for(let i=0;i<54;i++){let X=R()*w,Y=R()*h;x.beginPath();x.moveTo(X,Y);for(let j=0;j<4;j++){X+=R()*20-10;Y+=R()*20-10;x.lineTo(X,Y)}x.stroke()}}
+  else if(k==='pore'){for(let i=0;i<2000;i++){x.fillStyle=R()<.65?'rgba(0,0,0,.22)':'rgba(255,255,255,.14)';x.beginPath();x.arc(R()*w,R()*h,.5+R()*.9,0,7);x.fill()}}
+  else if(k==='scales'){const S=22;for(let r=-1;r<h/S*1.2+1;r++)for(let c=-1;c<w/S+1;c++){const X=c*S+(r%2?S/2:0),Y=r*S*.8,g=x.createRadialGradient(X,Y,1,X,Y,S*.62);g.addColorStop(0,'#d6d6d6');g.addColorStop(.7,'#8a8a8a');g.addColorStop(1,'#303030');x.fillStyle=g;x.beginPath();x.arc(X,Y,S*.62,0,7);x.fill()}}
+  else{for(let i=0;i<130;i++){let X=R()*w,Y=R()*h;x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=.8+R();x.beginPath();x.moveTo(X,Y);for(let j=0;j<5;j++){X+=R()*14-7;Y+=R()*14-4;x.lineTo(X,Y)}x.stroke()}
+   for(let i=0;i<780;i++){x.fillStyle=R()<.6?'rgba(0,0,0,.2)':'rgba(255,255,255,.18)';x.beginPath();x.arc(R()*w,R()*h,.5+R()*1.6,0,7);x.fill()}}
  },0,[3,3]));
  const cls=m=>{
   if(!m||m.isMeshBasicMaterial||m.transparent||m.map||(m.emissive&&m.emissive.r+m.emissive.g+m.emissive.b>.3))return null;
@@ -1245,7 +1285,7 @@ function priDie(u,g){const d=g.userData;d.dgDie=1;unitG.delete(u);d.pick.forEach
   if(m.sheen>0||m.roughness>=.85)return 'cloth';
   if(m.metalness===0&&m.clearcoat>.3&&m.clearcoat<.9&&m.clearcoatRoughness>=.27)return 'leather';
   return 'skin'};
- const TPL=()=>{if(!T0.s)Object.assign(T0,{s:new THREE.SphereGeometry(1,6,5),b:new THREE.BoxGeometry(2.4,.5,.7),y:new THREE.CylinderGeometry(1,1,.5,7),c:new THREE.ConeGeometry(1,2.8,5),o:new THREE.OctahedronGeometry(1)});return T0};
+ const TPL=()=>{if(!T0.s)Object.assign(T0,{s:new THREE.SphereGeometry(1,5,4),b:new THREE.BoxGeometry(2.4,.5,.7),y:new THREE.CylinderGeometry(1,1,.5,7),c:new THREE.ConeGeometry(1,2.8,5),o:new THREE.OctahedronGeometry(1)});return T0};
  function detail(G,cfg,key){
   const N=cfg[0],mode=cfg[1],V=THREE.Vector3;let sd=key.length*131+17;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
   const bb=new THREE.Box3().setFromObject(G),H=Math.max(.5,bb.max.y-bb.min.y),src=[];let tot=0;
@@ -1261,7 +1301,7 @@ function priDie(u,g){const d=g.userData;d.dgDie=1;unitG.delete(u);d.pick.forEach
    const i=Math.floor(R()*e.ps.count),o=e.o;o.updateMatrix();
    const p=new V(e.ps.getX(i),e.ps.getY(i),e.ps.getZ(i)).applyMatrix4(o.matrix);
    const nv=e.nr?new V(e.nr.getX(i),e.nr.getY(i),e.nr.getZ(i)):new V(0,1,0);nv.transformDirection(o.matrix);
-   const s=H*.0065*(.7+.8*R());let tp,sc=new V(s,s,s);
+   const s=H*(N>400?.0052:.0065)*(.7+.8*R());let tp,sc=new V(s,s,s);
    if(e.c==='metal')tp=R()<.6?T.s:T.o;else if(e.c==='cloth'){tp=T.b;sc.set(s*1.1,s*1.1,s*1.1)}else if(e.c==='leather')tp=T.y;else{tp=mode===2?T.c:T.s;if(mode===2)sc.set(s*1.5,s*1.5,s*1.5)}
    const q=new THREE.Quaternion().setFromUnitVectors(new V(0,1,0),nv).multiply(new THREE.Quaternion().setFromAxisAngle(new V(0,1,0),R()*6.283));
    p.addScaledVector(nv,s*.15);
