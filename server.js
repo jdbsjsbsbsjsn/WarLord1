@@ -1,36 +1,10 @@
 // سرور جنگ‌سالار: حساب کاربری، دوستی، دعوت به نبرد، و پخش دستورهای بازی بین دو نفر
-// (منطق بازی در مرورگرهاست، ولی «داور سرور» (referee.js) همان منطق را بدون گرافیک روی سرور هم اجرا می‌کند)
+// (منطق خود بازی در مرورگرهاست؛ سرور فقط دستورها را مرتب می‌کند و پخش می‌کند)
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
-
-/* ---------- داور سرور ----------
-   REFEREE=off      : خاموش (رفتار قبلی)
-   REFEREE=enforce  : (پیش‌فرض) نتیجهٔ بازی را خود سرور از شبیه‌سازی خودش ثبت می‌کند و گزارش بازیکن‌ها تعیین‌کننده نیست.
-                      ایمنی: اگر در یک بازی هیچ‌کدام از مرورگرها با داور هماهنگ نبودند (یعنی احتمالاً خطا از داور است)،
-                      برای همان بازی روش قبلی (گزارش دو طرف) استفاده می‌شود
-   REFEREE=shadow   : داور فقط نگاه می‌کند و ناهماهنگی‌ها را در لاگ و پرچم‌ها ثبت می‌کند */
-let referee = null;
-try { referee = require('./referee'); } catch (e) { console.error('referee بارگذاری نشد:', e && e.message); }
-const REF_MODE = ['off', 'shadow', 'enforce'].includes(String(process.env.REFEREE || '').toLowerCase()) ? String(process.env.REFEREE).toLowerCase() : 'enforce';
-/* ---------- مرحله‌های ضدتقلب ----------
-   PREVALIDATE=enforce (پیش‌فرض) | shadow | off : دستورِ نامعتبر (خارج از نوبت/فاز، مختصات و کلید بد) را داور قبل از پخش بررسی می‌کند.
-                       enforce دستور را دور می‌اندازد؛ shadow فقط ثبت می‌کند.
-   HIDE_DRAFT=0       : خاموش‌کردن «پنهان‌بودن انتخاب و چیدمان حریف تا پایان فاز چیدن»
-   SERVER_RNG=0       : خاموش‌کردن «شانس فقط روی سرور» (اعداد تصادفی همراه هر دستور از سرور می‌آیند)
-   هر دو ویژگیِ آخر فقط وقتی فعال‌اند که مرورگرِ هر دو بازیکن نسخهٔ جدید باشد (cap>=2) و داور سالم کار کند. */
-const PRE_MODE = ['off', 'shadow', 'enforce'].includes(String(process.env.PREVALIDATE || '').toLowerCase()) ? String(process.env.PREVALIDATE).toLowerCase() : 'enforce';
-const HIDE_DRAFT = REF_MODE === 'enforce' && process.env.HIDE_DRAFT !== '0';
-const SERVER_RNG = REF_MODE === 'enforce' && process.env.SERVER_RNG !== '0';
-/* STRICT=0 : برگشت به رفتار قبلی (اعتماد به گزارش مرورگرها وقتی داور خراب شد).
-   پیش‌فرض (STRICT روشن): سرور تنها مرجع است؛ نتیجه فقط از شبیه‌سازی خود سرور می‌آید، گزارش «نتیجه»ٔ مرورگرها نادیده گرفته می‌شود،
-   پایان خودکار نوبت را خود سرور اعمال می‌کند، و اگر داور وسط بازی خراب شود بازی بدون ثبت نتیجه باطل می‌شود (نه اعتماد به مرورگر).
- */
-const STRICT = REF_MODE === 'enforce' && process.env.STRICT !== '0';   // در حالت shadow داور هیچ دخالتی در بازی ندارد
-const PRE_STATS = { checked: 0, bad: 0, dropped: 0, reasons: {} };
-const REF_STATS = { games: 0, resOk: 0, resBad: 0, hashChecked: 0, hashBad: 0, stopped: 0, fallback: 0 };
 
 const PORT = process.env.PORT || 3000;
 const DATA = process.env.DATA_FILE || path.join(__dirname, 'data.json');
@@ -177,22 +151,14 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(fs.readFileSync(path.join(__dirname, 'index.html')));
   }
-  if (p === '/referee') {                          // وضعیت داور (برای بررسی با مرورگر)
-    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-    return res.end(JSON.stringify({ mode: REF_MODE, loaded: !!referee, activeSims: referee ? referee.count() : 0, stats: REF_STATS, prevalidate: { mode: PRE_MODE, ...PRE_STATS }, hideDraft: HIDE_DRAFT, serverRng: SERVER_RNG }, null, 1));
-  }
-  const m = /^\/(loading|alice)(\.jpg|\.png|\.webp)$/.exec(p);   // عکس لودینگ و عکس کماندو آلیس (راهنمای توتریال)
-  if (m) {
-    const f = path.join(__dirname, m[1] + m[2]);
-    if (fs.existsSync(f)) { res.writeHead(200, { 'content-type': MIME[m[2]], 'cache-control': 'public, max-age=300' }); return fs.createReadStream(f).pipe(res); }
-  }
-  if (p === '/skins.js' || p === '/warlord-engine.js') {   // کد اسکین‌ها و موتور گرافیکی (جدا از index.html، کنار server.js)
+  if (['/glb.html', '/export-glb.js', '/skins.js', '/warlord-engine.js'].includes(p)) {   // فایل‌های بازی و ابزار خروجی GLB
     const f = path.join(__dirname, p.slice(1));
-    if (fs.existsSync(f)) { res.writeHead(200, { 'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-cache' }); return fs.createReadStream(f).pipe(res); }
+    if (fs.existsSync(f)) { res.writeHead(200, { 'content-type': p.endsWith('.html') ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8' }); return fs.createReadStream(f).pipe(res); }
   }
-  if (p === '/fpstest.html') {                  // صفحهٔ تست فریم گوشی
-    const f = path.join(__dirname, 'fpstest.html');
-    if (fs.existsSync(f)) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return fs.createReadStream(f).pipe(res); }
+  const m = /^\/loading(\.jpg|\.png|\.webp)$/.exec(p);
+  if (m) {
+    const f = path.join(__dirname, 'loading' + m[1]);
+    if (fs.existsSync(f)) { res.writeHead(200, { 'content-type': MIME[m[1]], 'cache-control': 'public, max-age=300' }); return fs.createReadStream(f).pipe(res); }
   }
   if (p === '/entry.mp3') {                      // موزیک ورود (اختیاری): فایل entry.mp3 کنار server.js
     const f = path.join(__dirname, 'entry.mp3');
@@ -379,9 +345,9 @@ function leaveSession(ws) {                  // خروج یا قطع اتصال
   if (mt) {
     const i = mt.p.indexOf(k);
     sendU(mt.p[1 - i], { t: 'opp', on: false });
-    if (!mt.ended) mt.tmr[i] = setTimeout(() => {          // ۶۰ ثانیه فرصت بازگشت
+    if (!mt.ended) mt.tmr[i] = setTimeout(() => {          // ۹۰ ثانیه فرصت بازگشت
       if (!conns.has(k) && inMatch.get(k) === mt && !mt.ended) abort(mt, 1 - i, i, 'disconnect');
-    }, 60000);
+    }, 90000);
   }
   pushFriendsOf(k);
 }
@@ -428,9 +394,7 @@ function profileOf(viewer, k) {
   const c = myClan(u);
   const rel = k === viewer ? 'self' : me.friends.includes(k) ? 'friend' : me.out.includes(k) ? 'out' : me.inc.includes(k) ? 'inc' : 'none';
   return { name: u.name, id: u.id || '', w: u.ow | 0, tr: u.tr | 0, pc: u.pc | 0, av: avOf(u),
-    l: u.ol | 0, d: u.od | 0,
-    on: conns.has(k), busy: inMatch.has(k), rel,
-    clan: c ? { name: c.name, tag: c.tag, sy: csyOf(c), n: c.members.length, mode: c.mode, owner: nameOf(c.owner), role: c.owner === k ? 'owner' : 'member' } : null };
+    on: conns.has(k), busy: inMatch.has(k), rel, clan: c ? { name: c.name, tag: c.tag } : null };
 }
 function search(ws, m) {
   const me = ws.u, q = String(m.q || '').trim().slice(0, 40);
@@ -448,7 +412,7 @@ function findClan(q) {
   if (!ck && q[0] !== '#') ck = key(q.replace(/\s+/g, ' '));
   return (ck && db.clans[ck]) || null;
 }
-const clanCard = c => ({ name: c.name, tag: c.tag, sy: csyOf(c), n: c.members.length, mode: c.mode, owner: nameOf(c.owner) });
+const clanCard = c => ({ name: c.name, tag: c.tag, n: c.members.length, mode: c.mode, owner: nameOf(c.owner) });
 async function chPw(ws, m) {                  // تعویض رمز: رمز فعلی + رمز جدید (با همان قانون ثبت‌نام) + تکرار
   const me = ws.u, U = db.users[me];
   if (++ws.tries > 12) return ws.close();
@@ -499,49 +463,13 @@ function setId(ws, m) {
   toast(ws, 'آیدی ثبت شد: @' + v); pushFL(me); pushFriendsOf(me);
 }
 
-/* تعویض نام کاربری (نام همان کلید ورود است؛ همه‌جا جابه‌جا می‌شود). نیازمند رمز فعلی، فقط خارج از بازی */
-async function setName(ws, m) {
-  const old = ws.u, U = db.users[old];
-  if (!U) return;
-  if (++ws.tries > 12) return ws.close();
-  if (!rl('sn:' + old, 5, 3600000)) return toast(ws, 'تلاش زیاد؛ کمی بعد امتحان کن');
-  const name = String(m.n || '').trim(), nk = key(name), o = String(m.o || '');
-  if (name.length < 3 || name.length > 16 || !nameOk(name)) return toast(ws, 'نام کاربری باید ۳ تا ۱۶ حرف فارسی یا انگلیسی (جدا از هم، نه مخلوط) یا عدد باشد');
-  if (name === U.name) return toast(ws, 'این همان نام فعلی توست');
-  if (inMatch.has(old) || invOut.has(old) || invIn.has(old)) return toast(ws, 'در بازی یا دعوت نمی‌شود نام را عوض کرد');
-  try { if (!o || o.length > 64 || !hashEq(U.hash, await hashPw(o, U.salt))) return toast(ws, 'رمز فعلی اشتباه است'); }
-  catch (e) { return toast(ws, 'سرور شلوغ است؛ بعداً امتحان کن'); }
-  if (ws.u !== old || !db.users[old] || inMatch.has(old) || invOut.has(old) || invIn.has(old)) return;   // همزمانی در طول await
-  if (nk !== old && db.users[nk]) return toast(ws, 'این نام قبلاً گرفته شده');
-  const oldName = U.name;
-  U.name = name;
-  if (nk !== old) {
-    db.users[nk] = U; delete db.users[old];
-    for (const k of Object.keys(db.users)) { const u = db.users[k];
-      for (const f of ['friends', 'inc', 'out']) if (Array.isArray(u[f])) u[f] = u[f].map(x => x === old ? nk : x); }
-    for (const ck of Object.keys(db.clans)) { const c = db.clans[ck];
-      if (c.owner === old) c.owner = nk;
-      if (Array.isArray(c.members)) c.members = c.members.map(x => x === old ? nk : x); }
-    for (const t of Object.keys(db.sessions)) if (db.sessions[t].u === old) db.sessions[t].u = nk;
-    if (U.tag) userTags.set(U.tag, nk);
-    if (U.id) userIds.set(U.id, nk);
-    conns.delete(old); conns.set(nk, ws); ws.u = nk;
-  }
-  if (U.clan) { const a = clanChat.get(U.clan); if (a) { a.forEach(x => { if (!x.sys && x.u === oldName) x.u = name; }); saveChat(U.clan); } }
-  save();
-  send(ws, { t: 'nameok', u: name });
-  toast(ws, 'نام کاربری شد: ' + name);
-  pushFL(nk); pushFriendsOf(nk); pushClan(nk); pushClanLive(nk);
-  (U.friends || []).forEach(pushFL);
-}
-
 /* ---------- قبیله ----------
    وضعیت: open = همه می‌توانند عضو شوند، closed = کسی نمی‌تواند عضو شود، invite = فقط با دعوتِ سازنده (از پروفایل بازیکن) */
 const CMODES = new Set(['open', 'closed', 'invite']);
 const clanChat = new Map();   // کلید قبیله -> آخرین پیام‌های چت (در حافظه؛ ذخیرهٔ دائمی با saveChat)
 const CHATMAX = 50;
 const myClan = u => (u && u.clan && db.clans[u.clan]) || null;
-const clanInfo = (c, k) => ({ name: c.name, tag: c.tag, sy: csyOf(c), mode: c.mode, owner: nameOf(c.owner), mine: c.owner === k,
+const clanInfo = (c, k) => ({ name: c.name, tag: c.tag, mode: c.mode, owner: nameOf(c.owner), mine: c.owner === k,
   on: c.members.filter(m => conns.has(m)).length, members: c.members.map(m => ({ u: nameOf(m), on: conns.has(m) })) });
 function pushClanInfo(k) {                      // فقط مشخصات قبیله (برای به‌روز شدن تعداد آنلاین‌ها)
   const u = db.users[k]; if (!u || !conns.has(k)) return;
@@ -554,7 +482,6 @@ function pushClan(k) {
 }
 const pushClanLive = k => { const c = myClan(db.users[k]); if (c) c.members.forEach(pushClanInfo); };   // ورود/خروج یک عضو
 const CLAN_MAX = +process.env.CLAN_MAX || 50;
-const csyOf = c => (Number.isInteger(c.sy) && c.sy >= 0 && c.sy < NAV) ? c.sy : ((c.name || '').split('').reduce((a, ch) => a + ch.charCodeAt(0), 0) % NAV);   // نماد قبیله: ۰ تا ۵۹ (پیش‌فرض از روی نام)
 function sysSay(ck, kind, name, except) {          // اعلام ورود/خروج در چت قبیله (کادر طلایی/سیاه)؛ برای سازنده نامه‌ای نمی‌رود
   const c = db.clans[ck]; if (!c) return;
   const a = clanChat.get(ck) || [], msg = { sys: kind, u: name, tx: '', ts: Date.now() };
@@ -578,8 +505,7 @@ function clans(ws, m) {
     if (!CMODES.has(m.mode)) return;
     if (db.clans[ck]) return toast(ws, 'این نام قبلاً گرفته شده');
     const ctag = randTag(10, clanTags);
-    const sy = Number.isInteger(m.sy) && m.sy >= 0 && m.sy < NAV ? m.sy : undefined;
-    db.clans[ck] = { name, tag: ctag, owner: me, mode: m.mode, members: [me], ts: Date.now(), ...(sy !== undefined ? { sy } : {}) };
+    db.clans[ck] = { name, tag: ctag, owner: me, mode: m.mode, members: [me], ts: Date.now() };
     clanTags.set(ctag, ck);
     U.clan = ck; save(); pushClan(me); send(ws, { t: 'clmade' });
   } else if (m.t === 'clfind') {                 // جستجوی قبیله برای پیوستن: فقط با نام یا تگ
@@ -604,13 +530,6 @@ function clans(ws, m) {
     if ((T.mail || []).some(x => x.type === 'cinv' && key(x.clan) === key(c.name))) return toast(ws, 'قبلاً دعوت شده');
     sendMail(t, { type: 'cinv', from: U.name, clan: c.name, title: 'دعوت به قبیله', text: U.name + ' تو را به قبیلهٔ «' + c.name + '» دعوت کرده است.' });
     toast(ws, 'دعوت برای ' + nameOf(t) + ' فرستاده شد');
-  } else if (m.t === 'clsetsy') {                // تغییر نماد قبیله: فقط سازنده
-    const c = myClan(U); if (!c) return;
-    if (c.owner !== me) return toast(ws, 'فقط سازندهٔ قبیله می‌تواند نماد را عوض کند');
-    if (!Number.isInteger(m.sy) || m.sy < 0 || m.sy >= NAV) return;
-    if (!rl('cs:' + me, 20, 60000)) return toast(ws, 'کمی آهسته‌تر');
-    c.sy = m.sy; save();
-    c.members.forEach(pushClanInfo);
   } else if (m.t === 'clleave') {
     const c = myClan(U); if (!c) return;
     const ck = U.clan;
@@ -670,127 +589,27 @@ function invite(ws, m) {
 
 /* ---------- نبرد ---------- */
 function newMatch(a, b, official = false) {   // official فقط برای مسابقات رسمی true می‌شود؛ نبردهای دوستانه (دعوت از دوستان) همیشه false
-  const mt = { official, p: [a, b], log: [], g: 0, ended: false, abort: null, tmr: [null, null], res: [null, null], counted: false, resT: null, hs: new Map(), desync: null, noRec: false, rl: [{ t: 0, n: 0 }, { t: 0, n: 0 }], cnt: [0, 0], flagged: new Set(), rlen: 0, pre: [0, 0], v2: false, hide: false, hideEnd: 0, rng: false };
-  { const wa = conns.get(a), wb = conns.get(b); mt.v2 = !!(wa && wb && (wa.cap | 0) >= 2 && (wb.cap | 0) >= 2); }   // هر دو مرورگر نسخهٔ جدید؟
+  const mt = { official, p: [a, b], log: [], g: 0, ended: false, abort: null, tmr: [null, null], res: [null, null], counted: false, resT: null, hs: new Map(), desync: null, noRec: false, rl: [{ t: 0, n: 0 }, { t: 0, n: 0 }], cnt: [0, 0], flagged: new Set(), rlen: 0 };
   if (official) [a, b].forEach(k => { const u = db.users[k]; if (u) u.mg = (u.mg | 0) + 1; });
   inMatch.set(a, mt); inMatch.set(b, mt);
   [a, b].forEach((k, i) => sendU(k, { t: 'match', me: i, opp: nameOf(i ? a : b) }));
   push(mt, { a: 'init', seed: seed() });
   [a, b].forEach(k => { pushFL(k); pushFriendsOf(k); });
 }
-const DRAFTC = new Set(['cell', 'shop', 'dr', 'to']);
-const isDraftCmd = c => DRAFTC.has(c.a) && (c.o === 0 || c.o === 1);
-// در فاز چیدن، هر بازیکن فقط دستورهای خودش را می‌بیند؛ اگر بازیکنی وسط فاز وصل شود، دستورهای حریف از لاگش حذف می‌شود
-const logFor = (mt, i) => mt.hide ? mt.log.filter(c => !(isDraftCmd(c) && c.o !== i)) : mt.log;
-// پایان فاز چیدن (یا خرابی داور): کل لاگ به هر دو نفر داده می‌شود تا از ابتدا با ترتیب یکسان بازپخش کنند
-function endHide(mt) {
-  mt.hide = false; mt.hideEnd = mt.log.length;
-  const r = { t: 'redo', g: mt.g, log: mt.log, t0: mt.t0, now: Date.now() };
-  mt.p.forEach(k => sendU(k, r));
-}
 function push(mt, c) {
-  if (c.a === 'init') { mt.g++; mt.log = []; mt.res = [null, null]; mt.counted = false; clearTimeout(mt.resT); mt.resT = null; mt.t0 = Date.now(); mt.hs = new Map(); mt.desync = null; mt.noRec = false; mt.rl = [{ t: 0, n: 0 }, { t: 0, n: 0 }]; mt.cnt = [0, 0]; mt.flagged = new Set(); mt.pre = [0, 0]; mt.hide = false; mt.hideEnd = 0; mt.rng = !!(mt.v2 && SERVER_RNG && referee && REF_MODE !== 'off');
+  if (c.a === 'init') { mt.g++; mt.log = []; mt.res = [null, null]; mt.counted = false; clearTimeout(mt.resT); mt.resT = null; mt.t0 = Date.now(); mt.hs = new Map(); mt.desync = null; mt.noRec = false; mt.rl = [{ t: 0, n: 0 }, { t: 0, n: 0 }]; mt.cnt = [0, 0]; mt.flagged = new Set();
     // پایان زمان انتخاب/چیدن را خود سرور هم اعلام می‌کند (۱۶۰ ثانیه + ۳ ثانیه لودینگ + کمی مهلت)؛ اگر مرورگر بازیکنی بسته باشد هم بازی گیر نمی‌کند
     clearTimeout(mt.draftT); const g0 = mt.g;
     mt.draftT = setTimeout(() => { if (mt.ended || mt.g !== g0) return; push(mt, { a: 'to', o: 0 }); push(mt, { a: 'to', o: 1 }); }, 165500); }
   if (mt.log.length > 6000) return;
   mt.log.push(c);
-  const n = mt.log.length - 1;
-  const rn = refFeed(mt, c, n);
-  const simOk = !!(mt.sim && !mt.sim.broken && REF_MODE !== 'off');
-  if (c.a === 'init') {
-    if (!simOk) mt.rng = false;
-    mt.hide = !!(mt.v2 && HIDE_DRAFT && simOk);
-    mt.hideEnd = mt.hide ? Infinity : 0;
-  }
-  if (mt.rng && Array.isArray(rn)) c.rn = rn;      // اعداد تصادفیِ همین دستور؛ فقط از سرور می‌آید
-  if (mt.hide) {
-    if (!simOk || mt.sim.ph === 'play') return endHide(mt);       // فاز چیدن تمام شد (یا داور خراب شد): همه‌چیز آشکار
-    if (isDraftCmd(c)) { sendU(mt.p[c.o], { t: 'cmd', g: mt.g, n, c, now: Date.now() }); return; }   // فقط صاحبِ دستور
-  }
-  const m = { t: 'cmd', g: mt.g, n, c, now: Date.now(), t0: c.a === 'init' ? mt.t0 : undefined };
+  const m = { t: 'cmd', g: mt.g, n: mt.log.length - 1, c, now: Date.now(), t0: c.a === 'init' ? mt.t0 : undefined };
   mt.p.forEach(k => sendU(k, m));
-}
-function refFeed(mt, c, n) {
-  if (REF_MODE === 'off' || !referee) return null;
-  try {
-    if (c.a === 'init') {
-      if (mt.sim) mt.sim.dispose();
-      mt.sim = referee.create(!!mt.rng); mt.resync = [0, 0]; mt.simDone = false; mt.simWin = undefined; mt.refOk = [0, 0]; mt.refBad = [0, 0];
-      if (mt.sim) REF_STATS.games++;
-    }
-    const sim = mt.sim; if (!sim || sim.broken) return null;
-    const rn = sim.feed(c, n);
-    if (sim.broken) { REF_STATS.stopped++; console.log('referee: شبیه‌سازی این بازی متوقف شد:', sim.why); if (STRICT) voidMatch(mt, 'توقف شبیه‌ساز: ' + sim.why); return null; }
-    if (sim.over && !mt.simDone) {
-      mt.simDone = true; mt.simWin = sim.winner;
-      if (REF_MODE === 'enforce') {
-        // فقط وقتی حداقل یک مرورگر با داور هماهنگ بوده و هر دو مرورگر با داور اختلاف نداشته‌اند، نتیجه را خود سرور ثبت می‌کند
-        const bothBad = mt.refBad[0] > 0 && mt.refBad[1] > 0;
-        const ok = STRICT ? !bothBad : ((mt.refOk[0] + mt.refOk[1]) > 0 && !bothBad);
-        if (ok) record(mt, sim.winner, true);
-        else if (STRICT) { mt.counted = true; REF_STATS.fallback++; console.log('referee: هر دو مرورگر با داور فرق داشتند؛ بازی بدون ثبت نتیجه باطل شد'); }
-        else { REF_STATS.fallback++; console.log('referee: داور و مرورگرها هماهنگ نبودند؛ نتیجه با روش قبلی ثبت می‌شود'); }
-      }
-    }
-    if (sim.over && mt.simDone) { const sm = mt.sim; setTimeout(() => { try { sm.dispose(); } catch (_) {} }, 5000); }   // بازی تمام شد؛ حافظهٔ شبیه‌ساز آزاد می‌شود
-    if (STRICT) schedAuto(mt);
-    return rn;
-  } catch (e) {
-    console.error('referee error:', e && e.message);
-    if (mt.sim) { try { mt.sim.dispose(); } catch (_) {} }
-    if (STRICT) voidMatch(mt, 'خطای داور');
-    return null;
-  }
-}
-// بازیِ بدون داور سالم در حالت STRICT قابل اعتماد نیست: نتیجه‌اش ثبت نمی‌شود (به نفع هیچ‌کس تمام نمی‌شود)
-function voidMatch(mt, why) {
-  if (mt.counted || mt.ended) return;
-  mt.counted = true; clearTimeout(mt.resT); clearTimeout(mt.autoT);
-  console.log('referee: بازی باطل شد (' + why + '):', nameOf(mt.p[0]), 'و', nameOf(mt.p[1]));
-  mt.p.forEach(k => sendU(k, { t: 'toast', msg: 'نتیجهٔ این بازی به‌دلیل خطای سرور ثبت نخواهد شد' }));
-}
-// پایان خودکار نوبت: وقتی بازیکنِ نوبتی هیچ حرکتی ندارد، سرور خودش «end» را اعمال می‌کند (مرورگر دروغگو یا بسته‌شده بازی را گیر نمی‌اندازد)
-function schedAuto(mt) {
-  clearTimeout(mt.autoT);
-  const sim = mt.sim;
-  if (!sim || sim.broken || sim.over || sim.ph !== 'play' || mt.ended) return;
-  const n = mt.log.length, g0 = mt.g;
-  mt.autoT = setTimeout(() => {
-    if (mt.ended || mt.g !== g0 || mt.log.length !== n || !mt.sim || mt.sim.broken) return;
-    const who = mt.sim.autoEnd();
-    if (who >= 0) push(mt, { a: 'end', s: who });
-  }, 1600);
-}
-// هش وضعیت هر مرورگر با هش وضعیت داور سرور مقایسه می‌شود (فقط فاز بازی)
-function refHash(mt, i, m) {
-  if (REF_MODE === 'off' || !mt.sim || mt.sim.broken || m.p !== 1 || m.g !== mt.g) return;
-  const sh = mt.sim.hs[m.n];
-  if (sh === undefined) return;
-  REF_STATS.hashChecked++;
-  if (sh === (m.h | 0)) { mt.refOk[i]++; return; }
-  mt.refBad[i]++;
-  REF_STATS.hashBad++;
-  // سرور مرجع است: مرورگرِ ناهماهنگ کل تاریخچهٔ بازی را از ابتدا دوباره می‌گیرد و بازپخش می‌کند (حداکثر ۳ بار در هر بازی)
-  if (STRICT) {
-    mt.resync = mt.resync || [0, 0];
-    if (mt.resync[i] < 3) { mt.resync[i]++; sendU(mt.p[i], { t: 'redo', g: mt.g, log: logFor(mt, i), t0: mt.t0, now: Date.now() }); }
-  }
-  console.log('referee: وضعیت مرورگر', nameOf(mt.p[i]), 'با داور فرق دارد - دستور', m.n);
-  // فقط وقتی حریفش با داور هماهنگ است مقصر دانسته می‌شود (وگرنه احتمال خطای داور هست)
-  flagMatch(mt, 'refdiff', { n: m.n, who: i }, (REF_MODE === 'enforce' && mt.refOk[1 - i] > 0) ? [i] : []);
-}
-function refCompare(mt, w) {
-  if (REF_MODE === 'off' || !mt.simDone) return;
-  if (mt.simWin === w) { REF_STATS.resOk++; return; }
-  REF_STATS.resBad++;
-  console.log('referee: نتیجهٔ داور (' + mt.simWin + ') با نتیجهٔ ثبت‌شده (' + w + ') فرق دارد:', nameOf(mt.p[0]), 'و', nameOf(mt.p[1]));
-  flagMatch(mt, 'refres', { sim: mt.simWin, rec: w }, []);
 }
 function resumeMatch(mt, k, ws) {
   const i = mt.p.indexOf(k); clearTimeout(mt.tmr[i]);
   send(ws, { t: 'match', me: i, opp: nameOf(mt.p[1 - i]) });
-  send(ws, { t: 'hello', g: mt.g, log: logFor(mt, i), t0: mt.t0, now: Date.now() });
+  send(ws, { t: 'hello', g: mt.g, log: mt.log, t0: mt.t0, now: Date.now() });
   if (mt.abort) send(ws, mt.abort);
   send(ws, { t: 'opp', on: conns.has(mt.p[1 - i]) });
   sendU(mt.p[1 - i], { t: 'opp', on: true });
@@ -798,8 +617,7 @@ function resumeMatch(mt, k, ws) {
 function abort(mt, winner, by, reason) {
   if (mt.ended) return;
   mt.ended = true; mt.abort = { t: 'abort', winner, by, reason };
-  clearTimeout(mt.draftT); clearTimeout(mt.autoT);
-  if (mt.sim) { try { mt.sim.dispose(); } catch (_) {} }
+  clearTimeout(mt.draftT);
   clearTimeout(mt.resT);
   mt.p.forEach(k => sendU(k, mt.abort));
   if (!mt.counted) record(mt, winner, true);          // تسلیم یا قطع اتصال را خود سرور می‌بیند
@@ -812,7 +630,6 @@ function abort(mt, winner, by, reason) {
 const RES = new Set(['win', 'loss', 'draw']);
 function record(mt, w, trusted) {                // w: ۰ یا ۱ = برنده، -۱ = مساوی ؛ trusted: نتیجه را خود سرور دیده (تسلیم/قطع اتصال)
   if (mt.counted) return;
-  refCompare(mt, w);
   mt.counted = true; clearTimeout(mt.resT);
   if (mt.noRec && !trusted) { console.log('بازی ناهمگام بود؛ نتیجه ثبت نشد:', nameOf(mt.p[0]), 'و', nameOf(mt.p[1]), '(دستور ' + (mt.desync && mt.desync.n) + ')'); return; }
   if (!mt.official) return;                      // نبرد دوستانه: هیچ اثری روی برد و جام ندارد
@@ -823,8 +640,6 @@ function record(mt, w, trusted) {                // w: ۰ یا ۱ = برنده،
   mt.p.forEach((k, i) => {
     const u = db.users[k]; if (!u) return;
     if (w === i) u.ow = (u.ow | 0) + 1;          // فقط بردِ مسابقهٔ رسمی
-    else if (w < 0) u.od = (u.od | 0) + 1;       // مساوی رسمی (برای درصد برد)
-    else u.ol = (u.ol | 0) + 1;                  // باخت رسمی (برای درصد برد)
   });
   save();
   mt.p.forEach(k => { pushFL(k); pushFriendsOf(k); });
@@ -836,8 +651,6 @@ function awardTrophy(k, n = 1) {
 }
 function report(mt, i, m) {
   if (mt.ended || mt.counted || !RES.has(m.r) || m.g !== mt.g) return;
-  // STRICT: وقتی داور سالم است نتیجه فقط از خود سرور می‌آید؛ ادعای مرورگر (حتی هماهنگ دو نفر) تأثیری ندارد
-  if (STRICT && REF_MODE === 'enforce' && mt.sim && !mt.sim.broken) return;
   mt.res[i] = m.r;
   const a = mt.res[0], b = mt.res[1];
   if (a && b) {
@@ -952,27 +765,11 @@ function inGame(ws, m) {
       return;
     }
     r.n++; mt.cnt[i]++;
-    // زمان‌سنجِ چیدن را سرور تعیین می‌کند: «to» از طرف مرورگر فقط بعد از پایان واقعی مهلت (۱۶۰ ثانیه از شروع) پذیرفته می‌شود
-    if (STRICT && m.c.a === 'to' && mt.sim && !mt.sim.broken && mt.sim.ph !== 'play' && Date.now() < mt.t0 + 160000) return;
-    if (PRE_MODE !== 'off' && mt.sim && !mt.sim.broken) {      // پیش‌اعتبارسنجی با داور، قبل از پخش
-      PRE_STATS.checked++;
-      const why = mt.sim.check(m.c, i);
-      if (why) {
-        PRE_STATS.bad++; PRE_STATS.reasons[why] = (PRE_STATS.reasons[why] | 0) + 1;
-        if (PRE_STATS.bad <= 50) console.log('prevalidate(' + PRE_MODE + '):', why, nameOf(me), JSON.stringify(m.c).slice(0, 160));
-        if (PRE_MODE === 'enforce') {
-          PRE_STATS.dropped++;
-          if (++mt.pre[i] >= 25 && !mt.flagged.has('prebad' + i)) flagMatch(mt, 'prebad', { who: i }, [i]);
-          return;
-        }
-      }
-    }
     push(mt, { ...m.c, s: i });                 // مُهر فرستنده را فقط سرور می‌زند؛ مرورگرها در فاز بازی دستور غیرِ بازیکنِ نوبتی را رد می‌کنند
   } else if (m.t === 'h') {
     if (!Number.isInteger(m.g) || !Number.isInteger(m.n) || !Number.isInteger(m.h)) return;
-    if (!mt.v2 || m.n >= mt.hideEnd) sendU(mt.p[1 - i], { t: 'h', g: m.g, n: m.n, h: m.h });   // هش‌های فاز پنهانِ چیدن رد و بدل نمی‌شود
+    sendU(mt.p[1 - i], { t: 'h', g: m.g, n: m.n, h: m.h });
     checkHash(mt, i, m);
-    refHash(mt, i, m);
   } else if (m.t === 'result') {
     report(mt, i, m);
   } else if (m.t === 'forfeit') {
@@ -980,7 +777,6 @@ function inGame(ws, m) {
   } else if (m.t === 'leave') {
     clearTimeout(mt.tmr[i]); inMatch.delete(me);
     const o = mt.p[1 - i]; if (inMatch.get(o) === mt) sendU(o, { t: 'opp', on: false });
-    else if (mt.sim) { try { mt.sim.dispose(); } catch (_) {} }     // هر دو رفته‌اند: شبیه‌ساز دیگر لازم نیست
     pushFL(me); pushFriendsOf(me);
   }
 }
@@ -1015,13 +811,12 @@ function handleMsg(ws, raw) {
       case 'mdel': { const a = db.users[me].mail || []; const i = a.findIndex(e => e.id === m.id); if (i >= 0) { a.splice(i, 1); save(); pushMail(me); } return; }
       case 'search': return search(ws, m);
       case 'setid': return setId(ws, m);
-      case 'setname': return setName(ws, m);
       case 'setcol': return setCol(ws, m);
       case 'setcc': return setCc(ws, m);
       case 'setav': return setAv(ws, m);
       case 'chpw': return chPw(ws, m);
       case 'pfget': { const k = resolveUser(m.u); if (k) send(ws, { t: 'pf', p: profileOf(me, k) }); return; }
-      case 'clcreate': case 'clsetsy': case 'clfind': case 'cljoin': case 'clinv': case 'clacc': case 'cldec': case 'clsay': case 'clleave': return clans(ws, m);
+      case 'clcreate': case 'clfind': case 'cljoin': case 'clinv': case 'clacc': case 'cldec': case 'clsay': case 'clleave': return clans(ws, m);
       case 'inv': return invite(ws, m);
       case 'invcancel': { const v = invOut.get(me); if (v) endInv(v, 'cancel'); return; }
       case 'invdec': { const v = invIn.get(me); if (v && v.from === key(m.u)) endInv(v, 'declined'); return; }
@@ -1032,13 +827,12 @@ function handleMsg(ws, raw) {
         return newMatch(v.from, me);
       }
       case 'logout': delete db.sessions[ws.tok]; save(); return leaveSession(ws);
-      case 'cap': ws.cap = Math.min(9, m.v | 0); return;      // نسخهٔ قابلیت‌های مرورگر (۲ = شانس سروری + چیدن پنهان)
       case 'cmd': case 'h': case 'result': case 'forfeit': case 'leave': return inGame(ws, m);
     }
 }
 wss.on('connection', ws => ws.on('close', () => leaveSession(ws)));
 setInterval(() => wss.clients.forEach(w => { w.searches = 0; w.msgs = 0; }), 60000);
 setInterval(() => { pruneSessions(); rlSweep(); }, 3600000);
-setInterval(() => wss.clients.forEach(w => { if (!w.isAlive) return w.terminate(); w.isAlive = false; w.ping(); }), 10000);
+setInterval(() => wss.clients.forEach(w => { if (!w.isAlive) return w.terminate(); w.isAlive = false; w.ping(); }), 25000);
 
 loadDb().then(() => server.listen(PORT, () => console.log('http://localhost:' + PORT)));
