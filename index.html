@@ -5,25 +5,6 @@
 <script>addEventListener("error",e=>{const d=document.createElement("div");d.style.cssText="position:fixed;z-index:99;inset:auto 8px 8px 8px;background:#300;color:#fff;font:12px monospace;padding:8px;border-radius:8px;direction:ltr;white-space:pre-wrap";d.textContent="ERR: "+(e.message||(e.target&&e.target.src)||"?");document.body&&document.body.appendChild(d)},true)</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://unpkg.com/three@0.160.0/build/three.min.js"><\/script>')</script>
-<script>
-/* ===== ?lp — لو‌پلی خودکار: قطعه‌های کوچک سگمنت کمتر می‌گیرن (سر و قطعه‌های بزرگ دست‌نخورده) =====
-   آزمایشی و اختیاری؛ با ?lp روشن می‌شه. هدف: کم‌کردن تعداد مثلث‌ها بدون بازنویسی تک‌تک اسکین‌ها. */
-(function(){
- if(!/[?&]lp(?:&|$|=)/.test(location.search)||!window.THREE)return;
- var T=THREE,N=function(v,d){return v==null?d:v};
- function wrap(name,fn){var O=T[name];if(!O)return;
-  var C=class extends O{constructor(...a){super(...fn(a))}};try{T[name]=C}catch(e){}}
- wrap('SphereGeometry',function(a){var r=N(a[0],1);if(!(r<.2))return a;var b=a.slice();
-  var w=N(a[1],32),h=N(a[2],16);b[1]=Math.min(w,Math.max(8,Math.round(r*80)));b[2]=Math.min(h,Math.max(6,Math.round(b[1]*.75)));return b});
- wrap('CylinderGeometry',function(a){var m=Math.max(N(a[0],1),N(a[1],1));if(!(m<.12))return a;var b=a.slice();
-  b[3]=Math.min(N(a[3],32),Math.max(6,Math.round(m*100)));return b});
- wrap('ConeGeometry',function(a){var r=N(a[0],1);if(!(r<.12))return a;var b=a.slice();
-  b[2]=Math.min(N(a[2],32),Math.max(6,Math.round(r*100)));return b});
- wrap('TorusGeometry',function(a){var R=N(a[0],1);if(!(R<.2))return a;var b=a.slice();
-  b[2]=Math.min(N(a[2],12),Math.max(5,Math.round(N(a[1],.4)*200)));b[3]=Math.min(N(a[3],48),Math.max(12,Math.round(R*120)));return b});
- window.__LP=true;console.info('[lowpoly] ?lp active');
-})();
-</script>
 <script>THREE.ColorManagement&&(THREE.ColorManagement.enabled=false)</script>
 <script>
 /* ===== جزئیات بیشتر قطعات مهره‌ها (فقط در کیفیت «بالا») =====
@@ -1113,103 +1094,15 @@ GX.gpuCape=function(meshes){
 GX.up=o=>{while(o){if(o===scene)return true;o=o.parent}return false};
 GX.idle=true;try{GX.idle=localStorage.getItem('jt_idle')!=='0'}catch(e){}
 GX.wrapAct=G=>{const U=G.userData;if(U.__aw)return;U.__aw=1;for(const k of Object.keys(U)){const o=U[k];if(o&&typeof o==='object'&&Object.getPrototypeOf(o)===Object.prototype){for(const f of Object.keys(o)){if(typeof o[f]==='function'){const fn=o[f];o[f]=function(){U.act=performance.now();return fn.apply(this,arguments)}}}}}};
-
-/* ===== GX.bake — بیک‌کردن کامل انیمیشن بیکار (شبیه GIF) =====
- • فریم‌ها هنگام بیکاریِ واقعی ضبط می‌شوند (fn با زمان ساختگی اجرا نمی‌شود، پس فنر/زمان‌بندی خراب نمی‌شود).
- • حلقه GX.BN اسلات دارد؛ هر اسلات اولین‌بار که زنده اجرا شد ضبط می‌شود. بعد از پر شدن، فقط پخش (با درون‌یابی) و بدون اجرای fn.
- • فقط گره‌ها/رأس‌ها/نرمال‌هایی که واقعاً تغییر می‌کنند ذخیره می‌شوند (تشخیص خودکار).
- • دادهٔ بیک بین همهٔ مهره‌های هم‌نوع (userData.bkKey) مشترک است؛ هر مهره فقط فاز خودش را دارد.
- • درز حلقه: ۱۵٪ آخر فریم‌ها به ابتدای حلقه کراس‌فید می‌شوند تا پرش نباشد.
- • حمله/حرکت (act/mov) → برگشت به حالت زنده. خاموش: ?nobake | فریم: ?bn=24 | طول حلقه: ?bt=6 | گزارش: GX.bakeReport() */
-GX.bakeOn=!/[?&]nobake/.test(location.search);
-GX.BN=+((/[?&]bn=(\d+)/.exec(location.search)||[])[1]||24);
-GX.BT=+((/[?&]bt=([\d.]+)/.exec(location.search)||[])[1]||6);
-GX.BK={};GX.bakeN=0;GX.bakeBytes=0;
-const _bkQ=new THREE.Quaternion();
-GX.bakeNew=function(a){
- const G=a.G,nodes=[];G.traverse(o=>nodes.push(o));
- const vm=nodes.filter(o=>o.isMesh&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position&&o.geometry.attributes.position.array instanceof Float32Array);
- let vs=0;vm.forEach(m=>vs+=m.geometry.attributes.position.array.length);
- const key=G.userData.bkKey,sig=key?key+'|'+nodes.length+'|'+vm.length+'|'+vs:null;
- a.nd=nodes;a.vm=vm;
- if(sig&&GX.BK[sig]){a.bk=GX.BK[sig];return}
- const bk={N:GX.BN,T:GX.BT,fr:new Array(GX.BN).fill(null),got:0,done:false,L:nodes.length,VL:vm.length,dyn:null,hasN:vm.map(m=>!!m.geometry.attributes.normal),users:0};
- if(sig)GX.BK[sig]=bk;a.bk=bk};
-GX.bakeSnap=function(a,bk){
- const n=a.nd,L=n.length,A=new Float32Array(L*10);
- for(let i=0;i<L;i++){const o=n[i],p=o.position,q=o.quaternion,s=o.scale,j=i*10;
-  A[j]=p.x;A[j+1]=p.y;A[j+2]=p.z;A[j+3]=q.x;A[j+4]=q.y;A[j+5]=q.z;A[j+6]=q.w;A[j+7]=s.x;A[j+8]=s.y;A[j+9]=s.z}
- const v=[],nm=[];
- for(let m=0;m<bk.VL;m++){
-  if(bk.dyn&&!bk.dyn[m]){v.push(null);nm.push(null);continue}
-  const at=a.vm[m].geometry.attributes;v.push(at.position.array.slice());
-  nm.push(bk.hasN[m]&&at.normal?at.normal.array.slice():null)}
- return {n:A,v,nm}};
-const _bkDf=(A,B,st)=>{for(let k=0;k<A.length;k+=st)if(Math.abs(A[k]-B[k])>1e-6)return true;return false};
-GX.bakePrune=function(bk){ /* بعد از ۳ فریم: مش‌های ثابت را کنار بگذار تا حافظه هدر نرود */
- const F=bk.fr.filter(Boolean);bk.dyn=[];
- for(let m=0;m<bk.VL;m++){let d=false;for(let f=1;f<F.length&&!d;f++)if(_bkDf(F[0].v[m],F[f].v[m],5))d=true;
-  bk.dyn.push(d);if(!d)F.forEach(f=>{f.v[m]=null;f.nm[m]=null})}};
-GX.bakeFinish=function(bk){
- const F=bk.fr,L=bk.L,N=bk.N,dn=[],dv=[];
- for(let i=0;i<L;i++){let ch=false;const j=i*10;
-  for(let f=1;f<N&&!ch;f++)for(let k=0;k<10;k++)if(Math.abs(F[f].n[j+k]-F[0].n[j+k])>1e-6){ch=true;break}
-  if(ch)dn.push(i)}
- for(let m=0;m<bk.VL;m++)if(bk.dyn[m])dv.push(m);
- const pf=F.map(f=>{const n=new Float32Array(dn.length*10);dn.forEach((i,r)=>{for(let k=0;k<10;k++)n[r*10+k]=f.n[i*10+k]});
-  return {n,v:dv.map(m=>f.v[m]),nm:dv.map(m=>f.nm[m])}});
- /* نرمال‌ها فقط اگر واقعاً تغییر می‌کنند */
- const nvar=dv.map((m,r)=>{const A=pf[0].nm[r];if(!A)return false;for(let f=1;f<N;f++)if(_bkDf(A,pf[f].nm[r],5))return true;return false});
- pf.forEach(f=>f.nm=f.nm.map((x,r)=>nvar[r]?x:null));
- /* کراس‌فید درز حلقه: K فریم آخر به K فریم اول */
- const K=Math.max(1,Math.round(N*.15)),src=pf.slice(0,K).map(f=>({n:f.n.slice(),v:f.v.map(x=>x.slice()),nm:f.nm.map(x=>x&&x.slice())}));
- for(let j=0;j<K;j++){const i=N-K+j,w=(j+1)/(K+1),f=pf[i],s=src[j];
-  for(let k=0;k<f.n.length;k++)f.n[k]+=(s.n[k]-f.n[k])*w;
-  for(let r=0;r<dn.length;r++){const o=r*10+3;const l=Math.hypot(f.n[o],f.n[o+1],f.n[o+2],f.n[o+3])||1;for(let k=0;k<4;k++)f.n[o+k]/=l}
-  f.v.forEach((x,r)=>{const y=s.v[r];for(let k=0;k<x.length;k++)x[k]+=(y[k]-x[k])*w});
-  f.nm.forEach((x,r)=>{if(!x)return;const y=s.nm[r];for(let k=0;k<x.length;k++)x[k]+=(y[k]-x[k])*w})}
- bk.dn=dn;bk.dv=dv;bk.pf=pf;bk.fr=null;bk.done=true;
- let by=0;pf.forEach(f=>{by+=f.n.byteLength;f.v.forEach(x=>by+=x.byteLength);f.nm.forEach(x=>{if(x)by+=x.byteLength})});
- bk.bytes=by;GX.bakeBytes+=by;GX.bakeN++};
-GX.bakePlay=function(a,bk,t){
- const N=bk.N,x=((t/bk.T*N)%N+N)%N,i0=x|0,i1=(i0+1)%N,w=x-i0,A=bk.pf[i0],B=bk.pf[i1],dn=bk.dn,nd=a.nd,an=A.n,bn=B.n;
- for(let r=0;r<dn.length;r++){const o=nd[dn[r]],j=r*10;
-  o.position.set(an[j]+(bn[j]-an[j])*w,an[j+1]+(bn[j+1]-an[j+1])*w,an[j+2]+(bn[j+2]-an[j+2])*w);
-  o.quaternion.set(an[j+3],an[j+4],an[j+5],an[j+6]);_bkQ.set(bn[j+3],bn[j+4],bn[j+5],bn[j+6]);o.quaternion.slerp(_bkQ,w);
-  o.scale.set(an[j+7]+(bn[j+7]-an[j+7])*w,an[j+8]+(bn[j+8]-an[j+8])*w,an[j+9]+(bn[j+9]-an[j+9])*w);
-  o.matrixWorldNeedsUpdate=true}
- for(let r=0;r<bk.dv.length;r++){const at=a.vm[bk.dv[r]].geometry.attributes,pa=at.position,ar=pa.array,u=A.v[r],v=B.v[r];
-  for(let k=0;k<ar.length;k++)ar[k]=u[k]+(v[k]-u[k])*w;pa.needsUpdate=true;
-  const nu=A.nm[r];if(nu&&at.normal){const nv=B.nm[r],na=at.normal.array;for(let k=0;k<na.length;k++)na[k]=nu[k]+(nv[k]-nu[k])*w;at.normal.needsUpdate=true}}};
-/* true: این فریم پخش شد و fn نباید اجرا شود */
-GX.bakeStep=function(a,t,hot){
- if(!GX.bakeOn||a.nobake||hot)return false;
- if(!a.bk){GX.bakeNew(a)}
- const bk=a.bk;
- if(bk.done){ if(a.chk!==1){a.chk=1;/* اعتبارسنجی ساختار با دادهٔ مشترک */
-   if(a.nd.length!==bk.L||a.vm.length!==bk.VL){a.nobake=true;return false}}
-  GX.bakePlay(a,bk,t);return true}
- const i=((t/bk.T*bk.N)|0)%bk.N;a.rec=bk.fr[i]?-1:i;return false};
-GX.bakeAfter=function(a){
- if(a.rec===undefined||a.rec<0||!a.bk||a.bk.done)return;
- const bk=a.bk;if(bk.fr[a.rec]){a.rec=-1;return}
- if(a.nd.length!==bk.L||a.vm.length!==bk.VL){a.nobake=true;return}
- bk.fr[a.rec]=GX.bakeSnap(a,bk);bk.got++;a.rec=-1;
- if(bk.got===3&&!bk.dyn)GX.bakePrune(bk);
- if(bk.got>=bk.N)GX.bakeFinish(bk)};
-GX.bakeReport=function(){const r=Object.keys(GX.BK).map(k=>{const b=GX.BK[k];return {key:k,done:b.done,frames:b.got+'/'+b.N,nodes:b.dn&&b.dn.length,vmeshes:b.dv&&b.dv.length,MB:b.bytes?+(b.bytes/1048576).toFixed(2):0}});
- console.info('[GX.bake] '+GX.bakeN+' بیک آماده، '+(GX.bakeBytes/1048576).toFixed(1)+' MB');console.table(r);return r};
 GX.tick=t=>{const idle=GX.idle!==false,now=performance.now();for(let i=GX.A.length-1;i>=0;i--){const a=GX.A[i];if(!GX.up(a.G)){if(a.G.userData.seen)GX.A.splice(i,1);continue}a.G.userData.seen=1;
  let vis=a.G;while(vis&&vis!==scene){if(vis.visible===false)break;vis=vis.parent}if(vis!==scene)continue;
  if(!idle){GX.wrapAct(a.G);{const e=a.G.matrixWorld.elements;if(a.px!==undefined&&Math.abs(e[12]-a.px)+Math.abs(e[14]-a.pz)>.003)a.G.userData.mov=now;a.px=e[12];a.pz=e[14]}if((a.w||0)>=8&&now-(a.G.userData.act||0)>3000&&now-(a.G.userData.mov||0)>1000)continue;a.w=(a.w||0)+1}
- /* --- LOD انیمیشن + بیک: مهره‌ای که کاری نمی‌کند و تکان نمی‌خورد یا فریم بیک‌شده پخش می‌کند یا کم‌دفعه‌تر آپدیت می‌شود --- */
- a.rec=-1;
- if(GX.lodOn||GX.bakeOn){GX.wrapAct(a.G);const U=a.G.userData,e=a.G.matrixWorld.elements;
+ /* --- LOD انیمیشن: مهره‌ای که کاری نمی‌کند و تکان نمی‌خورد، فقط هر GX.lod فریم یک‌بار آپدیت می‌شود --- */
+ if(GX.lodOn){GX.wrapAct(a.G);const U=a.G.userData,e=a.G.matrixWorld.elements;
   if(a.lx!==undefined&&Math.abs(e[12]-a.lx)+Math.abs(e[14]-a.lz)>.003)U.mov=now;a.lx=e[12];a.lz=e[14];
   const hot=now-(U.act||0)<2500||now-(U.mov||0)<800;
-  if(GX.bakeStep(a,t+a.ph,hot))continue;
-  if(GX.lodOn&&!hot&&GX.lod>1&&((GX.fr+i)%GX.lod)!==0)continue}
- a.fn(t+a.ph);GX.bakeAfter(a)}};
+  if(!hot&&GX.lod>1&&((GX.fr+i)%GX.lod)!==0)continue}
+ a.fn(t+a.ph)}};
 /* ===== کنترل‌کنندهٔ خودکار بار انیمیشن =====
  میانگین هزینهٔ انیمیشن‌ها (ms در هر فریم) اندازه‌گیری می‌شود؛ اگر از بودجه بیشتر بود، مهره‌های «بیکار» کندتر آپدیت می‌شوند
  (lod=2 یعنی یک‌فریم‌درمیون، 3 یعنی هر سه فریم) و اگر بار کم شد برمی‌گردد. مهرهٔ فعال (حمله/حرکت) همیشه هر فریم آپدیت می‌شود.
@@ -3246,14 +3139,14 @@ function akaFig(g){const i=g&&g.children[0];return i&&i.children.find(o=>o.userD
 function akaFX(a,t,d,ab){const ga=unitG.get(a),f=akaFig(ga);if(!ga||!f)return;f.userData.aka.fire(!!ab,0)}
 
 function mkUnit(u){
- const h=H[u.k],g=new THREE.Group(),s=['ali','mak','cri','doj','dk','fd','ft','acro','aka'].includes(u.k)?.85:.85+.3*Math.min(1,h.hp/4200),team=new THREE.Color(TEAM[u.o]),acc=team.clone(),pale=team.clone().lerp(new THREE.Color(0xffffff),.3),dark=team.clone().multiplyScalar(.7);
+ const h=H[u.k],g=new THREE.Group(),s=['ali','mak','bri','cri','doj','dk','fd','ft','acro','aka'].includes(u.k)?.85:.85+.3*Math.min(1,h.hp/4200),team=new THREE.Color(TEAM[u.o]),acc=team.clone(),pale=team.clone().lerp(new THREE.Color(0xffffff),.3),dark=team.clone().multiplyScalar(.7);
  const mats=[];const M=(c,o)=>{o=o||{};if(!window.__HQ){o=Object.assign({},o);['clearcoat','clearcoatRoughness','sheen','sheenRoughness','sheenColor','bumpMap','bumpScale'].forEach(k=>{delete o[k]})}else if(!(window.__GQ==='ultra'||window.__GQ==='max')){o=Object.assign({},o);['clearcoat','clearcoatRoughness','sheen','sheenRoughness','sheenColor'].forEach(k=>{delete o[k]})}const m=new (o.clearcoat!=null?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial)(Object.assign({color:c,roughness:.6,emissive:0x000000},o));mats.push(m);return m};
  const base=new THREE.Mesh(GEO.base,M(dark));base.position.y=.09;
  const ranged=h.r>1,body=new THREE.Mesh(ranged?GEO.cone:GEO.body,M(acc));body.position.y=ranged?.18+.62:.18+.45;
  const head=new THREE.Mesh(GEO.head,M(pale));head.position.y=ranged?1.62:1.32;
  const band=new THREE.Mesh(GEO.band,M(0xf3ead8));band.rotation.x=Math.PI/2;band.position.y=.5;
  const inner=new THREE.Group();inner.add(body,head,band);inner.scale.setScalar(s);inner.rotation.y=u.o===0?Math.PI:0;
- let fig=null,figM=[];if(FIG[u.k]){const n0=mats.length;fig=FIG[u.k](M,team);fig.userData.bkKey=u.k;mats.slice(n0).forEach(m=>{m.userData.nt=1});try{GX.opt(fig,mats,n0)}catch(e){console.warn('GX.opt',e)}fig.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.u=u;figM.push(o)}});[body,head,band].forEach(m=>{m.material.visible=false});inner.add(fig);try{GX.MG.add(fig,u.k)}catch(e){console.warn('GX.MG.add',e)}}
+ let fig=null,figM=[];if(FIG[u.k]){const n0=mats.length;fig=FIG[u.k](M,team);mats.slice(n0).forEach(m=>{m.userData.nt=1});try{GX.opt(fig,mats,n0)}catch(e){console.warn('GX.opt',e)}fig.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.u=u;figM.push(o)}});[body,head,band].forEach(m=>{m.material.visible=false});inner.add(fig);try{GX.MG.add(fig,u.k)}catch(e){console.warn('GX.MG.add',e)}}
  [base,body,head,band].forEach(m=>{m.castShadow=true;m.userData.u=u});pickables.push(base,body,head);figM.forEach(m=>pickables.push(m));
  const shield=new THREE.Mesh(GEO.shield,new THREE.MeshBasicMaterial({color:0xffd34d}));shield.rotation.x=Math.PI/2;shield.position.y=.9;
  const hack=new THREE.Mesh(GEO.shield,new THREE.MeshBasicMaterial({color:0x39ff88}));hack.rotation.x=Math.PI/2;hack.position.y=.12;hack.scale.setScalar(.95);
@@ -3993,6 +3886,7 @@ function aliFX(a,t,d,ab){
 
 </script>
 <script src="skins.js"></script>
+<script src="glb-skins.js"></script>
 <script src="warlord-engine.js"></script>
 <script>
 /* ===================== آنلاین =====================
@@ -5768,10 +5662,7 @@ q('tmExit').onclick=function(){var b=q('tmExit');
  renderer.render=function(s,c){var a=performance.now(),r=rr.apply(this,arguments);if(s===scene){rd+=performance.now()-a;calls=renderer.info.render.calls}return r};
  loop=function(){var a=performance.now();lp.apply(this,arguments);var b=performance.now();js+=b-a;n++;
   if(b-t0>=1000){var cap='120';try{cap=localStorage.getItem('jt_fps')||'120'}catch(e){}
-   var top='';try{var st={};unitG.forEach(function(g,u){var k=u.k||'?',q=st[k]||(st[k]={n:0,p:0,t:0});q.n++;g.traverse(function(o){if(!o.isMesh||o.userData.gxm||!o.geometry)return;var at=o.geometry.attributes.position;if(!at)return;q.p++;q.t+=((o.geometry.index?o.geometry.index.count:at.count)/3)|0})});
-    var arr=Object.keys(st).map(function(k){var q=st[k];return{k:k,p:Math.round(q.p/q.n),t:Math.round(q.t/q.n)}}).sort(function(x,y){return y.t-x.t});
-    top='\ntris '+Math.round(renderer.info.render.triangles/1000)+'k | heaviest skins (pieces/tris per unit):';arr.slice(0,5).forEach(function(x){top+='\n  '+x.k+': '+x.p+' / '+(x.t/1000).toFixed(1)+'k'})}catch(e){}
-   el.textContent='FPS '+Math.round(n*1000/(b-t0))+'  (limit '+cap+')\nframe CPU '+(js/n).toFixed(1)+' ms\n  render  '+(rd/n).toFixed(1)+' ms\ncalls '+calls+'  anim '+GX.aMs.toFixed(2)+' ms  lod '+GX.lod+(GX.lodOn?'':' (off)')+'\nunits '+unitG.size+'  q '+(localStorage.getItem('jt_gq')||'-')+top;
+   el.textContent='FPS '+Math.round(n*1000/(b-t0))+'  (limit '+cap+')\nframe CPU '+(js/n).toFixed(1)+' ms\n  render  '+(rd/n).toFixed(1)+' ms\ncalls '+calls+'  anim '+GX.aMs.toFixed(2)+' ms  lod '+GX.lod+(GX.lodOn?'':' (off)')+'\nunits '+unitG.size+'  q '+(localStorage.getItem('jt_gq')||'-');
    js=rd=n=0;t0=b}};
 })();
 </script>
