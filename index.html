@@ -529,6 +529,55 @@ let NOGAME=true,phase='pick',DR={picks:[],pool:new Set(),offer:[]},dl=0,tray=nul
 const TR={acro:'مبارز شوالیه',aka:'سامورایی کاپیتان',raf:'اشرافی ساپورتر',cri:'تانک سرخ',doj:'کریسدور اشرافی',pri:'سامورایی اشرافی',bri:'نفرینی ساپورتر',ali:'سرخ ساپورتر',mar:'کاپیتان دوشیزگان',mak:'دوشیزگان اشرافی',and:'کهکشان ساپورتر',zep:'شکارچی ساچمه',jack:'شکارچی کاپیتان',blk:'مشکی اشرافی',jal:'شکارچی مشکی',ikh:'شکارچی نفرینی',col:'مبارز کاپیتان',ear:'راهب کریسدور',ik:'انجماد پادشاه',iw:'انجماد ساپورتر',mus:'ربات سامورایی',ske:'نفرینی پادشاه',bud:'راهب ساپورتر',que:'مشکی دوشیزگان',med:'تانک کاپیتان',mac:'ربات مبارز',fd:'اژدها سرخ',ft:'اژدها کاپیتان',eld:'کریسدور راهب',spg:'شوالیه کهکشان',eli:'شوالیه مشکی',ber:'مبارز سرخ',dk:'اهریمن پادشاه',dw:'اهریمن ساپورتر',dn:'اهریمن شوالیه',gq:'ساچمه اشرافی'};
 for(const [k,v] of Object.entries(TROOPS))TR[k]=v.type;
 for(const k in TR)TR[k]=TR[k].split(' ');
+/* ===== ساختمان‌ها: ثابت‌اند (حرکت ندارند)، مثل نیروهای احضاری آخر نوبت صاحبشان به نزدیک‌ترین دشمنِ داخل بردشان ضربه می‌زنند. بعد از انتخاب هیروها ۴ تا از این‌ها پیشنهاد می‌شود و یکی را رایگان برمی‌داری. برای افزودن ساختمان جدید فقط یک خط به BLD اضافه کن (و در صورت نیاز ظاهرش را در BFIG) ===== */
+const BLD={
+ bld_yu:{n:'یوتاژبو',i:'🗼',hp:2500,d:310,r:4,m:0,c:0,f:'tower',t:'ضربهٔ ۳۱۰ به یک دشمن تصادفی در برد ۴'},
+ bld_av:{n:'انتقام‌گیر',i:'💥',hp:1700,d:0,r:4,m:0,c:0,f:'catapult',t:'یک شلیک به جلوی خودش (۳۰۰ تا ۴۸۰)؛ با مرگ قهرمان‌های متحد قوی‌تر می‌شود'},
+ bld_bs:{n:'آهنگر',i:'⚒️',hp:2000,d:0,r:0,m:0,c:0,f:'hut',t:'هر راند ۱۶۰ سپر به دو قهرمان متحد'},
+ bld_gy:{n:'گورستان',i:'🪦',hp:1600,d:0,r:0,m:0,c:0,f:'grave',t:'مرگ هر غیر اسکلت، اسکلت احضار می‌کند؛ با نابودی الدرلیچ می‌دهد'},
+ bld_rf:{n:'رفلکتور',i:'🪞',hp:5500,d:0,r:0,m:0,c:0,f:'dome',t:'۵۰٪ آسیبی را که از دشمن می‌خورد برمی‌گرداند'},
+ bld_nr:{n:'راکتور اتمی',i:'☢️',hp:1700,d:560,r:0,m:0,c:0,f:'reactor',t:'هر ۲ راند شلیک زنجیره‌ای ۵۶۰/۲۸۰/۱۴۰/۷۰'},
+ bld_al:{n:'محراب خون',i:'🩸',hp:4000,d:0,r:0,m:0,c:0,f:'altar',t:'با مرگ هر قهرمان، متحدها ۱۵٪ جان شفا می‌گیرند'},
+ bld_st:{n:'تندیس غضب',i:'🗿',hp:1600,d:0,r:2,m:0,c:0,f:'statue',t:'در راندهای فرد طلسم عصبانیت با شعاع ۲'},
+ bld_fl:{n:'آتش‌انداز',i:'🔥',hp:1700,d:150,r:5,m:0,c:0,f:'catapult',t:'آتش ۱۵۰ به سه کاشی؛ برد ۲ تا ۵'},
+ bld_kt:{n:'آشپزخانه',i:'🍲',hp:4000,d:0,r:0,m:0,c:0,f:'hut',t:'هر راند یک قهرمان متحد لول‌آپ می‌شود'},
+ bld_dl:{n:'لانچر دریل',i:'🌀',hp:1700,d:0,r:0,m:0,c:0,f:'launcher',t:'هر ۳ راند یک دریل به زمین دشمن می‌فرستد'},
+ bld_dt:{n:'معبد الهی',i:'⛩️',hp:2000,d:0,r:0,m:0,c:0,f:'temple',t:'دو محافظ دارد و تأثیرات منفی تیم را پاک می‌کند'},
+ bld_en:{n:'انرژی‌ساز',i:'⚡',hp:1600,d:0,r:0,m:0,c:0,f:'magic',t:'هر ۳ راند ۱ انرژی می‌دهد'}};
+const BU={bld_tg:{n:'محافظ معبد',i:'🛡️',hp:100,d:200,r:1,m:2,c:0,f:'guard'},bld_dr:{n:'دریل',i:'🌀',hp:500,d:0,r:0,m:0,c:0,f:'drill'},bld_dk:{n:'دث‌نایت',i:'💀',hp:600,d:210,r:1,m:2,c:0}};
+Object.entries(BU).forEach(([k,v])=>{H[k]=v;SMN[k]=1;TR[k]=[]});
+Object.entries(BLD).forEach(([k,v])=>{H[k]=v;SMN[k]=1;TR[k]=[]});
+let BD=[null,null];
+const bldOffer=()=>shuf(Object.keys(BLD)).slice(0,4);
+
+const rno=()=>(T>>1)+1;
+const bfoes=u=>U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv);
+const bheroes=o=>U.filter(x=>x.hp>0&&x.o===o&&!(x.k in SMN)&&!(x.k in TROOPS));
+const bfree=(c,r)=>nb(c,r).filter(([a,b])=>fr(a,b));
+function bspawn(k,o,c,r){const x=add(k,o,c,r);x.mv=0;x.act=true;return x}
+function bfx(t,col){try{const p=V3(t.c,t.r);burst(p,18,col||0xffe0a0,{sp:3,vy:2,size:.35,life:.5});ring(p,col||0xffffff,1.4,.4,.15)}catch(_){}}
+function bface(u,t){const g=unitG.get(u),gt=unitG.get(t);if(g&&gt){g.userData.fy=Math.atan2(gt.position.x-g.position.x,gt.position.z-g.position.z);g.userData.ft=1}}
+function bcone(u,d){const[q0,r0]=toA(u.c,u.r),A=DIR[(d+5)%6],B=DIR[d],C=DIR[(d+1)%6],P0=[[q0+B[0],r0+B[1]]],R=[];let q=q0+2*A[0],r=r0+2*A[1];for(let j=0;j<2;j++){q+=B[0]-A[0];r+=B[1]-A[1];R.push([q,r])}q+=C[0]-B[0];r+=C[1]-B[1];R.push([q,r]);R.forEach(([a,b])=>{for(let j=0;j<3;j++)P0.push([a+B[0]*j,b+B[1]*j])});return P0.map(([a,b])=>toO(a,b)).filter(p=>inb(p[0],p[1]))}
+const BACT={
+ bld_yu(u){const f=bfoes(u).filter(x=>dist(u,x)<=4);if(!f.length)return 0;const t=f[RL()*f.length|0];bface(u,t);bfx(t);hit(u,t,310);msg='یوتاژبو به '+H[t.k].n+' ضربه زد.';return 1},
+ bld_av(u){const cone=bcone(u,u.o===0?2:5),inC=x=>cone.some(p=>p[0]===x.c&&p[1]===x.r);if(!bfoes(u).some(inC))return 0;const n=D[u.o],dm=n>=6?160:n>=4?140:n>=2?120:100;try{zoneAdd(cone,0xff8a2a,1)}catch(_){}{const v=bfoes(u).filter(inC),t=v[RL()*v.length|0];bface(u,t);bfx(t,0xff9a40);hit(u,t,dm*3)}msg='انتقام‌گیر شلیک کرد.';return 1},
+ bld_bs(u){const h=shuf(bheroes(u.o)).slice(0,2);if(!h.length)return 0;h.forEach(x=>{x.shd=(x.shd|0)+160;bfx(x,0x7fd0ff)});msg='آهنگر به دو قهرمان سپر داد.';return 1},
+ bld_nr(u){if(rno()%2)return 0;const f=bfoes(u);if(!f.length)return 0;const m=Math.min(...f.map(x=>dist(u,x))),ch=[shuf(f.filter(x=>dist(u,x)===m))[0]];while(ch.length<4){const n=f.filter(x=>!ch.includes(x)&&dist(x,ch[ch.length-1])===1).sort((a,b)=>b.hp-a.hp)[0];if(!n)break;ch.push(n)}bface(u,ch[0]);ch.forEach((x,i)=>{bfx(x,0x7dff5a);hit(u,x,[560,280,140,70][i])});try{shk=Math.max(shk,.8)}catch(_){}msg='راکتور اتمی شلیک کرد.';return 1},
+ bld_st(u){if(rno()%2===0)return 0;const cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(dist(u,{c,r})<=2)cells.push([c,r]);U.filter(x=>x.hp>0&&dist(u,x)<=2).forEach(x=>{x.ra=2;if(x.o!==u.o)sdm(x,10)});try{zoneAdd(cells,0x9b3cff,2);ring(V3(u.c,u.r),0xb44dff,3.2,.8)}catch(_){}msg='تندیس غضب طلسم عصبانیت را فعال کرد.';return 1},
+ bld_fl(u){const f=bfoes(u),dn=x=>{const d=dist(u,x);return d>=2&&d<=5};if(!f.some(dn))return 0;const near=Math.min(...f.filter(dn).map(x=>dist(u,x)));let best=null,bs=-1;for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){const d=dist(u,{c,r});if(d<2||d>5)continue;const[q,s2]=toA(c,r);for(let i=0;i<6;i++){const T3=[[q,s2],[q+DIR[i][0],s2+DIR[i][1]],[q+DIR[(i+1)%6][0],s2+DIR[(i+1)%6][1]]].map(([x,y])=>toO(x,y));if(!T3.every(p=>inb(p[0],p[1])))continue;const hs=f.filter(x=>T3.some(p=>p[0]===x.c&&p[1]===x.r));if(!hs.length||!hs.some(x=>dist(u,x)===near))continue;const sc=hs.length*10+RL();if(sc>bs){bs=sc;best={T3,hs}}}}if(!best)return 0;try{zoneAdd(best.T3,0xff6a14,1);const cen=best.T3.reduce((a,q)=>a.add(V3(q[0],q[1])),new THREE.Vector3()).multiplyScalar(1/3);burst(cen,40,0xff6a14,{sp:3,vy:2,size:.5,life:.8});ring(cen,0xffb040,2.4,.6)}catch(_){}best.hs.forEach(x=>hit(u,x,150));msg='آتش‌انداز '+PX(best.hs.length)+' دشمن را سوزاند.';return 1},
+ bld_kt(u){const h=shuf(bheroes(u.o)).sort((a,b)=>(a.lv|0)-(b.lv|0))[0];if(!h)return 0;const B=H[h.k];h.lv=(h.lv|0)+1;const nw=Math.round(B.hp*(1+.1*h.lv)),dl=nw-Math.round(B.hp*(1+.1*(h.lv-1)));h.max+=dl;h.hp+=dl;h.md=(h.md|0)+Math.round(B.d*.1);bfx(h,0xffd24a);msg='آشپزخانه '+B.n+' را لول‌آپ کرد.';return 1},
+ bld_en(u){if(rno()%3)return 0;E[u.o]+=1;bfx(u,0x6ad0ff);msg='انرژی‌ساز ۱ انرژی داد.';return 1},
+ bld_dt(u){let did=0;U.filter(x=>x.hp>0&&x.o===u.o).forEach(x=>{['fr','jl','sl','fz','cu','bl','ps','wd','mk','hk','weak','rt'].forEach(f=>{if(x[f]>0){x[f]=0;did=1;bfx(x,0xfff2a0)}})});if(u.rq&&u.rq.length){const f=shuf(bfree(u.c,u.r));u.rq.filter(q=>rno()>=q).forEach(q=>{if(!f.length)return;const[c,r]=f.pop(),g=bspawn('bld_tg',u.o,c,r);g.par=u;u.rq.splice(u.rq.indexOf(q),1);did=1})}return did},
+ bld_dl(u){if((rno()-1)%3)return 0;const o=u.o,en=U.filter(x=>x.hp>0&&x.o!==o&&!(x.k in BLD)&&!x.inv),cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if((o===0?r<4:r>=4)&&fr(c,r))cells.push([c,r]);if(!cells.length)return 0;const best=cells.map(([c,r])=>{let th=0,md=9;en.forEach(e=>{const d=dist({c,r},e);if(d<=H[e.k].r+Math.max(H[e.k].m,1))th++;md=Math.min(md,d)});return[c,r,-th*10+md+RL()*.5]}).sort((a,b)=>b[2]-a[2])[0];const d=bspawn('bld_dr',o,best[0],best[1]);bfx(d,0xd9a441);msg='لانچر دریل یک دریل به زمین دشمن فرستاد.';return 1},
+ bld_dr(u){const f=bfree(u.c,u.r);if(f.length){const[c,r]=f[RL()*f.length|0];bspawn('skl',u.o,c,r)}u.hp=Math.max(0,u.hp-100);msg='دریل یک اسکلت احضار کرد.';return 1}};
+function bldAfter(){U.filter(u=>u.hp<=0&&!u.bdd).forEach(u=>{u.bdd=1;if(!(u.k in SMN)&&!(u.k in TROOPS))U.filter(x=>x.hp>0&&x.k==='bld_al').forEach(al=>U.filter(y=>y.hp>0&&y.o===al.o&&!(y.k in BLD)).forEach(y=>{y.hp=Math.min(y.max,y.hp+Math.round(y.max*.15))}));
+ if(u.k!=='skl'&&u.k!=='bld_dk'&&!(u.k in BLD)&&!u.vn)U.filter(g=>g.hp>0&&g.k==='bld_gy').forEach(g=>{const f=bfree(g.c,g.r);if(f.length){const[c,r]=f[RL()*f.length|0];bspawn('skl',g.o,c,r)}});
+ if(u.k==='bld_gy')bspawn('lich',u.o,u.c,u.r);
+ if(u.k==='bld_dt')U.forEach(g=>{if(g.k==='bld_tg'&&g.par===u){g.hp=0;g.vn=1;g.bdd=1}});
+ if(u.k==='bld_tg'&&!u.vn&&u.par&&u.par.hp>0){u.par.rq=u.par.rq||[];u.par.rq.push(rno()+2)}
+ if(u.k==='bld_dr')bspawn('bld_dk',u.o,u.c,u.r)})}
+function bldStart(){U.filter(u=>u.k==='bld_dt').forEach(t=>{const f=shuf(bfree(t.c,t.r));for(let i=0;i<2;i++){if(f.length){const[c,r]=f.pop(),g=bspawn('bld_tg',t.o,c,r);g.par=t}else{t.rq=t.rq||[];t.rq.push(1)}}})}
+{const _h=hit;hit=function(a,t,d){if(t.k==='bld_tg')return 0;const h0=t.hp,r=_h(a,t,d);if(t.k==='bld_rf'&&a.o!==t.o&&!(a.k in BLD)&&r>0){const lost=h0-t.hp;if(lost>0&&a.hp>0)a.hp=Math.max(0,a.hp-Math.round(lost*.5))}return r}}
 const at=(c,r)=>U.find(u=>u.hp>0&&u.c===c&&u.r===r);
 let SY=[{},{}],CAB=false,FB=false,DX=[[],[]],SP=[[],[]],spl=null,shopOpen=false,shopTab=0;
 const sy=(u,t,n)=>!!(u&&TR[u.k]&&TR[u.k].includes(t)&&(SY[u.o][t]|0)>=n);
@@ -540,7 +589,7 @@ function synStart(){SY=[0,1].map(o=>{const m={};U.filter(u=>u.o===o).forEach(u=>
   if(SY[o]['اهریمن']>=2)shuf(foe.filter(u=>!sy(u,'مشکی',2))).slice(0,4).forEach(u=>u.bl=5)})}
 function add(k,o,c,r){const h=H[k],u={k,o,c,r,hp:h.hp,max:h.hp,mv:h.m,act:false,fly:0,weak:0,crit:0,ammo:6,ok:0,chg:0,bonus:0,used:false,sh2:2,fire:false,sn:0,kc:0,sc:0,inv:k==='ikh'};U.push(u);return u}
 /* ===== مرحلهٔ انتخاب و چیدن قهرمان (۱۶۰ ثانیه برای هر بازیکن) ===== */
-function init(){NOGAME=false;clearTimeout(autoT);autoT=0;PK=[[],[]];TP=[[],[]];SP=[[],[]];DX=[[],[]];zoneClear();smnGen++;LOCK=0;spl=null;shopOpen=false;U=[];P=0;T=0;E=[7,7];D=[0,0];ST=[];SC=[0,0];sel=null;mode='mv';over=false;MV=0;msg='';BWdone=false;try{if(window.hideBattleWin)hideBattleWin()}catch(_){}if(ONLINE)startDraftBoth();else startDraft(0)}
+function init(){NOGAME=false;clearTimeout(autoT);autoT=0;PK=[[],[]];BD=[null,null];TP=[[],[]];SP=[[],[]];DX=[[],[]];zoneClear();smnGen++;LOCK=0;spl=null;shopOpen=false;U=[];P=0;T=0;E=[7,7];D=[0,0];ST=[];SC=[0,0];sel=null;mode='mv';over=false;MV=0;msg='';BWdone=false;try{if(window.hideBattleWin)hideBattleWin()}catch(_){}if(ONLINE)startDraftBoth();else startDraft(0)}
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=RL()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},rnd=a=>a[RL()*a.length|0];
 /* ===== اکسیر هیروها: هر هیرو هنگام انتخاب از همان ۴۲ اکسیرِ طلسم‌ها کم می‌کند؛ بدون اکسیر کافی خرید ممکن نیست ===== */
 const XC={acro:5,aka:6,cri:11,doj:5,pri:4,raf:5,bri:5,ali:5,mar:4,mak:6,and:4,zep:7,jack:6,blk:8,jal:5,ikh:4,col:6,ear:6,ik:4,iw:4,mus:9,ske:5,bud:3,que:4,fd:8,ft:8,mac:6,eld:6,spg:5,med:10,eli:7,ber:5,dk:6,gq:6,dn:4,dw:6},XT=42,
@@ -551,7 +600,8 @@ const XC={acro:5,aka:6,cri:11,doj:5,pri:4,raf:5,bri:5,ali:5,mar:4,mak:6,and:4,ze
 let drClosed=false;
 /* اگر هیچ‌کدام از کارت‌های پیشنهادی را نتوانی بخری ولی هیروی ارزان‌تری در چرخه مانده، یکی‌شان جایگزین می‌شود تا گیر نکنی */
 function fixOff(o){if(o.some(afford))return o;const c=[...DR.pool].filter(afford);if(!c.length)return o;o=o.slice();o[o.length-1]=rnd(c);return o}
-function finishPick(){phase='place';drClosed=false;DR.offer=[];if(!unp.includes(tray))tray=unp[0]||null}
+function finishPick(){phase='place';drClosed=false;DR.offer=[];if(!BD[P]&&!DR.bo&&Object.keys(BLD).length){DR.bo=bldOffer();if(BOTG&&P===1)bldPick(DR.bo.reduce((b,k)=>H[k].hp+H[k].d*3>H[b].hp+H[b].d*3?k:b))}if(!unp.includes(tray))tray=unp[0]||null}
+function bldPick(k){if(phase!=='place'||!DR.bo||BD[P]||!DR.bo.includes(k))return;BD[P]=k;DR.bo=null;unp.push(k);tray=k;sel=null;draw()}
 function startDraft(o){shopOpen=false;drClosed=false;P=o;phase='pick';tray=null;sel=null;unp=[];dl=(ONLINE&&GT0?GT0+SOFF+3000:Date.now())+160000;
  DR={picks:[],pool:new Set(Object.keys(H).filter(k=>!(k in SMN)&&!(k in TROOPS))),offer:[]};PK[o]=DR.picks;DR.offer=mkOffer();draw()}
 const dsSnap=()=>({P,phase,DR,unp,tray,sel,dl}),dsLoad=d=>{P=d.P;phase=d.phase;DR=d.DR;unp=d.unp;tray=d.tray;sel=d.sel;dl=d.dl};
@@ -570,18 +620,20 @@ function mkOffer0(){const pool=[...DR.pool],last=DR.picks[DR.picks.length-1];if(
  return shuf(o)}
 function pick(k){if(ONLINE&&FIN[P])return;if(phase!=='pick'||!DR.offer.includes(k)||!afford(k))return;DR.pool.delete(k);DR.picks.push(k);unp.push(k);tray=k;sel=null;
  if(DR.picks.length<7&&[...DR.pool].some(afford))DR.offer=mkOffer();else finishPick();draw()}
-function placeTap(c,r){if(phase==='play'||(ONLINE&&FIN[P]))return;const u=at(c,r),own=P===0?r>=4:r<4;
+function placeTap(c,r){if(phase==='play'||DR.bo||(ONLINE&&FIN[P]))return;const u=at(c,r),own=P===0?r>=4:r<4;
  if(u){if(u.o!==P)return;if(sel&&sel!==u&&!tray){[sel.c,u.c]=[u.c,sel.c];[sel.r,u.r]=[u.r,sel.r];sel=null}else{sel=u;tray=null}}
  else if(own){if(tray){add(tray,P,c,r);unp.splice(unp.indexOf(tray),1);tray=unp[0]||null;sel=null}else if(sel){sel.c=c;sel.r=r;sel=null}}
  draw()}
-function randPlace(){if(ONLINE&&FIN[P])return;const f=[];for(let c=0;c<COLS;c++)for(let r=P?0:4;r<(P?4:8);r++)if(!at(c,r))f.push([c,r]);
+function randPlace(){if(ONLINE&&FIN[P])return;if(DR.bo)bldPick(DR.bo[RL()*DR.bo.length|0]);const f=[];for(let c=0;c<COLS;c++)for(let r=P?0:4;r<(P?4:8);r++)if(!at(c,r))f.push([c,r]);
  shuf(f);unp.splice(0).forEach(k=>{const p=f.pop();add(k,P,p[0],p[1])});tray=null}
-function confirmPlace(){if(phase!=='place'||unp.length)return;if(ONLINE){if(FIN[P])return;FIN[P]=true;if(FIN[0]&&FIN[1])BEGINQ=true;return}if(P===0)startDraft(1);else beginPlay()}
-function beginPlay(){shopOpen=false;phase='play';P=0;T=0;E=[7,7];D=[0,0];ST=[];SC=[0,0];sel=null;tray=null;mode='mv';over=false;LOG=[];lastMsg='';synStart();msg='بازی شروع شد. نوبت '+NM[0]+'.';startTurn();draw()}
+function confirmPlace(){if(phase!=='place'||unp.length||DR.bo)return;if(ONLINE){if(FIN[P])return;FIN[P]=true;if(FIN[0]&&FIN[1])BEGINQ=true;return}if(P===0)startDraft(1);else beginPlay()}
+function beginPlay(){shopOpen=false;phase='play';P=0;T=0;E=[7,7];D=[0,0];ST=[];SC=[0,0];sel=null;tray=null;mode='mv';over=false;LOG=[];lastMsg='';synStart();bldStart();msg='بازی شروع شد. نوبت '+NM[0]+'.';startTurn();draw()}
 setInterval(()=>{if(NOGAME||phase==='play'||!U||LOBBY||over)return;if(ONLINE&&FIN[ME]){$('tn').textContent='⏳';$('tn').style.color='';return}const s=Math.max(0,Math.ceil((dl-Date.now())/1000));$('tn').textContent=PX(s);$('tn').style.color=s<=10?'var(--bad)':'';
  if(s<1){if(!ONLINE)drTimeout();else if(P===ME&&!tmSent){tmSent=1;net({a:'to'})}}},250);
 function drTimeout(){if(ONLINE&&FIN[P])return;tmSent=0;for(let g=0;g<20&&phase==='pick'&&DR.offer.length;g++){let a=DR.offer.filter(afford);if(!a.length){DR.offer=fixOff(DR.offer);a=DR.offer.filter(afford)}if(!a.length)break;pick(rnd(a))}if(phase==='pick')finishPick();if(phase==='place'){randPlace();confirmPlace()}}
-function drUI(){if(BOTG&&P===1){$('dr').innerHTML='<div class="dh"><span>🤖 هوش مصنوعی در حال انتخاب و چیدن مهره‌هاست…</span></div>';return}if(ONLINE&&FIN[ME]){$('dr').innerHTML='<div class="dh"><span>✅ چیدمانت تأیید شد؛ منتظر '+esc(oppName)+' هستیم…</span></div>';return}let h;const X='<button type="button" class="dx" data-a="x">✕ بستن</button>',any=[...DR.pool].some(afford),
+function drUI(){if(BOTG&&P===1){$('dr').innerHTML='<div class="dh"><span>🤖 هوش مصنوعی در حال انتخاب و چیدن مهره‌هاست…</span></div>';return}if(ONLINE&&FIN[ME]){$('dr').innerHTML='<div class="dh"><span>✅ چیدمانت تأیید شد؛ منتظر '+esc(oppName)+' هستیم…</span></div>';return}
+ if(phase==='place'&&DR.bo){$('dr').innerHTML='<div class="dh"><span>'+NM[P]+': یک ساختمان رایگان انتخاب کن</span><span class="xl">🏗 بدون اکسیر</span><button type="button" class="dx" data-a="x">✕ بستن</button></div><div class="of">'+DR.bo.map(k=>{const q=H[k];return '<button type="button" class="oc t'+P+'" data-a="bld" data-k="'+k+'"><span class="r1"><b>'+q.i+' '+esc(q.n)+'</b><span class="xc">رایگان</span></span><small class="tr">جان '+PX(q.hp)+(q.t?' · '+q.t:'')+'</small></button>'}).join('')+'</div><div class="dp">ساختمان یک خانه را اشغال می‌کند، حرکت نمی‌کند و آخر هر نوبت قابلیتش را اجرا می‌کند.</div>';return}
+ let h;const X='<button type="button" class="dx" data-a="x">✕ بستن</button>',any=[...DR.pool].some(afford),
  hn=unp.length?'<div class="dp hn">'+(tray&&H[tray]?'📍 «'+esc(H[tray].n)+'» را همین حالا با زدن روی یکی از خانه‌های رنگیِ نیمهٔ خودت مستقر کن.':'📍 '+PX(unp.length)+' مهره هنوز چیده نشده؛ از لیست پایین یکی را انتخاب کن.')+'</div>':'';
  if(phase==='pick')h='<div class="dh"><span>'+NM[P]+': قهرمان '+PX(DR.picks.length+1)+' از ۷ را انتخاب کن</span><span class="xl">💧 '+PX(elLeft(P))+'</span>'+X+'</div>'+hn+'<div class="of">'
   +DR.offer.map(k=>{const q=H[k],ok=afford(k);return '<button type="button" class="oc t'+P+'" data-k="'+k+'"'+(ok?'':' disabled')+'><span class="r1"><b>'+esc(q.n)+'</b><span class="xc'+(ok?'':' no')+'">💧'+PX(hc(k))+'</span></span><small class="tr">'+(TR[k]||[]).join(' · ')+'</small></button>'}).join('')+'</div>'
@@ -659,7 +711,7 @@ function maidenDeaths(){U.filter(u=>u.hp<=0&&!u.mdd&&sy(u,'دوشیزگان',2))
 function minerBlast(){{const L=U.filter(u=>u.k==='mi'&&u.hp<=0&&!u.bx);if(!L.length)return;L.forEach(u=>{u.bx=1;nb(u.c,u.r).forEach(([c,r])=>{const t=U.find(x=>x.hp>0&&x.o!==u.o&&x.c===c&&x.r===r);if(t)sdm(t,320)});try{const p=V3(u.c,u.r);burst(p,60,0xff9a2a,{sp:4,vy:3,size:.5,life:.9});ring(p,0xffc04a,3.2,.8);shk=Math.max(shk,1)}catch(_){}msg='معدنچی منفجر شد و به دشمن‌های اطرافش ۳۲۰ آسیب زد.'});U.forEach(u=>{if(u.k==='mi'&&u.hp<=0)u.bx=1})}}
 function mvRefill(u){if(u.k==='mak'&&u.ammo<1){u.ammo=6;u.ok=0}if(u.k==='gq'&&u.sh2<1){u.sh2=2;u.fire=false}}
 function after(){zsync();U.forEach(u=>{if(u.imu&&u.im>0&&u.hp<1)u.hp=1});
- minerBlast();maidenDeaths();U.filter(u=>u.hp<=0&&!(u.k in SMN)).forEach(u=>{if(!(u.k in TROOPS))D[u.o]++;if(u.k==='mak')say('But I was the queen',0,'mak');if(sy(u,'پادشاه',3))U.filter(x=>x.o===u.o&&x.hp>0).forEach(x=>x.rg=2);if(!(u.k in TROOPS)&&u.k!=='ear'&&SC[u.o]<3&&U.some(x=>x.hp>0&&x.k==='ear'&&x.o===u.o)){SC[u.o]++;ST.push({k:u.k,o:u.o,c:u.c,r:u.r,heal:0,max:u.max,used:u.used})}});
+ minerBlast();maidenDeaths();bldAfter();U.filter(u=>u.hp<=0&&!(u.k in SMN)).forEach(u=>{if(!(u.k in TROOPS))D[u.o]++;if(u.k==='mak')say('But I was the queen',0,'mak');if(sy(u,'پادشاه',3))U.filter(x=>x.o===u.o&&x.hp>0).forEach(x=>x.rg=2);if(!(u.k in TROOPS)&&u.k!=='ear'&&SC[u.o]<3&&U.some(x=>x.hp>0&&x.k==='ear'&&x.o===u.o)){SC[u.o]++;ST.push({k:u.k,o:u.o,c:u.c,r:u.r,heal:0,max:u.max,used:u.used})}});
  U.filter(u=>u.hp<=0&&!(u.k in SMN)&&!(u.k in TROOPS)).forEach(u=>DX[u.o].push(u));U=U.filter(u=>u.hp>0);
  [0,1].forEach(o=>{const n=SY[o]['اشرافی']|0,p=n>=6?2.4:n>=4?1.2:n>=2?.4:0,al=U.filter(u=>u.o===o&&sy(u,'اشرافی',2));if(p&&al.length===1&&!al[0].alx){const u=al[0];u.alx=1;u.max=Math.round(u.max*(1+p));u.hp=Math.round(u.hp*(1+p));u.al=1+p}});if(sel&&!U.includes(sel))sel=null;mode='mv';
  const lost=[0,1].find(o=>!U.some(u=>u.o===o&&!(u.k in SMN)));
@@ -765,7 +817,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const chip=(t,c)=>'<span class="chip'+(c?' '+c:'')+'">'+t+'</span>';
 let PK=[[],[]],TP=[[],[]],cbOpen=false;
 const troopCost=o=>(TP[o]||[]).reduce((s,k)=>s+(TROOPS[k]?.x||0),0);
-const comboPicks=o=>[...(PK[o]||[]),...(TP[o]||[])];
+const comboPicks=o=>[...(PK[o]||[]),...(TP[o]||[]),...(BD[o]?[BD[o]]:[])];
 const TH={'کاپیتان':[2,4,6],'نفرینی':[4],'اهریمن':[2],'اشرافی':[2,4,6],'تانک':[2],'شوالیه':[2,4],'سرخ':[2,4],'مبارز':[2,4],'ساپورتر':[2],'سامورایی':[2,4],'شکارچی':[2,4],'مشکی':[2,4],'کریسدور':[2,4],'انجماد':[2],'ربات':[2],'راهب':[3],'پادشاه':[2,3],'اژدها':[2],'کهکشان':[2],'ساچمه':[2]};
 function cbRender(){const b=$('cb');b.hidden=!cbOpen;if(!cbOpen)return;
  const col=o=>{const m={};comboPicks(o).forEach(k=>(TR[k]||[]).forEach(t=>m[t]=(m[t]||0)+1));
@@ -824,17 +876,17 @@ const rrect=(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,
 const TEAM=[0xff3a2a,0x2a7bff];
 const FONT='Vazirmatn,Tahoma,sans-serif';
 var BDX={};const LW=512,LH=176,LU=256;
-function plate(x,name,num,frac,col,sel,barCol){
+function plate(x,name,num,frac,col,sel,barCol,sh){
  x.clearRect(0,0,LW,LH);x.textBaseline='middle';x.direction='rtl';
- let fs=70;x.font='700 '+fs+'px '+FONT;while(x.measureText(name).width>430&&fs>40){fs-=2;x.font='700 '+fs+'px '+FONT}
+ let fs=sh>0?50:70;x.font='700 '+fs+'px '+FONT;while(x.measureText(name).width>430&&fs>40){fs-=2;x.font='700 '+fs+'px '+FONT}
  const nw=x.measureText(name).width;x.direction='ltr';x.font='700 56px '+FONT;const vw=x.measureText(num).width;
- const pad=24,pw=Math.round(Math.min(LW-12,Math.max(nw,vw+110)+pad*2)),h1=Math.round(fs*1.1),h2=56,ph=14+h1+4+h2+12,px=(LW-pw)/2,py=(LH-ph)/2;
+ const pad=24,pw=Math.round(Math.min(LW-12,Math.max(nw,vw+110)+pad*2)),h1=Math.round(fs*1.1),h2=sh>0?44:56,ph=14+h1+4+h2+(sh>0?40:0)+12,px=(LW-pw)/2,py=(LH-ph)/2;
  rrect(x,px,py,pw,ph,26);x.fillStyle='rgba(12,13,17,.62)';x.fill();x.lineWidth=sel?7:4;x.strokeStyle=sel?'#fff':col;x.stroke();
  x.fillStyle='#fff';x.textAlign='center';x.direction='rtl';x.font='700 '+fs+'px '+FONT;x.fillText(name,LW/2,py+14+h1/2+2);
  const cy=py+14+h1+4+h2/2,bx=px+pad,bw=pw-pad*2-vw-14,bh=16;
  rrect(x,bx,cy-bh/2,bw,bh,8);x.fillStyle='rgba(255,255,255,.2)';x.fill();
  if(frac>0){rrect(x,bx,cy-bh/2,Math.max(bh,bw*Math.min(1,frac)),bh,8);x.fillStyle=barCol;x.fill()}
- x.direction='ltr';x.textAlign='right';x.font='700 56px '+FONT;x.fillStyle='#fff';x.fillText(num,px+pw-pad,cy+2)}
+ x.direction='ltr';x.textAlign='right';x.font='700 56px '+FONT;x.fillStyle='#fff';x.fillText(num,px+pw-pad,cy+2);if(sh>0){x.font='700 38px '+FONT;x.fillStyle='#7fd0ff';x.textAlign='right';x.fillText('🛡 '+PX(Math.round(sh)),px+pw-pad,cy+h2/2+24)}}
 
 function initScene(){
  renderer=new THREE.WebGLRenderer({canvas:cv,antialias:(function(){try{return window.__aaOf(localStorage.getItem('jt_gq'))}catch(e){return false}})(),powerPreference:'high-performance'});
@@ -3138,6 +3190,24 @@ GX.reg('aka',gxAka);
 function akaFig(g){const i=g&&g.children[0];return i&&i.children.find(o=>o.userData&&o.userData.aka)}
 function akaFX(a,t,d,ab){const ga=unitG.get(a),f=akaFig(ga);if(!ga||!f)return;f.userData.aka.fire(!!ab,0)}
 
+/* مدل سه‌بعدی ساختمان‌ها */
+const BFIG={tower:(a)=>{a(new THREE.CylinderGeometry(.34,.42,1.2,16),'st',0,.8,0);a(new THREE.CylinderGeometry(.46,.46,.12,16),'dk',0,1.46,0);a(new THREE.ConeGeometry(.5,.55,16),'tm',0,1.8,0);a(new THREE.BoxGeometry(.1,.2,.1),'dk',.2,1.6,0)},
+ castle:(a)=>{a(new THREE.BoxGeometry(1.1,.8,.8),'st',0,.6,0);[[-.5,-.35],[.5,-.35],[-.5,.35],[.5,.35]].forEach(p=>{a(new THREE.CylinderGeometry(.16,.18,1.1,10),'dk',p[0],.75,p[1]);a(new THREE.ConeGeometry(.2,.3,10),'tm',p[0],1.45,p[1])});a(new THREE.BoxGeometry(.3,.45,.1),'wd',0,.45,.41)},
+ catapult:(a)=>{a(new THREE.BoxGeometry(1,.15,.7),'wd',0,.28,0);a(new THREE.CylinderGeometry(.2,.2,.1,12).rotateZ(Math.PI/2),'dk',-.4,.28,.38);a(new THREE.CylinderGeometry(.2,.2,.1,12).rotateZ(Math.PI/2),'dk',.4,.28,.38);const arm=a(new THREE.BoxGeometry(.1,.1,1.1),'wd',0,.75,0);arm.rotation.x=-.6;a(new THREE.SphereGeometry(.17,10,8),'tm',0,1.05,-.45);a(new THREE.BoxGeometry(.16,.5,.16),'wd',0,.55,0)},
+ temple:(a)=>{a(new THREE.BoxGeometry(1.1,.14,.8),'dk',0,.25,0);[-.4,.4].forEach(x=>[-.25,.25].forEach(z=>a(new THREE.CylinderGeometry(.09,.09,.85,10),'tm',x,.72,z)));a(new THREE.BoxGeometry(1.25,.14,.95),'tm',0,1.2,0);a(new THREE.ConeGeometry(.55,.4,4).rotateY(Math.PI/4),'dk',0,1.5,0)},
+ dome:(a)=>{a(new THREE.CylinderGeometry(.5,.55,.3,16),'dk',0,.35,0);a(new THREE.SphereGeometry(.5,16,10,0,Math.PI*2,0,Math.PI/2),'gd',0,.5,0)},
+ reactor:(a)=>{a(new THREE.CylinderGeometry(.45,.55,.9,16),'st',0,.65,0);a(new THREE.TorusGeometry(.4,.07,8,20).rotateX(Math.PI/2),'tm',0,1.15,0);a(new THREE.SphereGeometry(.25,12,8),'gd',0,1.3,0)},
+ altar:(a)=>{a(new THREE.BoxGeometry(1,.2,.8),'dk',0,.3,0);a(new THREE.BoxGeometry(.7,.3,.5),'st',0,.55,0);a(new THREE.SphereGeometry(.2,12,8),'tm',0,.9,0)},
+ statue:(a)=>{a(new THREE.BoxGeometry(.7,.3,.7),'dk',0,.3,0);a(new THREE.CylinderGeometry(.18,.28,.9,10),'st',0,.9,0);a(new THREE.SphereGeometry(.2,12,8),'st',0,1.5,0);a(new THREE.ConeGeometry(.1,.3,6),'tm',0,1.8,0)},
+ hut:(a)=>{a(new THREE.BoxGeometry(.9,.6,.8),'st',0,.5,0);a(new THREE.ConeGeometry(.75,.45,4).rotateY(Math.PI/4),'wd',0,1.0,0);a(new THREE.CylinderGeometry(.08,.08,.5,8),'dk',.3,1.1,.2)},
+ grave:(a)=>{[-.35,0,.35].forEach((x,i)=>a(new THREE.BoxGeometry(.25,.6+(i%2)*.2,.12),'st',x,.5,i*.1-.1));a(new THREE.BoxGeometry(1.1,.12,.7),'dk',0,.22,0)},
+ launcher:(a)=>{a(new THREE.BoxGeometry(1,.3,.8),'dk',0,.3,0);a(new THREE.CylinderGeometry(.14,.2,1,10),'st',0,.85,0).rotation.z=.5;a(new THREE.ConeGeometry(.14,.3,10),'tm',-.28,1.38,0).rotation.z=.5},
+ guard:(a)=>{a(new THREE.CylinderGeometry(.2,.28,.6,10),'st',0,.45,0);a(new THREE.SphereGeometry(.2,12,8),'gd',0,.9,0)},
+ drill:(a)=>{a(new THREE.ConeGeometry(.28,.8,10).rotateX(Math.PI),'dk',0,.5,0);a(new THREE.TorusGeometry(.22,.04,6,14).rotateX(Math.PI/2),'gd',0,.7,0)},
+ magic:(a)=>{a(new THREE.CylinderGeometry(.28,.4,1.0,8),'st',0,.7,0);a(new THREE.TorusGeometry(.38,.05,8,24).rotateX(Math.PI/2),'gd',0,1.3,0);a(new THREE.OctahedronGeometry(.3),'tm',0,1.75,0)}};
+Object.entries({...BLD,bld_tg:BU.bld_tg,bld_dr:BU.bld_dr}).forEach(([k,v])=>{FIG[k]=function(M,team){const G=new THREE.Group(),mt={st:M(0x9a958a,{roughness:.9}),dk:M(0x6f6a60,{roughness:.9}),tm:M(team&&team.getHex?team.getHex():0x3a8cf0),wd:M(0x5a3a1c,{roughness:.9}),gd:M(0xf2c14e,{roughness:.4})};
+ const a=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,mt[m]);o.position.set(x,y,z);G.add(o);return o};BFIG[v.f](a);return G}});
+FIG.bld_dk=function(M,t){return (FIG.skl||FIG.lich).call(this,M,t)};
 function mkUnit(u){
  const h=H[u.k],g=new THREE.Group(),s=['ali','mak','bri','cri','doj','dk','fd','ft','acro','aka'].includes(u.k)?.85:.85+.3*Math.min(1,h.hp/4200),team=new THREE.Color(TEAM[u.o]),acc=team.clone(),pale=team.clone().lerp(new THREE.Color(0xffffff),.3),dark=team.clone().multiplyScalar(.7);
  const mats=[];const M=(c,o)=>{o=o||{};if(!window.__HQ){o=Object.assign({},o);['clearcoat','clearcoatRoughness','sheen','sheenRoughness','sheenColor','bumpMap','bumpScale'].forEach(k=>{delete o[k]})}else if(!(window.__GQ==='ultra'||window.__GQ==='max')){o=Object.assign({},o);['clearcoat','clearcoatRoughness','sheen','sheenRoughness','sheenColor'].forEach(k=>{delete o[k]})}const m=new (o.clearcoat!=null?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial)(Object.assign({color:c,roughness:.6,emissive:0x000000},o));mats.push(m);return m};
@@ -3190,7 +3260,7 @@ const ga=unitG.get(a),gt=unitG.get(t),k=a.k,own=!!CX&&CX.a===a,ab=own&&CX.ab,i=o
  if(k==='mar')return 60;
  return 0}
 function paintLabel(u,g){const d=g.userData,sl=sel_===u,v=vhp(u),p=Math.max(0,Math.min(1,v/u.max));
- plate(d.lb.cv.getContext('2d'),H[u.k].n+(u.k==='mak'?' '+PX(u.ammo)+'/۶':u.k==='gq'?' '+PX(u.sh2|0)+'/۲':'')+((u.bbv!=null?u.bbv:u.bb|0)>0?' 💣×'+PX(u.bbv!=null?u.bbv:u.bb):''),PX(Math.round(v)),p,CL[u.o],sl,p>.5?'#4cd964':p>.25?'#ffcc00':'#ff3b30');
+ plate(d.lb.cv.getContext('2d'),H[u.k].n+(u.k==='mak'?' '+PX(u.ammo)+'/۶':u.k==='gq'?' '+PX(u.sh2|0)+'/۲':'')+((u.bbv!=null?u.bbv:u.bb|0)>0?' 💣×'+PX(u.bbv!=null?u.bbv:u.bb):''),PX(Math.round(v)),p,CL[u.o],sl,p>.5?'#4cd964':p>.25?'#ffcc00':'#ff3b30',u.shd>0?u.shd:0);
  d.lb.tex.needsUpdate=true;d.lb.sp.renderOrder=sl?30:10}
 let sel_=null;
 function hid(u){return phase!=='play'&&u.o!==(ONLINE?ME:P)}
@@ -3410,7 +3480,9 @@ function smnStep(u){const pen=u.k==='pen',E=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.in
  const ok=(a,b)=>!at(a,b)&&(pen||!blkAt(a,b)),seen=new Set([u.c+','+u.r]);let q=[];
  const add2=(c,r,f)=>{for(const p of nb(c,r))if(ok(p[0],p[1])&&!seen.has(p+'')){seen.add(p+'');q.push({p,f:f||p})}};add2(u.c,u.r,null);
  while(q.length){const n=q.shift();if(E.some(x=>dist({c:n.p[0],r:n.p[1]},x)===1))return n.f;add2(n.p[0],n.p[1],n.f)}return null}
-function smnAct(u,next,gen){if(gen!==smnGen)return;if(u.k==='sno')return next();if(u.fr>0||u.jl>0||u.fz>0)return next();let used=0;const cap=(u.sl||u.sh>0)?1:2,
+function smnAct(u,next,gen){if(gen!==smnGen)return;if(u.k==='sno')return next();if(u.fr>0||u.jl>0||u.fz>0)return next();
+ if(BLD[u.k]||u.k==='bld_dr'){let ok=0;try{ok=BACT[u.k]?BACT[u.k](u):0}catch(e){console.error(e)}if(!ok)return next();after();return setTimeout(next,700)}
+ let used=0;const cap=(u.sl||u.sh>0)?1:2,
  adj=()=>U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&!(x.fly>0)&&dist(u,x)===1);
  const go=()=>{if(gen!==smnGen)return;if(u.hp<=0||over)return next();const A=adj();
   if(A.length&&used<2){const t=A[RL()*A.length|0],g=unitG.get(u),gt=unitG.get(t);
@@ -3472,7 +3544,8 @@ $('dr').onclick=e=>{const b=e.target.closest('button,[data-t]');if(!b)return;con
   if(d.a==='x'&&!d.k&&!d.t){drClosed=true;draw();return}
   if(mine())net({a:'dr',k:d.k||null,t:d.t||null,x:d.a||null});else flash('نوبت حریف است')};
 function drApply(d){
-  if(d.k)pick(d.k);
+  if(d.x==='bld')bldPick(d.k);
+  else if(d.k)pick(d.k);
   else if(d.t){const u=U.find(x=>x.k===d.t&&x.o===P);if(u){sel=u;tray=null}else{tray=d.t;sel=null}draw()}
   else if(d.x==='fin'){finishPick();draw()}else if(d.x==='r'){randPlace();draw()}
   else if(d.x==='ok')confirmPlace()}
@@ -5561,7 +5634,7 @@ Z.start=function(){if(Z.on||Z.leaving||!$('scrLoad').hidden||MATCH||ONLINE)retur
  setTimeout(function(){boot();hideLoad();say(TX.A,startMove)},3000)};
 function boot(p2){Z.gen++;Z.on=true;Z.leaving=false;Z.p2=!!p2;document.body.classList.add('tut');document.body.classList.toggle('tut2',!!p2);if(p2){Z.lv=BOTLV;BOTLV='mid';botNext=0}
  OFFG=true;ONLINE=false;MATCH=false;LOBBY=false;BOTG=false;hideScr();try{persp(false)}catch(e){}
- NOGAME=false;clearTimeout(autoT);autoT=0;PK=[[],[]];SP=[[],[]];DX=[[],[]];try{zoneClear()}catch(e){}smnGen++;LOCK=0;spl=null;shopOpen=false;cbOpen=false;
+ NOGAME=false;clearTimeout(autoT);autoT=0;PK=[[],[]];BD=[null,null];SP=[[],[]];DX=[[],[]];try{zoneClear()}catch(e){}smnGen++;LOCK=0;spl=null;shopOpen=false;cbOpen=false;
  U=[];P=0;T=0;E=[7,7];D=[0,0];ST=[];SC=[0,0];sel=null;mode='mv';over=false;msg='';LOG=[];lastMsg='';
  phase='play';SY=[{},{}];DSW=false;drClosed=false;tray=null;unp=[];
  if(p2)Z.hero=null;else{Z.hero=add('acro',0,2,4);Z.hero.mv=99;refill()}
