@@ -543,6 +543,8 @@ const BLD={
  bld_kt:{n:'آشپزخانه',i:'🍲',hp:4000,d:0,r:0,m:0,c:0,f:'hut',t:'هر راند یک قهرمان متحد لول‌آپ می‌شود'},
  bld_dl:{n:'لانچر دریل',i:'🌀',hp:1700,d:0,r:0,m:0,c:0,f:'launcher',t:'هر ۳ راند یک دریل به زمین دشمن می‌فرستد'},
  bld_dt:{n:'معبد الهی',i:'⛩️',hp:2000,d:0,r:0,m:0,c:0,f:'temple',t:'دو محافظ دارد و تأثیرات منفی تیم را پاک می‌کند'},
+ bld_lg:{n:'الوار انداز',i:'🪵',hp:2000,d:220,r:3,m:0,c:0,f:'catapult',t:'الوار به نزدیک‌ترین دشمن (برد ۳) پرتاب می‌کند و تا ته میدان ادامه می‌دهد؛ ۲۲۰ به هر دشمن مسیر'},
+ bld_ar:{n:'توپ‌خانه',i:'💣',hp:1600,d:270,r:6,m:0,c:0,f:'catapult',t:'ضربهٔ ۲۷۰ به دورترین دشمن در برد ۳ تا ۶؛ دو کاشی اطرافش نقطه کور است'},
  bld_en:{n:'انرژی‌ساز',i:'⚡',hp:1600,d:0,r:0,m:0,c:0,f:'magic',t:'هر ۳ راند ۱ انرژی می‌دهد'}};
 const BU={bld_tg:{n:'محافظ معبد',i:'🛡️',hp:100,d:200,r:1,m:2,c:0,f:'guard'},bld_dr:{n:'دریل',i:'🌀',hp:500,d:0,r:0,m:0,c:0,f:'drill'},bld_dk:{n:'دث‌نایت',i:'💀',hp:600,d:210,r:1,m:2,c:0}};
 Object.entries(BU).forEach(([k,v])=>{H[k]=v;SMN[k]=1;TR[k]=[]});
@@ -566,6 +568,8 @@ const BACT={
  bld_st(u){if(rno()%2===0)return 0;const cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(dist(u,{c,r})<=2)cells.push([c,r]);U.filter(x=>x.hp>0&&dist(u,x)<=2).forEach(x=>{x.ra=2;if(x.o!==u.o)sdm(x,10)});try{zoneAdd(cells,0x9b3cff,2);ring(V3(u.c,u.r),0xb44dff,3.2,.8)}catch(_){}msg='تندیس غضب طلسم عصبانیت را فعال کرد.';return 1},
  bld_fl(u){const f=bfoes(u),dn=x=>{const d=dist(u,x);return d>=2&&d<=5};if(!f.some(dn))return 0;const near=Math.min(...f.filter(dn).map(x=>dist(u,x)));let best=null,bs=-1;for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){const d=dist(u,{c,r});if(d<2||d>5)continue;const[q,s2]=toA(c,r);for(let i=0;i<6;i++){const T3=[[q,s2],[q+DIR[i][0],s2+DIR[i][1]],[q+DIR[(i+1)%6][0],s2+DIR[(i+1)%6][1]]].map(([x,y])=>toO(x,y));if(!T3.every(p=>inb(p[0],p[1])))continue;const hs=f.filter(x=>T3.some(p=>p[0]===x.c&&p[1]===x.r));if(!hs.length||!hs.some(x=>dist(u,x)===near))continue;const sc=hs.length*10+RL();if(sc>bs){bs=sc;best={T3,hs}}}}if(!best)return 0;try{zoneAdd(best.T3,0xff6a14,1);const cen=best.T3.reduce((a,q)=>a.add(V3(q[0],q[1])),new THREE.Vector3()).multiplyScalar(1/3);burst(cen,40,0xff6a14,{sp:3,vy:2,size:.5,life:.8});ring(cen,0xffb040,2.4,.6)}catch(_){}best.hs.forEach(x=>hit(u,x,150));msg='آتش‌انداز '+PX(best.hs.length)+' دشمن را سوزاند.';return 1},
  bld_kt(u){const h=shuf(bheroes(u.o)).sort((a,b)=>(a.lv|0)-(b.lv|0))[0];if(!h)return 0;const B=H[h.k];h.lv=(h.lv|0)+1;const nw=Math.round(B.hp*(1+.1*h.lv)),dl=nw-Math.round(B.hp*(1+.1*(h.lv-1)));h.max+=dl;h.hp+=dl;h.md=(h.md|0)+Math.round(B.d*.1);bfx(h,0xffd24a);msg='آشپزخانه '+B.n+' را لول‌آپ کرد.';return 1},
+ bld_lg(u){const f=bfoes(u).filter(x=>dist(u,x)<=3);if(!f.length)return 0;const m=Math.min(...f.map(x=>dist(u,x))),t=shuf(f.filter(x=>dist(u,x)===m))[0],[q1,r1]=toA(u.c,u.r),[q2,r2]=toA(t.c,t.r),path=[];for(let n=1;n<60;n++){const g=n/m,[c,y]=toO(...cr(q1+(q2-q1)*g,r1+(r2-r1)*g));if(!inb(c,y))break;const l=path[path.length-1];if(!l||l[0]!==c||l[1]!==y)path.push([c,y])}bface(u,t);try{zoneAdd(path,0x8a5a2b,1)}catch(_){}path.forEach(([c,y])=>{const x=at(c,y);if(x&&x.hp>0&&x.o!==u.o&&!x.inv){bfx(x,0x8a5a2b);hit(u,x,220)}});msg='الوار انداز یک الوار پرتاب کرد.';return 1},
+ bld_ar(u){const f=bfoes(u).filter(x=>{const d=dist(u,x);return d>=3&&d<=6});if(!f.length)return 0;const m=Math.max(...f.map(x=>dist(u,x))),t=shuf(f.filter(x=>dist(u,x)===m))[0];bface(u,t);bfx(t,0xffb040);hit(u,t,270);msg='توپ‌خانه به '+H[t.k].n+' شلیک کرد.';return 1},
  bld_en(u){if(rno()%3)return 0;E[u.o]+=1;bfx(u,0x6ad0ff);msg='انرژی‌ساز ۱ انرژی داد.';return 1},
  bld_dt(u){let did=0;U.filter(x=>x.hp>0&&x.o===u.o).forEach(x=>{['fr','jl','sl','fz','cu','bl','ps','wd','mk','hk','weak','rt'].forEach(f=>{if(x[f]>0){x[f]=0;did=1;bfx(x,0xfff2a0)}})});if(u.rq&&u.rq.length){const f=shuf(bfree(u.c,u.r));u.rq.filter(q=>rno()>=q).forEach(q=>{if(!f.length)return;const[c,r]=f.pop(),g=bspawn('bld_tg',u.o,c,r);g.par=u;u.rq.splice(u.rq.indexOf(q),1);did=1})}return did},
  bld_dl(u){if((rno()-1)%3)return 0;const o=u.o,en=U.filter(x=>x.hp>0&&x.o!==o&&!(x.k in BLD)&&!x.inv),cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if((o===0?r<4:r>=4)&&fr(c,r))cells.push([c,r]);if(!cells.length)return 0;const best=cells.map(([c,r])=>{let th=0,md=9;en.forEach(e=>{const d=dist({c,r},e);if(d<=H[e.k].r+Math.max(H[e.k].m,1))th++;md=Math.min(md,d)});return[c,r,-th*10+md+RL()*.5]}).sort((a,b)=>b[2]-a[2])[0];const d=bspawn('bld_dr',o,best[0],best[1]);bfx(d,0xd9a441);msg='لانچر دریل یک دریل به زمین دشمن فرستاد.';return 1},
@@ -621,7 +625,7 @@ function mkOffer0(){const pool=[...DR.pool],last=DR.picks[DR.picks.length-1];if(
 function pick(k){if(ONLINE&&FIN[P])return;if(phase!=='pick'||!DR.offer.includes(k)||!afford(k))return;DR.pool.delete(k);DR.picks.push(k);unp.push(k);tray=k;sel=null;
  if(DR.picks.length<7&&[...DR.pool].some(afford))DR.offer=mkOffer();else finishPick();draw()}
 function placeTap(c,r){if(phase==='play'||DR.bo||(ONLINE&&FIN[P]))return;const u=at(c,r),own=P===0?r>=4:r<4;
- if(u){if(u.o!==P)return;if(sel&&sel!==u&&!tray){[sel.c,u.c]=[u.c,sel.c];[sel.r,u.r]=[u.r,sel.r];sel=null}else{sel=u;tray=null}}
+ if(u){if(u.o!==P)return;if(sel&&sel!==u&&!tray){[sel.c,u.c]=[u.c,sel.c];[sel.r,u.r]=[u.r,sel.r];sel=null}else{sel=sel===u?null:u;tray=null}}
  else if(own){if(tray){add(tray,P,c,r);unp.splice(unp.indexOf(tray),1);tray=unp[0]||null;sel=null}else if(sel){sel.c=c;sel.r=r;sel=null}}
  draw()}
 function randPlace(){if(ONLINE&&FIN[P])return;if(DR.bo)bldPick(DR.bo[RL()*DR.bo.length|0]);const f=[];for(let c=0;c<COLS;c++)for(let r=P?0:4;r<(P?4:8);r++)if(!at(c,r))f.push([c,r]);
@@ -752,7 +756,7 @@ function attack0(a,t){
  if(a.k==='med'&&!sy(t,'مشکی',2)&&RL()<(a.sn|0)/6)t.ps=2;
  if(a.k==='dw'){window.DWSPL=1;try{U.filter(x=>x.hp>0&&x.o!==a.o&&x!==t&&dist(t,x)===1).forEach(x=>hit(a,x,d))}finally{window.DWSPL=0}}
  if(a.k==='dn')a.sc=(a.sc|0)+1;
- if(a.k==='dk'){const f=(a.kc|0)>=3||RL()<.5;a.kc=f?0:(a.kc|0)+1;if(f&&t.hp>0){const[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(t.c,t.r),[c,w]=toO(2*q2-q1,2*r2-r1);if(inb(c,w)&&fr(c,w)){t.c=c;t.r=w}else{try{dkBlocked(a,t)}catch(e){}}}}
+ if(a.k==='dk'){const f=(a.kc|0)>=3||RL()<.5;a.kc=f?0:(a.kc|0)+1;if(f&&t.hp>0){const[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(t.c,t.r),[c,w]=toO(2*q2-q1,2*r2-r1);if(t.k in BLD||t.k==='bld_dr'){}else if(inb(c,w)&&fr(c,w)){t.c=c;t.r=w}else{try{dkBlocked(a,t)}catch(e){}}}}
  if(a.k==='ear'){const s=ST.filter(z=>z.o===a.o);s.forEach(z=>z.heal=Math.min(z.max,z.heal+H.ear.d/s.length))}
  if(a.k==='eld'){const w=U.filter(x=>x.o===a.o&&x!==a&&x.hp>0&&x.hp<x.max&&dist(a,x)<=2).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(w)w.hp=Math.min(w.max,w.hp+240)}
  a.act=true;a.mv=0;MV--;msg=H[a.k].n+' به '+H[t.k].n+' '+d+' آسیب زد'+ex+'.';after()}
@@ -3498,7 +3502,7 @@ function smnRun(auto){if(phase!=='play'||over||LOCK)return false;const L=U.filte
  setTimeout(step,300);return true}
 function draw(){ zsync();if(DSW||!renderer||NOGAME)return; syncUnits();syncStatues();syncTiles();ui();shopRender();autoCheck()}
 function canMv(u){return !over&&phase==='play'&&u.o===P&&MV>=1&&u.mv>=1&&(!u.act||u.fm)&&!u.mb&&!(u.k==='ikh'&&!u.rel)}
-function swapMates(u){return canMv(u)?U.filter(x=>x.hp>0&&x.o===u.o&&x!==u&&dist(u,x)===1&&!(x.k==='ikh'&&!x.rel)):[]}
+function swapMates(u){return canMv(u)?U.filter(x=>x.hp>0&&x.o===u.o&&x!==u&&dist(u,x)===1&&!(x.k in BLD)&&x.k!=='bld_dr'&&!(x.k==='ikh'&&!x.rel)):[]}
 function handleCell(c,r){if(LOCK)return;if(!mine())return flash('نوبت حریف است');net({a:'cell',x:c,y:r})}
 function handleCell0(c,r){
  if(phase!=='play')return placeTap(c,r);if(spl||spSw)return;
