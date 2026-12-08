@@ -1224,7 +1224,7 @@ function priDie(u,g){const d=g.userData;d.dgDie=1;unitG.delete(u);d.pick.forEach
  جدول CFG: [تعداد تکهٔ افزوده، حالت]  حالت ۰=فقط فلز/چرم/پارچه، ۱=استخوان هم، ۲=پولک و خار (اژدها)
  بافت: برای مواد بدون نقشه، بامپ‌مپِ مناسب (خراش فلز، دانهٔ چرم، منفذ، پولک، ترک استخوان) اضافه می‌شود. */
 (()=>{
- const CFG={ali:[237,0],mak:[157,0],cri:[209,0],doj:[151,0],skl:[429,1],fd:[160,2],ft:[160,2],acro:[137,0],raf:[148,0],pri:[180,0]};
+ const CFG={ali:[637,0],mak:[557,0],cri:[609,0],doj:[551,0],skl:[829,1],fd:[560,2],ft:[560,2],acro:[537,0],raf:[548,0],pri:[580,0],aka:[1000,0],dk:[1000,0]};
  const BT={},T0={};
  const bump=k=>BT[k]||(BT[k]=GX.tex(128,128,(x,w,h)=>{
   let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
@@ -1660,7 +1660,7 @@ function gxMakao4(M,team){
     پس ده‌ها هزار تکه فقط چند Draw Call دارند. تعداد تکه‌ها ثابت است و به کیفیت گرافیک بستگی ندارد. */
  const QL=.16,cnt=k=>Math.max(1,Math.round(k*QL));
  let rs=20240611;const rnd=()=>{rs=(rs*16807)%2147483647;return(rs-1)/2147483646},rr=(a,b)=>a+(b-a)*rnd();
- const PCS={n:0,v:0,m:0};
+ const PCS={n:0,v:0,m:0,t:0,q:0},KEEP=()=>{PCS.t++;const k=(window.__KP&&window.__KP.mak)||1;if(k>=1)return 1;PCS.q=(PCS.q+.6180339887)%1;return PCS.q<k};
  const mkP=(P,I)=>{const N=new Float32Array(P.length);
   for(let f=0;f<I.length;f+=3){const a=I[f]*3,b=I[f+1]*3,c=I[f+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
    [a,b,c].forEach(o=>{N[o]+=nx;N[o+1]+=ny;N[o+2]+=nz})}
@@ -1683,7 +1683,7 @@ function gxMakao4(M,team){
   PR.bx=mkP([-.5,-.5,-.5,.5,-.5,-.5,.5,.5,-.5,-.5,.5,-.5,-.5,-.5,.5,.5,-.5,.5,.5,.5,.5,-.5,.5,.5],[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,2,3,7,2,7,6,1,2,6,1,6,5,0,4,7,0,7,3])})();
  class Bag{constructor(mat,parent,mode,i){this.mat=mat;this.parent=parent;this.mode=mode;this.i=i||0;this.P=[];this.N=[];this.I=[];this.n=0}
   /* قرار دادن یک تکه: مبدأ، راهنمای محور X، جهت محور Y، مقیاس‌ها */
-  put(pr,px,py,pz,hx,hy,hz,dx,dy,dz,sx,sy,sz){
+  put(pr,px,py,pz,hx,hy,hz,dx,dy,dz,sx,sy,sz){if(!KEEP())return;
    let l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
    let d=hx*dx+hy*dy+hz*dz;hx-=d*dx;hy-=d*dy;hz-=d*dz;l=Math.hypot(hx,hy,hz);
    if(l<1e-6){if(Math.abs(dy)<.9){hx=0;hy=1;hz=0}else{hx=1;hy=0;hz=0}d=hx*dx+hy*dy+hz*dz;hx-=d*dx;hy-=d*dy;hz-=d*dz;l=Math.hypot(hx,hy,hz)}
@@ -1697,7 +1697,7 @@ function gxMakao4(M,team){
   auto(pr,px,py,pz,dx,dy,dz,sx,sy,sz){this.put(pr,px,py,pz,0,0,0,dx,dy,dz,sx,sy,sz)}
   seg(pr,a,b,r){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz);if(L<1e-7)return;this.put(pr,a[0],a[1],a[2],0,0,0,dx,dy,dz,r,L,r)}
   /* تار/لولهٔ سه‌ضلعی روی خط شکسته (مو، زنجیر، رشته) */
-  strand(pts,r0,r1){const n=pts.length,o=this.n;
+  strand(pts,r0,r1){if(!KEEP())return;const n=pts.length,o=this.n;
    for(let k=0;k<n;k++){const a=pts[Math.max(0,k-1)],b=pts[Math.min(n-1,k+1)];let tx=b[0]-a[0],ty=b[1]-a[1],tz=b[2]-a[2];const l=Math.hypot(tx,ty,tz)||1;tx/=l;ty/=l;tz/=l;
     let hx=0,hy=0,hz=1;if(Math.abs(tz)>.9){hx=1;hz=0}
     const d=hx*tx+hy*ty+hz*tz;let ux=hx-d*tx,uy=hy-d*ty,uz=hz-d*tz;const l2=Math.hypot(ux,uy,uz)||1;ux/=l2;uy/=l2;uz/=l2;
@@ -1726,7 +1726,7 @@ function gxMakao4(M,team){
     for(let k=0;k<n;k++){const x=Pa[k*3],y=Pa[k*3+1],z=Pa[k*3+2],ph=Math.atan2(x,z),w0=1-(y-tt.y0)/hh,w=w0<0?0:w0>1.5?1.5:w0,j=k*7,a1=3*ph+i*1.1,a2=5*ph+i*.7,a3=2*ph+i;
      pr[j]=w*Math.sqrt(w);pr[j+1]=Math.sin(a1);pr[j+2]=Math.cos(a1);pr[j+3]=Math.sin(a2);pr[j+4]=Math.cos(a2);pr[j+5]=Math.sin(a3);pr[j+6]=Math.cos(a3)}
     FS.push({i,p:g.attributes.position,b:Float32Array.from(Pa),pr})}
-   b.P=b.N=b.I=null});
+   b.P=b.N=b.I=null});(window.__PCT=window.__PCT||{}).mak=PCS.t;
   if(window.WLSkinRuntime)window.WLSkinRuntime.makao4={pieces:(window.WLSkinRuntime.makao4&&window.WLSkinRuntime.makao4.pieces)||PCS.n,quality:QL};
   if(!window.__mak4Logged){window.__mak4Logged=1;console.info('[mak4] تکه‌ها: '+PCS.n+' | رأس‌ها: '+PCS.v+' | مش‌ها: '+PCS.m+' | کیفیت: '+QL)}};
  const perp=d=>{const l=Math.hypot(d[0],d[1],d[2])||1,x=d[0]/l,y=d[1]/l,z=d[2]/l;let hx=0,hy=1,hz=0;if(Math.abs(y)>.9){hx=1;hy=0}
@@ -2097,7 +2097,7 @@ function gxBride(M,team){
     پس ده‌ها هزار تکه فقط چند Draw Call دارند. تعداد تکه‌ها ثابت است و به کیفیت گرافیک بستگی ندارد. */
  const QL=1,cnt=k=>Math.max(1,Math.round(k*QL));
  let rs=20240611;const rnd=()=>{rs=(rs*16807)%2147483647;return(rs-1)/2147483646},rr=(a,b)=>a+(b-a)*rnd();
- const PCS={n:0,v:0,m:0};
+ const PCS={n:0,v:0,m:0,t:0,q:0},KEEP=()=>{PCS.t++;const k=(window.__KP&&window.__KP.bri)||1;if(k>=1)return 1;PCS.q=(PCS.q+.6180339887)%1;return PCS.q<k};
  const mkP=(P,I)=>{const N=new Float32Array(P.length);
   for(let f=0;f<I.length;f+=3){const a=I[f]*3,b=I[f+1]*3,c=I[f+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
    [a,b,c].forEach(o=>{N[o]+=nx;N[o+1]+=ny;N[o+2]+=nz})}
@@ -2120,7 +2120,7 @@ function gxBride(M,team){
   PR.bx=mkP([-.5,-.5,-.5,.5,-.5,-.5,.5,.5,-.5,-.5,.5,-.5,-.5,-.5,.5,.5,-.5,.5,.5,.5,.5,-.5,.5,.5],[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,2,3,7,2,7,6,1,2,6,1,6,5,0,4,7,0,7,3])})();
  class Bag{constructor(mat,parent,mode,i){this.mat=mat;this.parent=parent;this.mode=mode;this.i=i||0;this.P=[];this.N=[];this.I=[];this.n=0}
   /* قرار دادن یک تکه: مبدأ، راهنمای محور X، جهت محور Y، مقیاس‌ها */
-  put(pr,px,py,pz,hx,hy,hz,dx,dy,dz,sx,sy,sz){
+  put(pr,px,py,pz,hx,hy,hz,dx,dy,dz,sx,sy,sz){if(!KEEP())return;
    let l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
    let d=hx*dx+hy*dy+hz*dz;hx-=d*dx;hy-=d*dy;hz-=d*dz;l=Math.hypot(hx,hy,hz);
    if(l<1e-6){if(Math.abs(dy)<.9){hx=0;hy=1;hz=0}else{hx=1;hy=0;hz=0}d=hx*dx+hy*dy+hz*dz;hx-=d*dx;hy-=d*dy;hz-=d*dz;l=Math.hypot(hx,hy,hz)}
@@ -2134,7 +2134,7 @@ function gxBride(M,team){
   auto(pr,px,py,pz,dx,dy,dz,sx,sy,sz){this.put(pr,px,py,pz,0,0,0,dx,dy,dz,sx,sy,sz)}
   seg(pr,a,b,r){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz);if(L<1e-7)return;this.put(pr,a[0],a[1],a[2],0,0,0,dx,dy,dz,r,L,r)}
   /* تار/لولهٔ سه‌ضلعی روی خط شکسته (مو، زنجیر، رشته) */
-  strand(pts,r0,r1){const n=pts.length,o=this.n;
+  strand(pts,r0,r1){if(!KEEP())return;const n=pts.length,o=this.n;
    for(let k=0;k<n;k++){const a=pts[Math.max(0,k-1)],b=pts[Math.min(n-1,k+1)];let tx=b[0]-a[0],ty=b[1]-a[1],tz=b[2]-a[2];const l=Math.hypot(tx,ty,tz)||1;tx/=l;ty/=l;tz/=l;
     let hx=0,hy=0,hz=1;if(Math.abs(tz)>.9){hx=1;hz=0}
     const d=hx*tx+hy*ty+hz*tz;let ux=hx-d*tx,uy=hy-d*ty,uz=hz-d*tz;const l2=Math.hypot(ux,uy,uz)||1;ux/=l2;uy/=l2;uz/=l2;
@@ -2163,7 +2163,7 @@ function gxBride(M,team){
     for(let k=0;k<n;k++){const x=Pa[k*3],y=Pa[k*3+1],z=Pa[k*3+2],ph=Math.atan2(x,z),w0=1-(y-tt.y0)/hh,w=w0<0?0:w0>1.5?1.5:w0,j=k*7,a1=3*ph+i*1.1,a2=5*ph+i*.7,a3=2*ph+i;
      pr[j]=w*Math.sqrt(w);pr[j+1]=Math.sin(a1);pr[j+2]=Math.cos(a1);pr[j+3]=Math.sin(a2);pr[j+4]=Math.cos(a2);pr[j+5]=Math.sin(a3);pr[j+6]=Math.cos(a3)}
     FS.push({i,p:g.attributes.position,b:Float32Array.from(Pa),pr})}
-   b.P=b.N=b.I=null});
+   b.P=b.N=b.I=null});(window.__PCT=window.__PCT||{}).bri=PCS.t;
     if(!window.__briLogged){window.__briLogged=1;console.info('[bri] تکه‌ها: '+PCS.n+' | رأس‌ها: '+PCS.v+' | مش‌ها: '+PCS.m+' | کیفیت: '+QL)}};
  const perp=d=>{const l=Math.hypot(d[0],d[1],d[2])||1,x=d[0]/l,y=d[1]/l,z=d[2]/l;let hx=0,hy=1,hz=0;if(Math.abs(y)>.9){hx=1;hy=0}
   const k=hx*x+hy*y+hz*z;let ux=hx-k*x,uy=hy-k*y,uz=hz-k*z;const m=Math.hypot(ux,uy,uz)||1;ux/=m;uy/=m;uz/=m;return[[ux,uy,uz],[y*uz-z*uy,z*ux-x*uz,x*uy-y*ux]]};
@@ -2416,4 +2416,103 @@ const wrap=k=>{const o=FIG[k];if(typeof o!=='function'||o.__boosted)return;const
 try{if(!FIG.pen&&typeof penFig==='function')FIG.pen=penFig}catch(e){}
 Object.keys(FIG).forEach(k=>{if(k!=='mak'&&k!=='bri')wrap(k)});
 window.WLBoost={boost,wrap,log:()=>window.__boostLog};
+})();
+
+/* ===== افکت مشترک آسیب‌دیدن (برای همهٔ نیروها و اسکین‌ها) =====
+   وقتی HP نمایشی یک نیرو کم می‌شود (index.html مقدار userData.flash را ۱ می‌کند و در ~۰٫۴ ثانیه به ۰ می‌رساند)،
+   یک هالهٔ قرمز کمرنگ روی تمام متریال‌های بدنش می‌افتد و محو می‌شود.
+   روش: یک uniform مشترک برای هر نیرو که در شیدر همهٔ متریال‌هایش به رنگ نهایی اضافه می‌شود؛ پس به emissive و رنگ تیم دست نمی‌زند.
+   تنظیم از کنسول: WLHurt.strength (شدت، پیش‌فرض ۰٫۳)، WLHurt.power (نرمی محو شدن) */
+(function(){
+const CFG=window.WLHurt={strength:.3,power:1.3};
+const prep=g=>{
+ const d=g.userData;if(d.wlh)return d.wlh;
+ const U={value:0},mats=new Set(),skip=new Set();
+ [d.shield,d.cage,d.hack,d.aura,d.lb&&d.lb.sp].concat(d.bm||[]).forEach(o=>o&&skip.add(o));
+ const walk=o=>{if(!o||skip.has(o))return;if(o.isMesh&&o.material)[].concat(o.material).forEach(m=>mats.add(m));o.children.forEach(walk)};
+ walk(g.children[0]||g);
+ mats.forEach(m=>{
+  if(!m||m.isShaderMaterial||m.userData.wlh||m.blending===THREE.AdditiveBlending||!/^Mesh(Standard|Physical|Basic|Lambert|Phong|Toon|Matcap)Material$/.test(m.type))return;
+  const prev=m.onBeforeCompile,k0=m.customProgramCacheKey.call(m);
+  m.onBeforeCompile=function(sh,r){
+   if(prev)prev.call(this,sh,r);
+   if(sh.fragmentShader.indexOf('#include <opaque_fragment>')<0)return;
+   sh.uniforms.uWlHurt=U;
+   sh.fragmentShader='uniform float uWlHurt;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=vec3(1.,.1,.08)*uWlHurt;\n#include <opaque_fragment>')};
+  m.customProgramCacheKey=function(){return k0+'|wlhurt'};
+  m.userData.wlh=1;m.needsUpdate=true});
+ return d.wlh={U};
+};
+const _s=syncUnits;
+syncUnits=function(){
+ const r=_s.apply(this,arguments);
+ try{for(const [u,g] of unitG){const h=prep(g),f=g.userData.flash>0?g.userData.flash:0,v=CFG.strength*Math.pow(f,CFG.power);if(h.U.value!==v)h.U.value=v}}
+ catch(e){if(!window.__wlhErr){window.__wlhErr=1;console.error('WLHurt',e)}}
+ return r};
+})();
+
+/* ===== انیمیشن‌های مشترک آسیب‌دیدن و مرگ — برابرسازی همهٔ اسکین‌ها =====
+   اسکین‌هایی که هنوز واکنش آسیب (hurt) یا انیمیشن مرگ (die) اختصاصی ندارند (ماکائو، عروس مرده، آلیس، کریمسون، دوژینا، آکاناها)
+   مرگ + آسیب می‌گیرند؛ اژدهاها (که فقط مرگ داشتند) آسیب‌دیدن را هم می‌گیرند.
+   روی گروه داخلی مهره (g.children[0]) کار می‌کند و به ریگ داخلی اسکین‌ها دست نمی‌زند. */
+(function(){
+const V=THREE.Vector3,ez=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const DIE_KEYS=['mak','bri','ali','cri','doj','aka'],HURT_KEYS=['mak','bri','ali','cri','doj','aka','fd','ft'];
+const COL={mak:[0x9fe8d4,0x4f9a8a],bri:[0xff9ab4,0xb01a48],ali:[0xff9a9a,0xe0152b],cri:[0xff5a3a,0xb01010],doj:[0xeedcff,0x8a58e0],aka:[0xc4ece4,0x4c8a82]};
+SFX.gxDie=()=>{try{os('sine',560,190,.9,.3,0);os('triangle',760,280,1.1,.2,.05);nz(.5,'lowpass',2000,280,1,.5,0);os('sine',170,60,.8,.5,.3)}catch(e){}};
+/* آسیب‌دیدن: تکان کوتاه به عقب و برگشت */
+const HU=new Map();let hOn=0;
+function hTick(){
+ const now=performance.now();
+ for(const [g,h0] of [...HU]){
+  const i=g.children[0],e=(now-h0)/1000;
+  if(!i||g.userData.gxDying){HU.delete(g);continue}
+  if(e>.55){i.rotation.x=0;HU.delete(g);continue}
+  i.rotation.order='YXZ';i.rotation.x=-.2*Math.exp(-e*6.5)*ez(e/.05)}
+ if(HU.size)requestAnimationFrame(hTick);else hOn=0}
+function hurtG(g){if(!g||g.userData.gxDying)return;HU.set(g,performance.now());if(!hOn){hOn=1;requestAnimationFrame(hTick)}}
+(function(){const _hf=hitFX;hitFX=function(a,t,d){
+ try{if(HURT_KEYS.includes(t.k)&&t.hp>0&&a!==t){const g=unitG.get(t);
+  if(g){const q=t.vq&&t.vq.length?t.vq[t.vq.length-1].at-performance.now():0;setTimeout(()=>{try{hurtG(g)}catch(e){}},Math.max(0,q))}}}catch(e){console.error('gxHurt',e)}
+ return _hf(a,t,d)}})();
+/* مرگ: افتادن به عقب، ذرات رنگی، کوچک شدن و حذف مدل */
+const DY=new Set();let dOn=0;
+function dTick(){
+ const now=performance.now();
+ for(const o of [...DY]){
+  const e=(now-o.t0)/1000,i=o.i,c=ez(e/.7),v=ez((e-1)/.9);
+  if(e>2.4){DY.delete(o);continue}
+  i.rotation.order='YXZ';i.rotation.x=-1.4*c;i.position.y=-.1*c-.35*v;i.scale.setScalar(Math.max(.001,o.s*(1-.97*v)))}
+ if(DY.size)requestAnimationFrame(dTick);else dOn=0}
+function gxDieG(u,g){
+ const d=g.userData;d.dgDie=1;d.gxDying=1;unitG.delete(u);HU.delete(g);
+ d.pick.forEach(m=>{const i=pickables.indexOf(m);if(i>=0)pickables.splice(i,1)});
+ if(d.last>0)popup('-'+PX(Math.round(d.last)),g.position,'#ff5a4d');
+ try{d.lb.sp.visible=false;d.shield.visible=false;d.cage.visible=false;d.hack.visible=false;if(d.aura)d.aura.visible=false;if(d.bm)d.bm.forEach(b=>b.visible=false)}catch(e){}
+ const i=g.children[0],P0=g.position.clone(),T=(fn,ms)=>setTimeout(()=>{try{fn()}catch(e){}},ms),cl=COL[u.k]||[0xffffff,0xaaaaaa];
+ if(i){i.rotation.x=0;DY.add({i,t0:performance.now(),s:i.scale.x||1});if(!dOn){dOn=1;requestAnimationFrame(dTick)}}
+ try{SFX.gxDie()}catch(e){}
+ if(FXI){T(()=>{shk=Math.max(shk,.4)},80);
+  [0,1,2,3,4,5].forEach(k=>T(()=>{burst(P0.clone().add(new V((rd()-.5)*.7,.6+rd()*1.4,(rd()-.5)*.7)),8,k%2?cl[0]:cl[1],{sp:1.6,vy:1.2,g:-.4,size:.3,life:.9,y:0,r:.3,up:1})},500+k*140));
+  T(()=>{ring(new V(P0.x,0,P0.z),cl[0],2.4,.7,.14);burst(P0,26,cl[0],{sp:2.6,vy:2.6,g:-.6,size:.35,life:1,y:.4,r:.5})},1500)}
+ setTimeout(()=>{try{scene.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}catch(e){}},2500)}
+const _s=syncUnits;
+syncUnits=function(){
+ try{for(const [u,g] of [...unitG]){if(!U.includes(u)&&u.hp<=0&&DIE_KEYS.includes(u.k)&&!g.userData.dgDie&&(phase!=='play'||(vhp(u),!u.vq)))gxDieG(u,g)}}catch(e){console.error('gxDie',e)}
+ return _s.apply(this,arguments)};
+window.WLSkinRuntime&&(window.WLSkinRuntime.sharedHurtDie=1);
+})();
+
+
+/* ===== ماکائو و عروس مرده: کاهش تکه‌های ریز تا حدود ۱۰۰۰ تکه (مثل بقیهٔ اسکین‌ها) =====
+   اولین ساخت هر اسکین یک‌بار شمارش می‌شود، سپس تکه‌ها به‌صورت یکنواخت کم می‌شوند تا مجموع به ~۱۰۰۰ برسد. */
+(function(){
+ const TARGET=1000;window.__KP=window.__KP||{mak:1,bri:1};window.__PCT=window.__PCT||{};
+ ['mak','bri'].forEach(k=>{const f=FIG[k];if(!f)return;let done=0;
+  FIG[k]=(M,t)=>{
+   if(!done){done=1;window.__KP[k]=1;
+    try{const g=f(M,t),tot=window.__PCT[k]||0;g.traverse(o=>{if(o.geometry)o.geometry.dispose()});
+     window.__KP[k]=tot>TARGET?TARGET/tot:1;
+     console.info('[pieces] '+k+': '+tot+' -> ~'+Math.min(tot,TARGET))}catch(e){console.error('pieces',k,e)}}
+   return f(M,t)}});
 })();

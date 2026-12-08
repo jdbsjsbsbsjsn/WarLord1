@@ -3212,6 +3212,15 @@ const BFIG={tower:(a)=>{a(new THREE.CylinderGeometry(.34,.42,1.2,16),'st',0,.8,0
 Object.entries({...BLD,bld_tg:BU.bld_tg,bld_dr:BU.bld_dr}).forEach(([k,v])=>{FIG[k]=function(M,team){const G=new THREE.Group(),mt={st:M(0x9a958a,{roughness:.9}),dk:M(0x6f6a60,{roughness:.9}),tm:M(team&&team.getHex?team.getHex():0x3a8cf0),wd:M(0x5a3a1c,{roughness:.9}),gd:M(0xf2c14e,{roughness:.4})};
  const a=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,mt[m]);o.position.set(x,y,z);G.add(o);return o};BFIG[v.f](a);return G}});
 FIG.bld_dk=function(M,t){return (FIG.skl||FIG.lich).call(this,M,t)};
+/* انتخاب سریع مهره: به‌جای برخورد با تک‌تک مثلث‌های مدل (کند)، قطعات سنگین (بیش از ۲۵۰۰ مثلث) فقط با جعبهٔ محیطی و بقیه دقیق بررسی می‌شوند */
+const _frM=new THREE.Matrix4(),_frR=new THREE.Ray(),_frP=new THREE.Vector3();
+const _frO=THREE.Mesh.prototype.raycast;
+function fastRay(rc,hits){const g=this.geometry;if(!g)return;
+ if(g.__tri==null)g.__tri=(g.index?g.index.count:(g.attributes.position?g.attributes.position.count:0))/3;
+ if(g.__tri<=2500)return _frO.call(this,rc,hits);/* قطعات کم‌مثلث: برخورد دقیق */
+ if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingBox)return;
+ _frM.copy(this.matrixWorld).invert();_frR.copy(rc.ray).applyMatrix4(_frM);
+ if(_frR.intersectBox(g.boundingBox,_frP)){_frP.applyMatrix4(this.matrixWorld);hits.push({distance:rc.ray.origin.distanceTo(_frP),point:_frP.clone(),object:this})}}
 function mkUnit(u){
  const h=H[u.k],g=new THREE.Group(),s=['ali','mak','bri','cri','doj','dk','fd','ft','acro','aka'].includes(u.k)?.85:.85+.3*Math.min(1,h.hp/4200),team=new THREE.Color(TEAM[u.o]),acc=team.clone(),pale=team.clone().lerp(new THREE.Color(0xffffff),.3),dark=team.clone().multiplyScalar(.7);
  const mats=[];const M=(c,o)=>{o=o||{};if(!window.__HQ){o=Object.assign({},o);['clearcoat','clearcoatRoughness','sheen','sheenRoughness','sheenColor','bumpMap','bumpScale'].forEach(k=>{delete o[k]})}else if(!(window.__GQ==='ultra'||window.__GQ==='max')){o=Object.assign({},o);['clearcoat','clearcoatRoughness','sheen','sheenRoughness','sheenColor'].forEach(k=>{delete o[k]})}const m=new (o.clearcoat!=null?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial)(Object.assign({color:c,roughness:.6,emissive:0x000000},o));mats.push(m);return m};
@@ -3220,7 +3229,7 @@ function mkUnit(u){
  const head=new THREE.Mesh(GEO.head,M(pale));head.position.y=ranged?1.62:1.32;
  const band=new THREE.Mesh(GEO.band,M(0xf3ead8));band.rotation.x=Math.PI/2;band.position.y=.5;
  const inner=new THREE.Group();inner.add(body,head,band);inner.scale.setScalar(s);inner.rotation.y=u.o===0?Math.PI:0;
- let fig=null,figM=[];if(FIG[u.k]){const n0=mats.length;fig=FIG[u.k](M,team);mats.slice(n0).forEach(m=>{m.userData.nt=1});try{GX.opt(fig,mats,n0)}catch(e){console.warn('GX.opt',e)}fig.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.u=u;figM.push(o)}});[body,head,band].forEach(m=>{m.material.visible=false});inner.add(fig);try{GX.MG.add(fig,u.k)}catch(e){console.warn('GX.MG.add',e)}}
+ let fig=null,figM=[];if(FIG[u.k]){const n0=mats.length;fig=FIG[u.k](M,team);mats.slice(n0).forEach(m=>{m.userData.nt=1});try{GX.opt(fig,mats,n0)}catch(e){console.warn('GX.opt',e)}fig.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.u=u;if(!Object.prototype.hasOwnProperty.call(o,'raycast'))o.raycast=fastRay;figM.push(o)}});[body,head,band].forEach(m=>{m.material.visible=false});inner.add(fig);try{GX.MG.add(fig,u.k)}catch(e){console.warn('GX.MG.add',e)}}
  [base,body,head,band].forEach(m=>{m.castShadow=true;m.userData.u=u});pickables.push(base,body,head);figM.forEach(m=>pickables.push(m));
  const shield=new THREE.Mesh(GEO.shield,new THREE.MeshBasicMaterial({color:0xffd34d}));shield.rotation.x=Math.PI/2;shield.position.y=.9;
  const hack=new THREE.Mesh(GEO.shield,new THREE.MeshBasicMaterial({color:0x39ff88}));hack.rotation.x=Math.PI/2;hack.position.y=.12;hack.scale.setScalar(.95);
@@ -3300,7 +3309,7 @@ function loop(){
  unitG.forEach((g,u)=>{if(!g.visible)return;const d=g.userData,k=1-Math.exp(-dt*10);
   if(!d.anim){g.position.x+=(d.tx-g.position.x)*k;g.position.z+=(d.tz-g.position.z)*k;
   g.position.y+=(d.ty+(u.fly>0?.12*Math.sin(t*3):0)-g.position.y)*k}
-  d.flash=Math.max(0,d.flash-dt*2.5);{const ek=d.flash*3.1+d.tint[0]*5.3+d.tint[1]*7.7+d.tint[2]*11.9+d.em[0]*13.1+d.em[1]*17.3+d.em[2]*19.7;if(d._ek!==ek){d._ek=ek;d.mats.forEach(m=>{const q=m.userData.nt?0:1,w=m.userData.nt?.45:1;m.emissive.setRGB(d.em[0]*q+d.tint[0]*w+d.flash*.8,d.em[1]*q+d.tint[1]*w+d.flash*.1,d.em[2]*q+d.tint[2]*w+d.flash*.1)})}}
+  d.flash=Math.max(0,d.flash-dt*2.5);{const ek=d.flash*3.1+d.tint[0]*5.3+d.tint[1]*7.7+d.tint[2]*11.9+d.em[0]*13.1+d.em[1]*17.3+d.em[2]*19.7;if(d._ek!==ek){d._ek=ek;d.mats.forEach(m=>{const q=m.userData.nt?0:1,w=m.userData.nt?.45:1;m.emissive.setRGB(d.em[0]*q+d.tint[0]*w,d.em[1]*q+d.tint[1]*w,d.em[2]*q+d.tint[2]*w)})}}
   g.children[0].scale.setScalar(d.s*(1+(sel_===u?.04*Math.sin(t*6):0)));{const iw=g.children[0];if(d.ft>0)d.hf=1;const tg=d.hf?d.fy:d.y0;d.ft-=dt;let df=tg-iw.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));iw.rotation.y+=df*(1-Math.exp(-dt*14))}
   try{mvFX(g,u,d,dt)}catch(e){}
   if(d.shield.visible)d.shield.rotation.z=t*2});
