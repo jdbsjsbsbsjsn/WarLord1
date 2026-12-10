@@ -473,34 +473,34 @@ const mine=()=>(!ONLINE&&!(BOTG&&P===1))||(CONN&&!LOBBY&&ME===P);
 /* انتخاب و چیدن هم‌زمان (فقط آنلاین): برای هر بازیکن یک وضعیت جدا نگه می‌داریم و دستور هر کس روی وضعیت خودش اجرا می‌شود */
 var FIN=[false,false],DSV=null,DSW=false,BEGINQ=false,GT0=0,SOFF=0;   /* GT0 = لحظهٔ شروع انتخاب به ساعت سرور، SOFF = اختلاف ساعت این دستگاه با سرور */
 const H={
-acro:{n:'شوالیه آکروبات',i:'🤸',hp:1750,d:390,r:1,m:3,c:2,o1:1},
-aka:{n:'آکاناها',i:'🥷',hp:1600,d:500,r:1,m:3,c:2,o1:1},
-cri:{n:'کریمسون',i:'🩸',hp:4300,d:500,r:1,m:1,c:3},
-doj:{n:'دوژینا',i:'🏹',hp:1700,d:400,r:1,m:2,c:2},
-pri:{n:'شاهدخت',i:'👸',hp:1000,d:400,r:1,m:3,c:1},
+acro:{n:'شوالیه آکروبات',i:'🤸',hp:1750,d:400,r:1,m:3,c:2,o1:1},
+aka:{n:'آکاناها',i:'🥷',hp:1600,d:470,r:1,m:3,c:2,o1:1},
+cri:{n:'کریمسون',i:'🩸',hp:4300,d:500,r:1,m:2,c:3},
+doj:{n:'دوژینا',i:'🏹',hp:1800,d:400,r:1,m:2,c:2},
+pri:{n:'شاهدخت',i:'👸',hp:1300,d:420,r:1,m:3,c:1},
 raf:{n:'رافائل پیر',i:'🧙',hp:680,d:400,r:5,m:2,c:1},
 bri:{n:'عروس مرده',i:'👰',hp:930,d:420,r:3,m:2,c:3},
-ali:{n:'کماندو آلیس',hp:710,d:350,r:3,m:2,c:1},
+ali:{n:'کماندو آلیس',hp:710,d:350,r:5,m:2,c:1},
 mar:{n:'ژنرال مارسا',hp:820,d:240,r:4,m:2,c:1},
-mak:{n:'ملکه‌ی ماکائو',hp:1030,d:500,r:4,m:2,c:1},
-and:{n:'آندرومدا',hp:640,d:400,r:4,m:2,c:3},
+mak:{n:'ملکه‌ی ماکائو',hp:930,d:450,r:4,m:2,c:1},
+and:{n:'آندرومدا',hp:640,d:400,r:5,m:2,c:3},
 zep:{n:'پدر ژپتو',hp:1150,d:720,r:4,m:2,c:4,o1:1},
-jack:{n:'جک قاتل',hp:1600,d:450,r:5,m:2,c:2},
+jack:{n:'جک قاتل',hp:1450,d:450,r:5,m:2,c:2},
 blk:{n:'سیاه بال',hp:3300,d:400,r:1,m:2,c:2,o1:2},
 jal:{n:'جلاد',hp:1600,d:300,r:1,m:2,c:1},
-ikh:{n:'اختفاگر',hp:1500,d:350,r:1,m:2,c:1},
+ikh:{n:'اختفاگر',hp:1500,d:360,r:1,m:2,c:1},
 col:{n:'ناخدا کلمب',hp:1900,d:410,r:1,m:2,c:2,o1:1},
 ear:{n:'جادوگر زمین',hp:930,d:480,r:4,m:2,c:3,o1:1},
 ik:{n:'پادشاه یخی',hp:1800,d:350,r:1,m:2,c:1},
 iw:{n:'جادوگر یخ',hp:690,d:350,r:5,m:2,c:1},
 mus:{n:'سایبرگ موساشی',hp:2350,d:550,r:1,m:3,c:1},
-ske:{n:'پادشاه اسکلت',hp:1800,d:350,r:1,m:2,c:4},
-bud:{n:'بودا',hp:610,d:220,r:4,m:2,c:2},
+ske:{n:'پادشاه اسکلت',hp:1800,d:360,r:1,m:2,c:1},
+bud:{n:'بودا',hp:610,d:240,r:4,m:2,c:2},
 que:{n:'شهبانوی سیاه‌دل',hp:780,d:180,r:3,m:2,c:2},
-fd:{n:'اژدهای آتشین',hp:2680,d:400,r:1,m:2,c:2,o1:1},
-ft:{n:'اژدهای رعدآسا',hp:2680,d:250,r:1,m:2,c:1,o1:1},
+fd:{n:'اژدهای آتشین',hp:2650,d:400,r:1,m:2,c:2,o1:1},
+ft:{n:'اژدهای رعدآسا',hp:2650,d:250,r:1,m:2,c:1,o1:1},
 mac:{n:'ماشین نبرد',hp:1500,d:400,r:5,m:2,c:1},
-eld:{n:'الدوژ',hp:3200,d:180,r:1,m:2,c:0},
+eld:{n:'الدوژ',hp:3500,d:150,r:1,m:2,c:0},
 spg:{n:'نگهبان فضا',hp:1800,d:390,r:1,m:2,c:2,o1:1},
 med:{n:'مدوسا',hp:3000,d:500,r:1,m:2,c:0},
 eli:{n:'شوالیه‌ی نخبه',hp:2500,d:400,r:1,m:2,c:2},
@@ -565,7 +565,7 @@ const BACT={
  bld_av(u){const cone=bcone(u,u.o===0?2:5),inC=x=>cone.some(p=>p[0]===x.c&&p[1]===x.r);if(!bfoes(u).some(inC))return 0;const n=D[u.o],dm=n>=6?160:n>=4?140:n>=2?120:100;try{zoneAdd(cone,0xff8a2a,1)}catch(_){}{const v=bfoes(u).filter(inC),t=v[RL()*v.length|0];bface(u,t);bfx(t,0xff9a40);hit(u,t,dm*3)}msg='انتقام‌گیر شلیک کرد.';return 1},
  bld_bs(u){const h=shuf(bheroes(u.o)).slice(0,2);if(!h.length)return 0;h.forEach(x=>{x.shd=(x.shd|0)+160;bfx(x,0x7fd0ff)});msg='آهنگر به دو قهرمان سپر داد.';return 1},
  bld_nr(u){if(rno()%2)return 0;const f=bfoes(u);if(!f.length)return 0;const m=Math.min(...f.map(x=>dist(u,x))),ch=[shuf(f.filter(x=>dist(u,x)===m))[0]];while(ch.length<4){const n=f.filter(x=>!ch.includes(x)&&dist(x,ch[ch.length-1])===1).sort((a,b)=>b.hp-a.hp)[0];if(!n)break;ch.push(n)}bface(u,ch[0]);ch.forEach((x,i)=>{bfx(x,0x7dff5a);hit(u,x,[560,280,140,70][i])});try{shk=Math.max(shk,.8)}catch(_){}msg='راکتور اتمی شلیک کرد.';return 1},
- bld_st(u){if(rno()%2===0)return 0;const cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(dist(u,{c,r})<=2)cells.push([c,r]);U.filter(x=>x.hp>0&&dist(u,x)<=2).forEach(x=>{x.ra=2;if(x.o!==u.o)sdm(x,10)});try{zoneAdd(cells,0x9b3cff,2);ring(V3(u.c,u.r),0xb44dff,3.2,.8)}catch(_){}msg='تندیس غضب طلسم عصبانیت را فعال کرد.';return 1},
+ bld_st(u){if(rno()%2===0)return 0;const cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(dist(u,{c,r})<=2)cells.push([c,r]);U.filter(x=>x.hp>0&&x.o===u.o&&dist(u,x)<=2).forEach(x=>{x.ra=2});try{zoneAdd(cells,0x9b3cff,2);ring(V3(u.c,u.r),0xb44dff,3.2,.8)}catch(_){}msg='تندیس غضب طلسم عصبانیت را فعال کرد.';return 1},
  bld_fl(u){const f=bfoes(u),dn=x=>{const d=dist(u,x);return d>=2&&d<=5};if(!f.some(dn))return 0;const near=Math.min(...f.filter(dn).map(x=>dist(u,x)));let best=null,bs=-1;for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){const d=dist(u,{c,r});if(d<2||d>5)continue;const[q,s2]=toA(c,r);for(let i=0;i<6;i++){const T3=[[q,s2],[q+DIR[i][0],s2+DIR[i][1]],[q+DIR[(i+1)%6][0],s2+DIR[(i+1)%6][1]]].map(([x,y])=>toO(x,y));if(!T3.every(p=>inb(p[0],p[1])))continue;const hs=f.filter(x=>T3.some(p=>p[0]===x.c&&p[1]===x.r));if(!hs.length||!hs.some(x=>dist(u,x)===near))continue;const sc=hs.length*10+RL();if(sc>bs){bs=sc;best={T3,hs}}}}if(!best)return 0;try{zoneAdd(best.T3,0xff6a14,1);const cen=best.T3.reduce((a,q)=>a.add(V3(q[0],q[1])),new THREE.Vector3()).multiplyScalar(1/3);burst(cen,40,0xff6a14,{sp:3,vy:2,size:.5,life:.8});ring(cen,0xffb040,2.4,.6)}catch(_){}best.hs.forEach(x=>hit(u,x,150));msg='آتش‌انداز '+PX(best.hs.length)+' دشمن را سوزاند.';return 1},
  bld_kt(u){const h=shuf(bheroes(u.o)).sort((a,b)=>(a.lv|0)-(b.lv|0))[0];if(!h)return 0;const B=H[h.k];h.lv=(h.lv|0)+1;const nw=Math.round(B.hp*(1+.1*h.lv)),dl=nw-Math.round(B.hp*(1+.1*(h.lv-1)));h.max+=dl;h.hp+=dl;h.md=(h.md|0)+Math.round(B.d*.1);bfx(h,0xffd24a);msg='آشپزخانه '+B.n+' را لول‌آپ کرد.';return 1},
  bld_lg(u){const f=bfoes(u).filter(x=>dist(u,x)<=3);if(!f.length)return 0;const m=Math.min(...f.map(x=>dist(u,x))),t=shuf(f.filter(x=>dist(u,x)===m))[0],[q1,r1]=toA(u.c,u.r),[q2,r2]=toA(t.c,t.r),path=[];for(let n=1;n<60;n++){const g=n/m,[c,y]=toO(...cr(q1+(q2-q1)*g,r1+(r2-r1)*g));if(!inb(c,y))break;const l=path[path.length-1];if(!l||l[0]!==c||l[1]!==y)path.push([c,y])}bface(u,t);try{zoneAdd(path,0x8a5a2b,1)}catch(_){}path.forEach(([c,y])=>{const x=at(c,y);if(x&&x.hp>0&&x.o!==u.o&&!x.inv){bfx(x,0x8a5a2b);hit(u,x,220)}});msg='الوار انداز یک الوار پرتاب کرد.';return 1},
@@ -663,7 +663,7 @@ function hit(a,t,d){if(t.im>0)return 0;if(t.ar>0&&a.o!==t.o){t.ar=0;return 0}
   const sm=sy(a,'سامورایی',4)?2:sy(a,'سامورایی',2)?1.5:0;if(!CAB&&sm&&RL()<1/3)d*=sm;
   if(!CAB){if(sy(a,'شکارچی',4)&&t.hp<t.max/3)d*=1.5;else if(sy(a,'شکارچی',2)&&t.hp<=t.max/3)d*=4/3}
   d*=(CAB?1:(1+(a.bk|0)/100)*(a.al||1))*(a.rg>0?1.3:1)}
- if(a.weak||a.cu>0)d*=.5;if(a.ra>0)d*=1.25;if(t.wd===1&&a.o!==t.o){d*=1.25;t.wd=2}if(t.is>0){d*=.05;if(a.o!==t.o&&a.hp>0)a.hp=Math.max(0,a.hp-50)}if(t.mk>0)d*=1.25;if(t.k==='med'&&d>0)t.sn=Math.min(6,(t.sn|0)+1);if(a.bf>0||a.bfp)d*=a.bm;if(a.dm)d*=a.dm;if(a.crit>0&&RL()<.5)d*=2;if(t.sh>0)d*=.1;d=Math.round(d);if(t.shd>0&&a.k!=='mak'){const ab=Math.min(t.shd,d);t.shd-=ab;d-=ab}const actual=Math.min(t.hp,d);t.hp=Math.max(0,t.hp-d);if(a.o!==t.o&&sy(a,'شوالیه',4))a.hp=Math.min(a.max,a.hp+Math.round(actual*.25));
+ if(a.weak||a.cu>0)d*=.5;if(a.ra>0)d*=1.25;if(t.wd===1&&a.o!==t.o){d*=1.25;t.wd=2}if(t.is>0){d*=.05;if(a.o!==t.o&&a.hp>0)a.hp=Math.max(0,a.hp-50)}if(t.mk>0)d*=1.25;if(t.k==='med'&&d>0)t.sn=Math.min(6,(t.sn|0)+1);if(a.bf>0||a.bfp)d*=a.bm;if(a.dm)d*=a.dm;if(a.crit>0&&RL()<.5)d*=2;if(t.sh>0)d*=(t.k==='mus'?.3:.1);d=Math.round(d);if(t.shd>0&&a.k!=='mak'){const ab=Math.min(t.shd,d);t.shd-=ab;d-=ab}const actual=Math.min(t.hp,d);t.hp=Math.max(0,t.hp-d);if(a.o!==t.o&&sy(a,'شوالیه',4))a.hp=Math.min(a.max,a.hp+Math.round(actual*.25));
  if(t.hp<=0&&sy(t,'راهب',3)&&!t.imu){t.imu=1;t.hp=1;t.im=(P===t.o?4:3)}
  if(t.hp<=0&&sy(t,'ربات',2)&&!t.dd2){t.dd2=1;U.filter(x=>x.hp>0&&x.o!==t.o&&dist(t,x)===1).forEach(x=>x.hp=Math.max(0,x.hp-Math.round(t.max*.4)))}
  if(t.hp<=0&&!t.dd){if(t.k==='bud'&&a.o!==t.o){t.dd=1;boom(t)}if(t.k==='fd'){t.dd=1;U.filter(x=>x.hp>0&&x!==t&&x.o!==t.o&&dist(t,x)===1).forEach(x=>x.hp=Math.max(0,x.hp-800))}}
@@ -706,7 +706,7 @@ function abT(u){if(u.rt>0)return[];const k=u.k,al=U.filter(x=>x.hp>0&&x.o===u.o)
  if(k==='ske')return en.some(t=>!(t.k in SMN)&&!(t.k in TROOPS))?[u]:[];
  if(k==='que')return en.some(t=>rng(u,t)&&near(u,t))?[u]:[];
  if(k==='ft')return en.filter(t=>dist(u,t)===1&&near(u,t));
- if(k==='mac')return u.d2?[]:u.mb?(en.length?[u]:[]):[u];
+ if(k==='mac')return u.d2||u.mb?[]:[u];
  if(k==='raf')return[u];
  return[]}
 /* کمبوی دوشیزگان: با مرگ هر دوشیزه، ۵۰٪ از آسیب فعلی‌اش به هر دوشیزهٔ زندهٔ هم‌تیمی اضافه می‌شود (به دوشیزه‌های مرده چیزی نمی‌رسد) */
@@ -721,7 +721,7 @@ function after(){zsync();U.forEach(u=>{if(u.imu&&u.im>0&&u.hp<1)u.hp=1});
  const lost=[0,1].find(o=>!U.some(u=>u.o===o&&!(u.k in SMN)));
  if(lost!==undefined){over=true;msg='🏆 بازیکن '+NM[1-lost]+' برنده شد!'}
  draw()}
-const base=(a,t)=>(CAB?0:(a.md|0))+(a.k==='pen'?(RL()<.5?260:130):a.k==='zep'?[720,540,360,180][dist(a,t)-1]:a.k==='dn'?H.dn.d*(((a.sc|0)+1)%3===0?2:1):a.k==='med'?H.med.d+50*(a.sn|0):a.k==='mar'?240+a.bonus:a.k==='que'?180+(t.max>=1620?.17*t.max:t.max>=810?.085*t.max:0):a.k==='ikh'&&!U.some(x=>x.hp>0&&x.o===a.o&&x!==a&&dist(a,x)===1)?H.ikh.d*1.75:H[a.k].d);
+const base=(a,t)=>(CAB?0:(a.md|0))+(a.k==='pen'?(RL()<.5?260:130):a.k==='zep'?[720,540,360,180][dist(a,t)-1]:a.k==='dn'?H.dn.d*(((a.sc|0)+1)%3===0?2:1):a.k==='med'?H.med.d+50*(a.sn|0):a.k==='mar'?240+a.bonus:a.k==='que'?180+(t.max>=1620?.15*t.max:t.max>=810?.075*t.max:0):a.k==='ikh'&&!U.some(x=>x.hp>0&&x.o===a.o&&x!==a&&dist(a,x)===1)?540:H[a.k].d);
 function ld(a,t){const[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(t.c,t.r),dq=q2-q1,dr=r2-r1,k=Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr));if(!k)return-1;return DIR.findIndex(([x,y])=>x*k===dq&&y*k===dr)}
 function macBomb(u){U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&x.bb>0).forEach(x=>{hit(u,x,90*x.bb);x.bb=0})}
 function boom(u){U.filter(x=>{if(x.hp<=0||x.o===u.o)return false;const d=ld(u,x);return d===2||d===5}).forEach(x=>hit(u,x,660))}
@@ -740,11 +740,11 @@ function attack0(a,t){
  {const w=U.filter(x=>x.hp>0&&x.o!==a.o&&canHit(a,x));if(w.length&&!sy(a,'مبارز',2))t=w[RL()*w.length|0]}
  if(a.k==='jal'){U.filter(x=>x.hp>0&&x.o!==a.o&&dist(a,x)===1&&!x.fly).forEach(x=>hit(a,x,300));return fin(a,'جلاد چرخید و همهٔ دشمنان کنارش را زد.')}
  if(a.k==='ft'){chain(a,t).forEach((x,i)=>hit(a,x,[250,200,150][i]));return fin(a)}
- if(a.k==='bud'){const s=ld(a,t);U.filter(x=>x.hp>0&&x.o!==a.o&&ld(a,x)===s&&dist(a,x)<=6).forEach(x=>hit(a,x,220));return fin(a)}
+ if(a.k==='bud'){const s=ld(a,t);U.filter(x=>x.hp>0&&x.o!==a.o&&ld(a,x)===s&&dist(a,x)<=6).forEach(x=>hit(a,x,240));return fin(a)}
  if(a.k==='mac'){if(a.mb){const e=U.filter(x=>x.hp>0&&x.o!==a.o&&!x.inv);for(let i=0;i<4&&e.length;i++){const x=e[RL()*e.length|0];x.bb=(x.bb||0)+1}return fin(a,'ماشین نبرد ۴ بمب چسباند.')}
   if(dist(a,t)===1){zep(a,t,[400,200]);return fin(a)}
   for(let i=0;i<20;i++){let x=t;if(dist(a,t)<5&&RL()<.5){const b=U.filter(y=>y.hp>0&&y.o!==a.o&&ld(a,y)===ld(a,t)&&dist(a,y)>dist(a,t)&&dist(a,y)<=5).sort((p,q)=>dist(a,p)-dist(a,q))[0];if(b)x=b}hit(a,x,20)}return fin(a)}
- if(a.k==='gq'){a.sh2--;if(a.fire){zep(a,t,[900,300]);return fin(a)}}
+ if(a.k==='gq'){a.sh2--;if(a.fire){zep(a,t,[900,450]);return fin(a)}}
  if(a.k==='mak'){a.ammo--;if(a.ok>=5||RL()<1/6){a.ok=0;a.ammo=6;t=a}else a.ok++}
  const d=hit(a,t,base(a,t));let ex='';
  if(a.k==='raf'){const D=dist(a,t),[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(t.c,t.r);[200,100].forEach((v,i)=>{const f=(D+i+1)/D,[c,y]=toO(...cr(q1+(q2-q1)*f,r1+(r2-r1)*f)),x=inb(c,y)&&at(c,y);if(x&&x.o!==a.o){hit(a,x,v);ex+=' و '+v+' به '+H[x.k].n}})}
@@ -758,7 +758,7 @@ function attack0(a,t){
  if(a.k==='dn')a.sc=(a.sc|0)+1;
  if(a.k==='dk'){const f=(a.kc|0)>=3||RL()<.5;a.kc=f?0:(a.kc|0)+1;if(f&&t.hp>0){const[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(t.c,t.r),[c,w]=toO(2*q2-q1,2*r2-r1);if(t.k in BLD||t.k==='bld_dr'){}else if(inb(c,w)&&fr(c,w)){t.c=c;t.r=w}else{try{dkBlocked(a,t)}catch(e){}}}}
  if(a.k==='ear'){const s=ST.filter(z=>z.o===a.o);s.forEach(z=>z.heal=Math.min(z.max,z.heal+H.ear.d/s.length))}
- if(a.k==='eld'){const w=U.filter(x=>x.o===a.o&&x!==a&&x.hp>0&&x.hp<x.max&&dist(a,x)<=2).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(w)w.hp=Math.min(w.max,w.hp+240)}
+ if(a.k==='eld'){const w=U.filter(x=>x.o===a.o&&x!==a&&x.hp>0&&x.hp<x.max&&dist(a,x)<=2).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(w)w.hp=Math.min(w.max,w.hp+250)}
  a.act=true;a.mv=0;MV--;msg=H[a.k].n+' به '+H[t.k].n+' '+d+' آسیب زد'+ex+'.';after()}
 function zep(u,t,DM=[720,540,360,180]){const[q0,r0]=toA(u.c,u.r),[q1,r1]=toA(t.c,t.r),d=DIR.findIndex(([a,b])=>q1-q0===a&&r1-r0===b),A=DIR[(d+5)%6],B=DIR[d],C=DIR[(d+1)%6];
  DM.forEach((dm,i)=>{const k=i+1;let q=q0+k*A[0],r=r0+k*A[1];const L=[];
@@ -768,8 +768,8 @@ function zep(u,t,DM=[720,540,360,180]){const[q0,r0]=toA(u.c,u.r),[q1,r1]=toA(t.c
 function useAb(u,t){if(u.rt>0){msg='ریشه‌های رز ابلیتی را قفل کرده است.';draw();return}CAB=true;try{useAb0(u,t)}finally{CAB=false}}
 function useAb0(u,t){
  const k=u.k;E[u.o]-=cost(u);msg=H[k].n+' قابلیت را زد.';
- if(k==='acro'){const p=acroPlan(u);p.path.forEach(x=>hit(u,x,390));u.c=p.exit[0];u.r=p.exit[1]}
- if(k==='aka'){const L=line(u,t);L.ens.forEach(x=>hit(u,x,500));u.c=L.lc;u.r=L.lr;u.crit=2}
+ if(k==='acro'){const p=acroPlan(u);p.path.forEach(x=>hit(u,x,400));u.c=p.exit[0];u.r=p.exit[1]}
+ if(k==='aka'){const L=line(u,t);L.ens.forEach(x=>hit(u,x,470));u.c=L.lc;u.r=L.lr;u.crit=2}
  if(k==='cri')t.hp=Math.min(t.max,t.hp+2150);
  if(k==='doj'){const w=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&dist(u,x)<=3);t=w[RL()*w.length|0];hit(u,t,400);u.hp=Math.min(u.max,u.hp+400)}
  if(k==='pri'){const b=U.filter(x=>x.o===u.o&&x!==u).reduce((m,x)=>x.hp>m.hp?x:m);b.hp=Math.max(0,b.hp-50);u.hp+=350}
@@ -780,7 +780,7 @@ function useAb0(u,t){
  if(k==='and'){const total=Math.min(2000,u.chg);u.chg=0;const foes=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&!(x.im>0));const heroes=foes.filter(x=>!(x.k in SMN)&&!(x.k in TROOPS));const targets=shuf(heroes.length?heroes:foes);if(targets.length&&total>0){const each=Math.floor(total/targets.length),extra=total-each*targets.length;targets.forEach((x,i)=>hit(u,x,each+(i<extra?1:0)))}}
  if(k==='jack'){const r=volley(u,6,120);msg=H[k].n+' قابلیت: '+Object.entries(r).map(([x,v])=>H[x].n+' '+v).join('، ')}
  if(k==='zep')zep(u,t);
- if(k==='spg'){const e=U.filter(x=>x.hp>0&&x.o!==u.o);e.forEach(x=>{const s=new Set([x]),q=[x];while(q.length){const y=q.pop();e.forEach(z=>{if(!s.has(z)&&dist(y,z)===1){s.add(z);q.push(z)}})}x.cl=Math.min(5,s.size)});const root=e.filter(x=>dist(u,x)===1),chain=new Set(root),qq=[...root];while(qq.length){const y=qq.pop();e.forEach(z=>{if(!chain.has(z)&&dist(y,z)===1){chain.add(z);qq.push(z)}})}[...chain].forEach(x=>hit(u,x,110*x.cl))}
+ if(k==='spg'){const e=U.filter(x=>x.hp>0&&x.o!==u.o);e.forEach(x=>{const s=new Set([x]),q=[x];while(q.length){const y=q.pop();e.forEach(z=>{if(!s.has(z)&&dist(y,z)===1){s.add(z);q.push(z)}})}x.cl=Math.min(5,s.size)});const root=e.filter(x=>dist(u,x)===1),chain=new Set(root),qq=[...root];while(qq.length){const y=qq.pop();e.forEach(z=>{if(!chain.has(z)&&dist(y,z)===1){chain.add(z);qq.push(z)}})}[...chain].forEach(x=>hit(u,x,100*x.cl))}
  if(k==='eli'){hit(u,t,120);if(!sy(t,'مشکی',2))t.mk=2;const m=nb(t.c,t.r).find(([c,r])=>dist({c,r},u)===1&&fr(c,r));if(m){u.c=m[0];u.r=m[1]}hit(u,t,H.eli.d)}
  if(k==='ber')rage(u,t);
  if(k==='dk')dkZone(u,t).forEach(([c,r])=>{const x=at(c,r);if(x&&x.o!==u.o){hit(u,x,140);if(!sy(x,'مشکی',2))x.bl=3}});
@@ -791,20 +791,21 @@ function useAb0(u,t){
  if(k==='blk'){u.shd=(u.shd|0)+600;hit(u,t,400)}
  if(k==='jal'){const e=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv);u.axT=[];for(let i=0;i<2&&e.length;i++){const x=e[RL()*e.length|0];u.axT.push(x);hit(u,x,200)}}
  if(k==='ikh')u.rel=true;
- if(k==='col'){const n=Math.min(3,D[1-u.o]);u.hp+=Math.round(H.col.hp*.25*n);u.bm=1+.25*n;u.bfp=1}
+ if(k==='col'){const n=Math.min(3,D[1-u.o]);u.hp+=Math.round(H.col.hp*.3*n);u.bm=1+.3*n;u.bfp=1}
  if(k==='ear'){ST.filter(s=>s.o===u.o&&s.heal>0).forEach(s=>{const x=add(s.k,s.o,s.c,s.r);x.hp=Math.min(x.max,Math.round(s.heal));x.used=s.used});ST=ST.filter(s=>s.o!==u.o)}
  if(k==='ik'){hit(u,t,H[k].d);if(!sy(t,'سرخ',2)){t.fr=1;t.sl=1}}
   if(k==='iw'){const s=add('sno',u.o,t.c,t.r);s.mv=0;s.act=true;const zz=U.filter(x=>x.hp>0&&x.o!==u.o&&dist(x,s)===1&&!sy(x,'سرخ',2));zz.forEach(x=>{x.fr=1});try{const p=V3(t.c,t.r);burst(p,46,0xdff8ff,{sp:3,vy:2.2,size:.34,life:.9});burst(p,16,0xffffff,{sp:2,vy:1.5,size:.4,life:.6});ring(p,0x9fd8ff,3,.8);ring(p,0xdff8ff,1.6,.5);shk=Math.max(shk,.3)}catch(_){}msg=H[k].n+': آدم‌برفی احضار شد'+(zz.length?' و '+PX(zz.length)+' دشمن اطرافش فریز شد':'')+'.'}
  if(k==='mus')u.sh=3;
- if(k==='ske'){const e=U.filter(x=>x.hp>0&&x.o!==u.o&&!(x.k in SMN)&&!(x.k in TROOPS)&&!x.inv),x=e[RL()*e.length|0];hit(u,x,350);x.jl=2;msg=H[k].n+': '+H[x.k].n+' زندانی شد.'}
+ if(k==='ske'){const e=U.filter(x=>x.hp>0&&x.o!==u.o&&!(x.k in SMN)&&!(x.k in TROOPS)&&!x.inv),x=e[RL()*e.length|0];hit(u,x,360);x.jl=2;msg=H[k].n+': '+H[x.k].n+' زندانی شد.'}
  if(k==='bud'){u.dd=1;boom(u);u.hp=0}
- if(k==='que'){const w=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&rng(u,x)&&near(u,x)),x=w[RL()*w.length|0];hit(u,x,x.max>2430?180+.34*x.max:base(u,x))}
+ if(k==='que'){const w=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&rng(u,x)&&near(u,x)),x=w[RL()*w.length|0];hit(u,x,180+.3*x.max)}
  if(k==='ft')chain(u,t).forEach((x,i)=>{hit(u,x,[250,200,150][i]);if(!sy(x,'مشکی',2)){x.max=Math.round(x.max*.9);x.hp=Math.min(x.hp,x.max);x.dm=(x.dm||1)*.9}});
  if(k==='mac'){if(!u.mb)u.mb=true;else{macBomb(u);u.d2=true;u.mb=false}}
  if(k==='bri'){const l=add('lich',u.o,t.c,t.r);l.mv=0;l.act=true}
  if(H[k].o1)u.used=(u.used|0)+1;u.act=true;u.mv=0;MV--;after()}
 function endTurn(auto){if(smnRun(auto))return;endTurn0(auto)}
 function endTurn0(auto){const was=P;shopOpen=false;spl=null;try{gasHitCheck()}catch(e){}
+ U.filter(u=>u.o===P&&u.k==='mac'&&u.hp>0&&u.mb&&U.some(x=>x.hp>0&&x.o!==u.o&&x.bb>0)).forEach(u=>{try{macBomb(u)}catch(e){console.error('macAuto',e)}u.d2=true;u.mb=false}); /* ماشین نبرد: پایان راند خودکار شلیک می‌کند */
  U.filter(u=>u.o===P).forEach(u=>{if(u.k==='sno')u.hp=Math.max(0,u.hp-100);if(sy(u,'مشکی',2))u.bk=Math.min(60,(u.bk|0)+(sy(u,'مشکی',4)?12:6));if(u.im>0){u.im--;if(u.im===0&&u.imu)u.hp=0}if(u.rg>0)u.rg--;if(sy(u,'اژدها',2)&&u.hp<u.max)u.hp=Math.min(u.max,u.hp+80);if(sy(u,'ساپورتر',2)&&(T>>1)%2===1)u.inv=true;if(u.fly>0)u.fly--;if(u.crit>0)u.crit--;u.weak=0;['fr','jl','sl','sh','bf','bl','fz','cu','ra','is','rt'].forEach(f=>{if(u[f]>0)u[f]--});if(u.ps>0){u.hp=Math.max(0,u.hp-20);u.ps--}if(u.wd)u.hp=Math.max(0,u.hp-40);if(!(u.bf>0)&&!u.bfp)u.bm=1;if(u.k==='ikh'){if(!u.atk)u.inv=u.zp=true;u.atk=false}});
  U.forEach(u=>{if(u.mk>0)u.mk--});if(SY[P]['کهکشان']>=2){const e=U.filter(x=>x.hp>0&&x.o!==P&&!x.inv);if(e.length){const x=e[RL()*e.length|0];x.hp=Math.max(0,x.hp-200)}}P=1-P;T++;try{gasRound()}catch(e){}zoneTick();startTurn();sel=null;mode='mv';msg=(auto?'حرکت‌های '+NM[was]+' تمام شد. ':'')+'نوبت '+NM[P]+'.'+(GAS.msg||'');GAS.msg='';after()}
 let autoT=0;
@@ -3371,7 +3372,7 @@ function castAt(p){const k=spl,S=SPELLS[k],{c,r,cells}=p,u=at(c,r),inA=x=>x.hp>0
   for(const j of rs){if(ST.some(q=>q.c===c&&q.r===j)){stop=j;blk=1;break}const x=U.find(z=>z.hp>0&&z.o!==me&&z.c===c&&z.r===j);if(x){hits.push([x,first?260:130]);first=false}}
   LOCK=1;draw();srFX(c,rs[0],stop,()=>{hits.forEach(([x,d])=>{sdm(x,d);const pp=V3(x.c,x.r);burst(pp,20,0xdff4ff,{sp:3,vy:2,size:.35})});ovCells(cells,0x9fd8ff,1.6,.4);if(!blk)penSpawn(me,c);done()});return}
  if(k==='fz'){en.forEach(x=>{sdm(x,100);x.fz=2});zoneAdd(cells,0x3a8cf0,2);ring(pos,0x9fd8ff,3.2,.8);burst(pos,44,0xcfeaff,{sp:3,life:.9,vy:2,size:.4});shk=Math.max(shk,.4)}
- else if(k==='rg'){all.forEach(x=>{x.ra=2;if(x.o!==me)sdm(x,10)});zoneAdd(cells,0x9b3cff,2);ring(pos,0xb44dff,3.2,.8);burst(pos,44,0xb44dff,{sp:2.5,life:.9,vy:2.5,up:2,g:-1})}
+ else if(k==='rg'){all.forEach(x=>{if(x.o===me)x.ra=2;else sdm(x,10)});zoneAdd(cells,0x9b3cff,2);ring(pos,0xb44dff,3.2,.8);burst(pos,44,0xb44dff,{sp:2.5,life:.9,vy:2.5,up:2,g:-1})}
  else if(k==='eq'||k==='rr'){en.forEach(x=>{sdm(x,100);if(k==='rr')x.rt=3});
   if(k==='eq'){ovCells(cells,0x2a1d12,3,.8);cells.forEach(([a,b])=>{const t=tiles[a]&&tiles[a][b],P0=V3(a,b),y0=t&&t.position.y,rx=t&&t.rotation.x,rz=t&&t.rotation.z;
     if(t){t.position.y=y0-.14;t.rotation.x=(rd()-.5)*.22;t.rotation.z=(rd()-.5)*.22}
@@ -3402,7 +3403,7 @@ function spFrame(){const n=performance.now(),dt=Math.min(.05,(n-sT0)/1000);sT0=n
   if(u.wd)burst(p,3,0xc01020,{sp:.3,y:1.3,vy:-1,g:6,size:.18,life:.6,up:0,r:.4});if(u.cu>0)burst(p,3,0x0b2e1c,{sp:.5,y:.3,vy:1,g:-1,size:.5,life:.9,up:0,r:.7});
   if(u.is>0)burst(p,3,0xdff8ff,{sp:.6,y:.8,vy:1,g:-1,size:.2,life:.8,up:1});else if(u.fz>0)burst(p,2,0x7cc4ff,{sp:.4,y:.8,vy:.5,g:0,size:.2,life:.8,up:0});if(u.ra>0)burst(p,3,0xb44dff,{sp:.7,y:.4,vy:2,g:-2,size:.2,life:.7,up:1})})}
 {const _pc2=placeCamera;placeCamera=function(){_pc2();try{spFrame()}catch(e){}}}
-function shopRender(){const b=$('shop'),pre=phase!=='play';$('shp').hidden=!pre||over;$('spb').hidden=pre||over||(!SP[P].length&&!spl);$('spb').textContent=spl?'لغو طلسم':'«طلسم‌ها»';
+function shopRender(){const b=$('shop'),pre=phase!=='play',my=(!ONLINE&&!(BOTG&&P===1))||(CONN&&!LOBBY&&ME===P);if(!pre&&!my)shopOpen=false;/* نوبت حریف: طلسم‌هایش دیده نمی‌شود */$('shp').hidden=!pre||over;$('spb').hidden=pre||over||!my||(!SP[P].length&&!spl);$('spb').textContent=spl?'لغو طلسم':'«طلسم‌ها»';
  b.classList.toggle('open',shopOpen);if(!shopOpen)return;const mine=SP[P],left=spLeft(P),troops=TP[P]||[];
  let h='<div class="shh"><span>'+(pre?'فروشگاه — '+NM[P]:'طلسم‌های '+NM[P])+'</span><button type="button" data-x="1">✕</button></div>';
  if(pre&&shopTab===0)h+='<div class="sm"><button type="button" data-tab="1">✨ طلسم‌ها</button><button type="button" data-tab="2">⚔️ سربازها</button></div><div class="shh"><span>اکسیر باقی‌مانده</span><b>💧 '+PX(elLeft(P))+'</b></div>';
@@ -3488,7 +3489,7 @@ function penSpawn(me,c){const E=me===0?0:ROWS-1;let best=null,bd=1e9;for(let a=0
  if(!best)return;if(!FIG.pen)FIG.pen=penFig;const l=add('pen',me,best[0],best[1]);l.mv=0;l.act=true;const p=V3(best[0],best[1]);burst(p,40,0xdff4ff,{sp:3,vy:3,size:.4,life:.9});ring(p,0x9fd8ff,2.6,.8)}
 let smnGen=0;
 /* ساختمان‌ها هنوز در بازی نیستند؛ هر زمان اضافه شدند کافی است آرایهٔ سراسری BLD با اعضای {c,r} پر شود */
-const blkAt=(c,r)=>ST.some(s=>s.c===c&&s.r===r)||(typeof BLD!=='undefined'&&BLD.some(b=>b.c===c&&b.r===r));
+const blkAt=(c,r)=>ST.some(s=>s.c===c&&s.r===r)||(typeof BLD!=='undefined'&&Array.isArray(U)&&U.some(b=>b.hp>0&&b.k in BLD&&b.c===c&&b.r===r));
 function smnStep(u){const pen=u.k==='pen',E=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&!(x.fly>0));if(!E.length)return null;
  const ok=(a,b)=>!at(a,b)&&(pen||!blkAt(a,b)),seen=new Set([u.c+','+u.r]);let q=[];
  const add2=(c,r,f)=>{for(const p of nb(c,r))if(ok(p[0],p[1])&&!seen.has(p+'')){seen.add(p+'');q.push({p,f:f||p})}};add2(u.c,u.r,null);
@@ -4254,7 +4255,7 @@ function botPlayLite(){
 /* ===== هوش مصنوعی نسخهٔ ۲: تحلیل تهدید، تمرکز روی کشتن، قابلیت‌ها و طلسم‌ها ===== */
 const bVal=(t,d)=>{d=Math.max(0,d);return Math.min(d,t.hp)*(1+H[t.k].d/700)+(d>=t.hp?t.hp*.5+H[t.k].d*2:0)};
 const bEst=(a,t)=>{let d;try{d=base(a,t)}catch(_){d=NaN}if(!(d>=0))d=H[a.k].d;
-  if(t.im>0||t.ar>0)return 0;if(a.weak||a.cu>0)d*=.5;if(a.ra>0)d*=1.25;if(t.is>0)d*=.05;if(t.mk>0)d*=1.25;if(t.sh>0)d*=.1;if(a.bf>0||a.bfp)d*=a.bm||1;return d*(a.al||1)};
+  if(t.im>0||t.ar>0)return 0;if(a.weak||a.cu>0)d*=.5;if(a.ra>0)d*=1.25;if(t.is>0)d*=.05;if(t.mk>0)d*=1.25;if(t.sh>0)d*=(t.k==='mus'?.3:.1);if(a.bf>0||a.bfp)d*=a.bm||1;return d*(a.al||1)};
 const bThr=(u,c,r)=>{let s=0;for(const e of U){if(e.hp<=0||e.o===u.o||e.fr>0||e.jl>0||e.fz>0)continue;if(dist(e,{c,r})<=H[e.k].r+Math.min(H[e.k].m,2))s+=bEst(e,u)*.8}return s};
 const bCone=(u,t,DM)=>{const[q0,r0]=toA(u.c,u.r),[q1,r1]=toA(t.c,t.r),d=DIR.findIndex(([a,b])=>q1-q0===a&&r1-r0===b);if(d<0)return[];
   const A=DIR[(d+5)%6],B=DIR[d],C=DIR[(d+1)%6],res=[];
@@ -5052,10 +5053,10 @@ iw:['جادوگر یخ؛ مهم‌ترین متحد پادشاه‌یخ برای
 mus:['سایبرگ موساشی؛ فنون قدیمی سامورایی با ترکیب تکنولوژی جدید، مرگبار و وحشت‌آور!','به یک دشمن آسیب مستقیم وارد می‌کند.','سه راند سپر می‌گیرد و بخش اعظمی از آسیب‌ها را دفع می‌کند. در این سه راند سرعت حرکتش دو واحد کمتر می‌شود.'],
 ske:['پادشاه اسکلت؛ پادشاه دنیای برزخ چرا به زمین احضار شده؟','به یک دشمن آسیب مستقیم وارد می‌کند. ضربه‌اش به احتمال ۵۰٪ به کاشی پشت جهت ضربه جهش می‌کند و نصف آسیب اصلی را وارد می‌کند.','به یک قهرمان دشمن تصادفی آسیب می‌زند و او را برای دو نوبت زندانی می‌کند.'],
 bud:['بودا؛ بودا روش زندگی یک راهب واقعی را در پیش گرفت و به خلوص واقعی اینان رسید','در یکی از شش جهت مستقیم حمله می‌کند. بردش کم است ولی ضربه‌اش به کاشی‌های پشت هم می‌خورد.','به زندگی خود پایان می‌دهد و به دشمنان مستقیم در جهت عمودی آسیب زیادی وارد می‌کند. اگر بودا بدون استفاده از قابلیت شکست بخورد، قابلیتش بدون مصرف اکسیر فعال می‌شود.'],
-que:['شهبانوی سیاه‌دل؛ با نگاهی نافذ و قدم‌های استوار، هرچه پرقدرت‌تر باشی بیشتر احساس ضعف می‌کنی','به یک دشمن آسیب مستقیم وارد می‌کند. هرچه تحمل‌ضربه‌ی دشمن بالاتر باشد، آسیب بیشتری دریافت می‌کند.','بعد از فعال‌سازی به نزدیک‌ترین دشمن در بردش ضربه می‌زند. اگر تحمل‌ضربه‌ی دشمن بالاتر از حد معمول باشد، تا ۳۴٪ تحمل‌ضربه‌ی دشمن آسیب وارد می‌کند.'],
+que:['شهبانوی سیاه‌دل؛ با نگاهی نافذ و قدم‌های استوار، هرچه پرقدرت‌تر باشی بیشتر احساس ضعف می‌کنی','به یک دشمن آسیب مستقیم وارد می‌کند. هرچه تحمل‌ضربه‌ی دشمن بالاتر باشد، آسیب بیشتری دریافت می‌کند.','بعد از فعال‌سازی به نزدیک‌ترین دشمن در بردش ضربه می‌زند. به‌اضافه‌ی آسیب خودش، ۳۰٪ از تحمل‌ضربه‌ی دشمن را هم آسیب وارد می‌کند.'],
 fd:['اژدهای آتشین؛ با شعله میدان نبرد را گرم می‌کند و با مرگش میدان را می‌سوزاند.','به یک دشمن آسیب مستقیم وارد می‌کند. وقتی شکست بخورد، قبل از خارج شدن از میدان نبرد با انفجار به کاشی‌های اطراف و دشمنان آسیب وارد می‌کند.','شعله‌ای مخروطی در یک جهت و در دو ردیف.'],
 ft:['اژدهای رعدآسا؛ فرمانروای هواهای نامساعد و دوستی با ابرهای کومولونیمبوس','به یک دشمن آسیب وارد می‌کند و اگر دشمن‌ها به هم نزدیک باشند، صاعقه‌اش بین آن‌ها می‌پرد.','همان صاعقه‌ی زنجیره‌ای؛ علاوه بر آسیب، ۱۰٪ از کل تحمل‌ضربه و ۱۰٪ از آسیب هر هدف را برای همیشه کم می‌کند.'],
-mac:['ماشین نبرد؛ تجسم یک ربات همه‌کاره با ماشین نبرد واقعی می‌شود.','حمله‌ی نزدیک: شعله‌افکنی مخروطی که در دو ردیف آسیب می‌زند. حمله‌ی دوربرد: در یکی از شش جهت مستقیم چندین گلوله از مسلسل شلیک می‌کند و ضربه‌اش ممکن است از دشمن اول رد شود و به دشمن دوم هم بخورد.','بار اول به یک ساختمان بمب‌گذار تبدیل می‌شود و هر حمله‌اش چهار بمب روی دشمنان تصادفی می‌چسباند. بار دوم پهپاد به همه‌ی دشمنان زنده برخورد می‌کند و بمب‌ها هم فعال می‌شوند.'],
+mac:['ماشین نبرد؛ تجسم یک ربات همه‌کاره با ماشین نبرد واقعی می‌شود.','حمله‌ی نزدیک: شعله‌افکنی مخروطی که در دو ردیف آسیب می‌زند. حمله‌ی دوربرد: در یکی از شش جهت مستقیم چندین گلوله از مسلسل شلیک می‌کند و ضربه‌اش ممکن است از دشمن اول رد شود و به دشمن دوم هم بخورد.','بار اول به یک ساختمان بمب‌گذار تبدیل می‌شود و هر حمله‌اش چهار بمب روی دشمنان تصادفی می‌چسباند. در پایان هر راند خودش به‌صورت خودکار و بدون محدودیت برد شلیک می‌کند: پهپاد به همه‌ی دشمنان زنده برخورد می‌کند و بمب‌ها هم فعال می‌شوند.'],
 eld:['الدوژ؛ سنگری زنده در میدان نبرد؛ ضربه می‌زند و زخم‌ها را مرهم می‌گذارد.','ضربه‌اش آسیب کمی دارد، اما قهرمانی که در شعاع دو کاشی بیشترین سلامتی را از دست داده درمان می‌شود.','ندارد.'],
 spg:['نگهبان فضا مسئولیت حفاظت از کهکشان راه‌شیری را برعهده دارد','به یک دشمن آسیب مستقیم وارد می‌کند.','هرچه دشمن‌ها فشرده‌تر باشند، آسیب بیشتری وارد می‌کند (تا سقف پنج دشمن).'],
 med:['مدوسا؛ حمله! حمله! حمله! زهر! زهر! زهر! اتحاد مدوسا با مارهای زهرآگین!','به یک دشمن آسیب مستقیم وارد می‌کند. هر بار که مدوسا از دشمن ضربه بخورد، یکی از مارهایش بیدار می‌شود (حداکثر شش مار). هرچه تعداد مارهای بیدار بیشتر باشد، قدرت حمله و احتمال مسموم کردن دشمنان بیشتر می‌شود. احتمال مسموم کردن دشمن به ازای هر مار ۱/۶ است.','ندارد.'],
@@ -5136,8 +5137,8 @@ function build(){css();
  body.addEventListener('click',function(e){var x=e.target.closest('[data-tg]');if(x){var n=x.nextElementSibling;n.hidden=!n.hidden;x.setAttribute('aria-expanded',n.hidden?'false':'true');return}var b=e.target.closest('[data-go]');if(!b)return;var p=b.dataset.go.split(':');go({t:p[0],g:p[1],k:p[2]})})}
 function item(em,t,sub,right,go){return '<button class="kbi" type="button" data-go="'+go+'"><span class="e">'+em+'</span><span class="t"><b>'+esc(t)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(right?'<span class="g">'+esc(right)+'</span>':'')+'</button>'}
 var NUM={
-acro:[0,['آسیب به هر دشمن در مسیر: 390']],
-aka:[0,['آسیب به هر دشمن روی خط: 500','برای یک نوبت: ۵۰٪ شانس دو برابر شدن آسیب']],
+acro:[0,['آسیب به هر دشمن در مسیر: 400']],
+aka:[0,['آسیب به هر دشمن روی خط: 470','برای یک نوبت: ۵۰٪ شانس دو برابر شدن آسیب']],
 cri:[0,['ترمیم: 2200 جان (تا سقف جان کل)']],
 doj:[['2 ضربه، هرکدام 200 آسیب (جمعاً 400)','اگر دو دشمن هم‌فاصله باشند، هر ضربه تصادفی به یکی از آن‌ها می‌خورد'],['آسیب: 400','ترمیم خودش: 350 جان']],
 pri:[0,['کم‌کردن از جان پرجان‌ترین متحد: 100','ترمیم خودش: 350 جان']],
@@ -5145,31 +5146,31 @@ raf:[['کاشی اول (هدف): 400','کاشی دوم پشت هدف: 200','کا
 bri:[['آسیب: 420','تضعیف هدف: ۵۰٪ آسیب کمتر برای 1 راند'],['احضار الدرلیچ: جان 1500، آسیب 300، حرکت 1']],
 ali:[0,['آسیب: 600']],
 mar:[['آسیب: 200 + قدرت جمع‌شده','هر کشتن: 200+ به قدرت'],['آسیب: 200 + قدرت جمع‌شده','اگر هدف بمیرد: 200+ به قدرت']],
-mak:[['آسیب: 500','خشاب: 6 گلوله','شانس شکست هر شلیک: 1/6 (آسیب به خودش)','ششمین شلیک پشت‌سرهم حتماً به خودش می‌خورد'],['پر شدن کامل خشاب: 6 گلوله']],
+mak:[['آسیب: 450','خشاب: 6 گلوله','شانس شکست هر شلیک: 1/6 (آسیب به خودش)','ششمین شلیک پشت‌سرهم حتماً به خودش می‌خورد'],['پر شدن کامل خشاب: 6 گلوله']],
 and:[['آسیب: 400','شارژ سیاه‌چاله: برابر آسیب هر ضربه (حداکثر 2000)'],['آسیب: برابر شارژ (حداکثر 2000)']],
 zep:[['کاشی 1: 720','کاشی 2: 540','کاشی 3: 360','کاشی 4: 180'],['ردیف اول: 720','ردیف دوم: 540','ردیف سوم: 360','ردیف چهارم: 180']],
 jack:[['12 کارت، هرکدام 40 آسیب (جمعاً 480)'],['6 کارت، هرکدام 120 آسیب (جمعاً 720)']],
 blk:[0,['سپر: 600','آسیب به هدف: 400']],
 jal:[['آسیب به هر دشمن اطراف: 300'],['2 تبر، هرکدام 200 آسیب (جمعاً 400)']],
-ikh:[['آسیب: 350','بدون متحدِ کنارش: 875 (2.5 برابر)'],0],
-col:[0,['ترمیم: ۲۲٪ جان کل به‌ازای هر دشمن از دست‌رفته (تا 3 نفر، حداکثر ۶۶٪)','آسیب بیشتر: ۲۲٪ به‌ازای هر دشمن (حداکثر ۶۶٪) برای 3 راند']],
+ikh:[['آسیب: 360','بدون متحدِ کنارش: 540'],0],
+col:[0,['ترمیم: ۳۰٪ جان کل به‌ازای هر دشمن از دست‌رفته (تا 3 نفر، حداکثر ۹۰٪)','آسیب بیشتر: ۳۰٪ به‌ازای هر دشمن (حداکثر ۹۰٪) برای 3 راند']],
 ear:[['آسیب: 480','شفای سنگ: 480 (بین سنگ‌ها تقسیم می‌شود)','حداکثر سنگ: 3'],['بازگشت متحدان سنگ‌شده با جانِ شفاگرفته']],
 ik:[['آسیب: 300','کندی: 1 راند'],['آسیب: 300','فریز و کندی: 1 راند']],
 iw:[['آسیب: 350','کندی: 1 راند'],['احضار آدم‌برفی: جان 200، بدون آسیب، بدون حرکت','فریز دشمنان کنارش: 1 راند','کاهش جان: ۱۰۰ در هر راند']],
-mus:[0,['سپر: 3 راند، ۹۰٪ کاهش آسیب','کاهش حرکت: 2']],
-ske:[['آسیب: 350','۵۰٪ شانس: جهش به کاشی پشت با 175 آسیب'],['آسیب: 350','زندانی: 2 نوبت']],
-bud:[['آسیب به هر دشمن در خط (تا برد 6): 220'],['آسیب به دشمنان خط عمودی: 660','اگر بدون قابلیت شکست بخورد: بدون اکسیر فعال می‌شود']],
-que:[['آسیب: 180 + ۱۸٪ جان هدف (اگر جان هدف ≥ 1620)','یا 180 + ۹٪ جان هدف (اگر جان هدف ≥ 810)'],['اگر جان کل هدف بیش از 2430 باشد: 180 + ۳۶٪ جان کل','در غیر این صورت: مثل حمله‌ی معمولی']],
+mus:[0,['سپر: 3 راند، ۷۰٪ کاهش آسیب','کاهش حرکت: 2']],
+ske:[['آسیب: 360','۵۰٪ شانس: جهش به کاشی پشت با 180 آسیب'],['آسیب: 360','زندانی: 2 نوبت']],
+bud:[['آسیب به هر دشمن در خط (تا برد 6): 240'],['آسیب به دشمنان خط عمودی: 660','اگر بدون قابلیت شکست بخورد: بدون اکسیر فعال می‌شود']],
+que:[['آسیب: 180 + ۱۵٪ جان هدف (اگر جان هدف ≥ 1620)','یا 180 + ۷٫۵٪ جان هدف (اگر جان هدف ≥ 810)'],['آسیب: 180 + ۳۰٪ جان کل هدف']],
 fd:[['آسیب: 400','انفجار هنگام مرگ: 800 به دشمنان کنارش'],['ردیف اول: 400','ردیف دوم: 400']],
 ft:[['هدف اول: 250','هدف دوم: 200','هدف سوم: 150'],['هدف اول: 250','هدف دوم: 200','هدف سوم: 150','کاهش دائمی: ۱۰٪ جان کل و ۱۰٪ آسیب هر هدف']],
-mac:[['نزدیک: ردیف اول 400، ردیف دوم 200','دوربرد: 20 گلوله، هرکدام 20 آسیب (جمعاً 400)'],['بار اول: 4 بمب روی دشمنان تصادفی','بار دوم (2 اکسیر): انفجار 90 آسیب به‌ازای هر بمب']],
-eld:[['آسیب: 180','ترمیم: 240 جان به کم‌جان‌ترین متحد در شعاع 2'],0],
-spg:[0,['آسیب به هر دشمنِ زنجیره: 70 × اندازه‌ی خوشه (حداکثر 5) = تا 350']],
+mac:[['نزدیک: ردیف اول 400، ردیف دوم 200','دوربرد: 20 گلوله، هرکدام 20 آسیب (جمعاً 400)'],['بار اول: 4 بمب روی دشمنان تصادفی','پایان هر راند (خودکار، بدون اکسیر و بدون محدودیت برد): انفجار 90 آسیب به‌ازای هر بمب']],
+eld:[['آسیب: 150','ترمیم: 250 جان به کم‌جان‌ترین متحد در شعاع 2'],0],
+spg:[0,['آسیب به هر دشمنِ زنجیره: 100 × اندازه‌ی خوشه (حداکثر 5) = تا 500']],
 med:[['آسیب: 500 + 50 به‌ازای هر مار بیدار (حداکثر 6 مار، یعنی 800)','شانس مسموم‌سازی: 1/6 به‌ازای هر مار','زهر: 20 آسیب در هر راند، 2 راند'],0],
 eli:[0,['نیزه: 120','دشمن 2 راند ۲۵٪ آسیب بیشتر می‌گیرد','ضربه‌ی دوم بعد از حرکت: 400']],
 ber:[0,['16 ضربه، هرکدام 160 آسیب (جمعاً 2560)']],
 dk:[['آسیب: 330','۵۰٪ شانس پرتاب به عقب (ضربه‌ی چهارم حتماً)'],['آسیب: 140','قفل قابلیت: 3 راند']],
-gq:[['گلوله‌ی عادی: 450','گلوله‌ی آتشین: ردیف اول 900، ردیف دوم 300','خشاب: 2 تیر'],['پر شدن خشاب با 2 گلوله‌ی آتشین']],
+gq:[['گلوله‌ی عادی: 450','گلوله‌ی آتشین: ردیف اول 900، ردیف دوم 450','خشاب: 2 تیر'],['پر شدن خشاب با 2 گلوله‌ی آتشین']],
 dn:[['آسیب: 350','هر حمله‌ی سوم: 700'],['۵۰٪: زره نشکن (اولین ضربه یا طلسم بی‌اثر می‌شود)','۵۰٪: 6 شمشیر، هرکدام 70 آسیب (جمعاً 420)']],
 dw:[['آسیب به هدف: 240','آسیب به دشمنان کنار هدف: 240'],['آسیب به ضعیف‌ترین دشمن: 820']]
 };
