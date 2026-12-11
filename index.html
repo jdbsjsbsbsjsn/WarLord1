@@ -546,7 +546,7 @@ const BLD={
  bld_lg:{n:'الوار انداز',i:'🪵',hp:2000,d:220,r:3,m:0,c:0,f:'catapult',t:'الوار به نزدیک‌ترین دشمن (برد ۳) پرتاب می‌کند و تا ته میدان ادامه می‌دهد؛ ۲۲۰ به هر دشمن مسیر'},
  bld_ar:{n:'توپ‌خانه',i:'💣',hp:1600,d:270,r:6,m:0,c:0,f:'catapult',t:'ضربهٔ ۲۷۰ به دورترین دشمن در برد ۳ تا ۶؛ دو کاشی اطرافش نقطه کور است'},
  bld_en:{n:'انرژی‌ساز',i:'⚡',hp:1600,d:0,r:0,m:0,c:0,f:'magic',t:'هر ۳ راند ۱ انرژی می‌دهد'}};
-const BU={bld_tg:{n:'محافظ معبد',i:'🛡️',hp:100,d:200,r:1,m:2,c:0,f:'guard'},bld_dr:{n:'دریل',i:'🌀',hp:500,d:0,r:0,m:0,c:0,f:'drill'},bld_dk:{n:'دث‌نایت',i:'💀',hp:600,d:210,r:1,m:2,c:0}};
+const BU={bld_tg:{n:'محافظ معبد',i:'🛡️',hp:100,d:200,r:1,m:2,c:0,f:'guard'},bld_dr:{n:'دریل',i:'🌀',hp:400,d:0,r:0,m:0,c:0,f:'drill'},bld_dk:{n:'دث‌نایت',i:'💀',hp:600,d:210,r:1,m:2,c:0}};
 Object.entries(BU).forEach(([k,v])=>{H[k]=v;SMN[k]=1;TR[k]=[]});
 Object.entries(BLD).forEach(([k,v])=>{H[k]=v;SMN[k]=1;TR[k]=[]});
 let BD=[null,null];
@@ -574,26 +574,37 @@ const BACT={
  bld_dt(u){let did=0;U.filter(x=>x.hp>0&&x.o===u.o).forEach(x=>{['fr','jl','sl','fz','cu','bl','ps','wd','mk','hk','weak','rt'].forEach(f=>{if(x[f]>0){x[f]=0;did=1;bfx(x,0xfff2a0)}})});if(u.rq&&u.rq.length){const f=shuf(bfree(u.c,u.r));u.rq.filter(q=>rno()>=q).forEach(q=>{if(!f.length)return;const[c,r]=f.pop(),g=bspawn('bld_tg',u.o,c,r);g.par=u;u.rq.splice(u.rq.indexOf(q),1);did=1})}return did},
  bld_dl(u){if((rno()-1)%3)return 0;const o=u.o,en=U.filter(x=>x.hp>0&&x.o!==o&&!(x.k in BLD)&&!x.inv),cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if((o===0?r<4:r>=4)&&fr(c,r))cells.push([c,r]);if(!cells.length)return 0;const best=cells.map(([c,r])=>{let th=0,md=9;en.forEach(e=>{const d=dist({c,r},e);if(d<=H[e.k].r+Math.max(H[e.k].m,1))th++;md=Math.min(md,d)});return[c,r,-th*10+md+RL()*.5]}).sort((a,b)=>b[2]-a[2])[0];const d=bspawn('bld_dr',o,best[0],best[1]);bfx(d,0xd9a441);msg='لانچر دریل یک دریل به زمین دشمن فرستاد.';return 1},
  bld_dr(u){const f=bfree(u.c,u.r);if(f.length){const[c,r]=f[RL()*f.length|0];bspawn('skl',u.o,c,r)}u.hp=Math.max(0,u.hp-100);msg='دریل یک اسکلت احضار کرد.';return 1}};
-function bldAfter(){U.filter(u=>u.hp<=0&&!u.bdd).forEach(u=>{u.bdd=1;if(!(u.k in SMN)&&!(u.k in TROOPS))U.filter(x=>x.hp>0&&x.k==='bld_al').forEach(al=>U.filter(y=>y.hp>0&&y.o===al.o&&!(y.k in BLD)).forEach(y=>{y.hp=Math.min(y.max,y.hp+Math.round(y.max*.15))}));
+function bldAfter(){U.filter(u=>u.hp<=0&&!u.bdd).forEach(u=>{u.bdd=1;
+ if(u.k==='lich'&&!u.vn&&phase==='play'){/* الدرلیچ: کاشی مرگ سبز می‌شود و هر راند یک اسکلت (تا ۳ بار) از آن بیرون می‌آید */
+  let z=null;try{zoneAdd([[u.c,u.r]],0x3ddc6a,4);z=ZN[ZN.length-1]}catch(_){}GRV.push({o:u.o,c:u.c,r:u.r,left:3,z})}
+ if(!(u.k in SMN)&&!(u.k in TROOPS)&&!(u.k in BLD)&&u.k!=='bld_dk'&&!u.vn&&phase==='play'){/* کمبوی نفرینی (سطح ۱): قهرمان نفرینیِ مرده دث‌نایت می‌شود؛ هر دشمنی که بمیرد برای صاحب کمبو اسکلت می‌شود */
+  if(sy(u,'نفرینی',2)){const x=bspawn('bld_dk',u.o,u.c,u.r);x.cvk=1}
+  else if((SY[1-u.o]['نفرینی']|0)>=2){bspawn('skl',1-u.o,u.c,u.r)}}if(!(u.k in SMN)&&!(u.k in TROOPS))U.filter(x=>x.hp>0&&x.k==='bld_al').forEach(al=>U.filter(y=>y.hp>0&&y.o===al.o&&!(y.k in BLD)).forEach(y=>{y.hp=Math.min(y.max,y.hp+Math.round(y.max*.15))}));
  if(u.k!=='skl'&&u.k!=='bld_dk'&&!(u.k in BLD)&&!u.vn)U.filter(g=>g.hp>0&&g.k==='bld_gy').forEach(g=>{const f=bfree(g.c,g.r);if(f.length){const[c,r]=f[RL()*f.length|0];bspawn('skl',g.o,c,r)}});
  if(u.k==='bld_gy')bspawn('lich',u.o,u.c,u.r);
  if(u.k==='bld_dt')U.forEach(g=>{if(g.k==='bld_tg'&&g.par===u){g.hp=0;g.vn=1;g.bdd=1}});
  if(u.k==='bld_tg'&&!u.vn&&u.par&&u.par.hp>0){u.par.rq=u.par.rq||[];u.par.rq.push(rno()+2)}
  if(u.k==='bld_dr')bspawn('bld_dk',u.o,u.c,u.r)})}
+var GRV=[];
+function graveTick(){GRV.forEach(g=>{if(g.left<=0||g.o!==P)return;g.left--;let best=null,bd=99;for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){if(!fr(c,r))continue;const d=dist({c:g.c,r:g.r},{c,r});if(d<bd){bd=d;best=[c,r]}}
+  if(best){bspawn('skl',g.o,best[0],best[1]);try{if(FXI){ring(V3(best[0],best[1]),0x3ddc6a,1.8,.5);burst(V3(best[0],best[1]),14,0x6cff9a,{sp:2,vy:1.6,g:-1,size:.3,life:.7})}}catch(_){}msg='از کاشی مرگ الدرلیچ یک اسکلت بیرون آمد.'}
+  if(g.left<=0&&g.z)g.z.until=T});GRV=GRV.filter(g=>g.left>0)}
+{const _st=startTurn;startTurn=function(){const r=_st.apply(this,arguments);try{graveTick()}catch(e){console.error('graveTick',e)}return r}}
 function bldStart(){U.filter(u=>u.k==='bld_dt').forEach(t=>{const f=shuf(bfree(t.c,t.r));for(let i=0;i<2;i++){if(f.length){const[c,r]=f.pop(),g=bspawn('bld_tg',t.o,c,r);g.par=t}else{t.rq=t.rq||[];t.rq.push(1)}}})}
 {const _h=hit;hit=function(a,t,d){if(t.k==='bld_tg')return 0;const h0=t.hp,r=_h(a,t,d);if(t.k==='bld_rf'&&a.o!==t.o&&!(a.k in BLD)&&r>0){const lost=h0-t.hp;if(lost>0&&a.hp>0)a.hp=Math.max(0,a.hp-Math.round(lost*.5))}return r}}
 const at=(c,r)=>U.find(u=>u.hp>0&&u.c===c&&u.r===r);
 let SY=[{},{}],CAB=false,FB=false,DX=[[],[]],SP=[[],[]],spl=null,shopOpen=false,shopTab=0;
 const sy=(u,t,n)=>!!(u&&TR[u.k]&&TR[u.k].includes(t)&&(SY[u.o][t]|0)>=n);
 function synStart(){SY=[0,1].map(o=>{const m={};U.filter(u=>u.o===o).forEach(u=>TR[u.k].forEach(t=>m[t]=(m[t]||0)+1));return m});
- [0,1].forEach(o=>{const mine=U.filter(u=>u.o===o),foe=U.filter(u=>u.o!==o),up=(u,p)=>{u.max=Math.round(u.max*(1+p));u.hp=Math.round(u.hp*(1+p))};
-  const cp=SY[o]['کاپیتان']|0,cc=cp>=6?1.6:cp>=4?.8:cp>=2?.4:0;
-  if(cc)up(mine.reduce((m,u)=>u.max>m.max?u:m),cc);
+ [0,1].forEach(o=>{const mine=U.filter(u=>u.o===o&&!(u.k in BLD)),foe=U.filter(u=>u.o!==o&&!(u.k in BLD)),up=(u,p)=>{u.max=Math.round(u.max*(1+p));u.hp=Math.round(u.hp*(1+p))};
   if(SY[o]['نفرینی']>=4)foe.filter(u=>!sy(u,'مشکی',2)).sort((a,b)=>b.max-a.max).slice(0,2).forEach(u=>up(u,-.35));
-  if(SY[o]['اهریمن']>=2)shuf(foe.filter(u=>!sy(u,'مشکی',2))).slice(0,4).forEach(u=>u.bl=5)})}
+  if(SY[o]['اهریمن']>=2)shuf(foe.filter(u=>!sy(u,'مشکی',2))).slice(0,4).forEach(u=>u.bl=5)});
+ /* کاپیتان بعد از نفرینی اعمال می‌شود: اول جان کم می‌شود، بعد روی جانِ باقی‌مانده افزایش می‌آید */
+ [0,1].forEach(o=>{const mine=U.filter(u=>u.o===o&&!(u.k in BLD)),cp=SY[o]['کاپیتان']|0,cc=cp>=6?1.2:cp>=4?.6:cp>=2?.3:0;
+  if(cc&&mine.length){const u=mine.reduce((m,u)=>u.max>m.max?u:m);u.max=Math.round(u.max*(1+cc));u.hp=Math.round(u.hp*(1+cc))}})}
 function add(k,o,c,r){const h=H[k],u={k,o,c,r,hp:h.hp,max:h.hp,mv:h.m,act:false,fly:0,weak:0,crit:0,ammo:6,ok:0,chg:0,bonus:0,used:false,sh2:2,fire:false,sn:0,kc:0,sc:0,inv:k==='ikh'};U.push(u);return u}
 /* ===== مرحلهٔ انتخاب و چیدن قهرمان (۱۶۰ ثانیه برای هر بازیکن) ===== */
-function init(){NOGAME=false;clearTimeout(autoT);autoT=0;PK=[[],[]];BD=[null,null];TP=[[],[]];SP=[[],[]];DX=[[],[]];zoneClear();smnGen++;LOCK=0;spl=null;shopOpen=false;U=[];P=0;T=0;E=[7,7];D=[0,0];ST=[];SC=[0,0];sel=null;mode='mv';over=false;MV=0;msg='';BWdone=false;try{if(window.hideBattleWin)hideBattleWin()}catch(_){}if(ONLINE)startDraftBoth();else startDraft(0)}
+function init(){GRV=[];NOGAME=false;clearTimeout(autoT);autoT=0;PK=[[],[]];BD=[null,null];TP=[[],[]];SP=[[],[]];DX=[[],[]];zoneClear();smnGen++;LOCK=0;spl=null;shopOpen=false;U=[];P=0;T=0;E=[7,7];D=[0,0];ST=[];SC=[0,0];sel=null;mode='mv';over=false;MV=0;msg='';BWdone=false;try{if(window.hideBattleWin)hideBattleWin()}catch(_){}if(ONLINE)startDraftBoth();else startDraft(0)}
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=RL()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},rnd=a=>a[RL()*a.length|0];
 /* ===== اکسیر هیروها: هر هیرو هنگام انتخاب از همان ۴۲ اکسیرِ طلسم‌ها کم می‌کند؛ بدون اکسیر کافی خرید ممکن نیست ===== */
 const XC={acro:5,aka:6,cri:11,doj:5,pri:4,raf:5,bri:5,ali:5,mar:4,mak:6,and:4,zep:7,jack:6,blk:8,jal:5,ikh:4,col:6,ear:6,ik:4,iw:4,mus:9,ske:5,bud:3,que:4,fd:8,ft:8,mac:6,eld:6,spg:5,med:10,eli:7,ber:5,dk:6,gq:6,dn:4,dw:6},XT=42,
@@ -717,8 +728,8 @@ function mvRefill(u){if(u.k==='mak'&&u.ammo<1){u.ammo=6;u.ok=0}if(u.k==='gq'&&u.
 function after(){zsync();U.forEach(u=>{if(u.imu&&u.im>0&&u.hp<1)u.hp=1});
  minerBlast();maidenDeaths();bldAfter();U.filter(u=>u.hp<=0&&!(u.k in SMN)).forEach(u=>{if(!(u.k in TROOPS))D[u.o]++;if(u.k==='mak')say('But I was the queen',0,'mak');if(sy(u,'پادشاه',3))U.filter(x=>x.o===u.o&&x.hp>0).forEach(x=>x.rg=2);if(!(u.k in TROOPS)&&u.k!=='ear'&&SC[u.o]<3&&U.some(x=>x.hp>0&&x.k==='ear'&&x.o===u.o)){SC[u.o]++;ST.push({k:u.k,o:u.o,c:u.c,r:u.r,heal:0,max:u.max,used:u.used})}});
  U.filter(u=>u.hp<=0&&!(u.k in SMN)&&!(u.k in TROOPS)).forEach(u=>DX[u.o].push(u));U=U.filter(u=>u.hp>0);
- [0,1].forEach(o=>{const n=SY[o]['اشرافی']|0,p=n>=6?2.4:n>=4?1.2:n>=2?.4:0,al=U.filter(u=>u.o===o&&sy(u,'اشرافی',2));if(p&&al.length===1&&!al[0].alx){const u=al[0];u.alx=1;u.max=Math.round(u.max*(1+p));u.hp=Math.round(u.hp*(1+p));u.al=1+p}});if(sel&&!U.includes(sel))sel=null;mode='mv';
- const lost=[0,1].find(o=>!U.some(u=>u.o===o&&!(u.k in SMN)));
+ [0,1].forEach(o=>{const n=SY[o]['اشرافی']|0,p=n>=6?1.8:n>=4?.9:n>=2?.3:0,al=U.filter(u=>u.o===o&&sy(u,'اشرافی',2));if(p&&al.length===1&&!al[0].alx){const u=al[0];u.alx=1;u.max=Math.round(u.max*(1+p));u.hp=Math.round(u.hp*(1+p));u.al=1+p}});if(sel&&!U.includes(sel))sel=null;mode='mv';
+ const lost=[0,1].find(o=>!U.some(u=>u.o===o&&!(u.k in SMN)&&!u.cvk));
  if(lost!==undefined){over=true;msg='🏆 بازیکن '+NM[1-lost]+' برنده شد!'}
  draw()}
 const base=(a,t)=>(CAB?0:(a.md|0))+(a.k==='pen'?(RL()<.5?260:130):a.k==='zep'?[720,540,360,180][dist(a,t)-1]:a.k==='dn'?H.dn.d*(((a.sc|0)+1)%3===0?2:1):a.k==='med'?H.med.d+50*(a.sn|0):a.k==='mar'?240+a.bonus:a.k==='que'?180+(t.max>=1620?.15*t.max:t.max>=810?.075*t.max:0):a.k==='ikh'&&!U.some(x=>x.hp>0&&x.o===a.o&&x!==a&&dist(a,x)===1)?540:H[a.k].d);
@@ -809,6 +820,8 @@ function endTurn0(auto){const was=P;shopOpen=false;spl=null;try{gasHitCheck()}ca
  U.filter(u=>u.o===P).forEach(u=>{if(u.k==='sno')u.hp=Math.max(0,u.hp-100);if(sy(u,'مشکی',2))u.bk=Math.min(60,(u.bk|0)+(sy(u,'مشکی',4)?12:6));if(u.im>0){u.im--;if(u.im===0&&u.imu)u.hp=0}if(u.rg>0)u.rg--;if(sy(u,'اژدها',2)&&u.hp<u.max)u.hp=Math.min(u.max,u.hp+80);if(sy(u,'ساپورتر',2)&&(T>>1)%2===1)u.inv=true;if(u.fly>0)u.fly--;if(u.crit>0)u.crit--;u.weak=0;['fr','jl','sl','sh','bf','bl','fz','cu','ra','is','rt'].forEach(f=>{if(u[f]>0)u[f]--});if(u.ps>0){u.hp=Math.max(0,u.hp-20);u.ps--}if(u.wd)u.hp=Math.max(0,u.hp-40);if(!(u.bf>0)&&!u.bfp)u.bm=1;if(u.k==='ikh'){if(!u.atk)u.inv=u.zp=true;u.atk=false}});
  U.forEach(u=>{if(u.mk>0)u.mk--});if(SY[P]['کهکشان']>=2){const e=U.filter(x=>x.hp>0&&x.o!==P&&!x.inv);if(e.length){const x=e[RL()*e.length|0];x.hp=Math.max(0,x.hp-200)}}P=1-P;T++;try{gasRound()}catch(e){}zoneTick();startTurn();sel=null;mode='mv';msg=(auto?'حرکت‌های '+NM[was]+' تمام شد. ':'')+'نوبت '+NM[P]+'.'+(GAS.msg||'');GAS.msg='';after()}
 let autoT=0;
+/* نگهبان: اگر قفل بازی (LOCK) بیش از ۱۲ ثانیه بی‌دلیل بسته بماند، آزاد می‌شود تا بازی وسط کار نایستد */
+(function(){let last=0,since=0;setInterval(()=>{try{if(LOCK>0){if(LOCK===last){if(!since)since=Date.now();else if(Date.now()-since>12000){console.warn('LOCK watchdog reset',LOCK);LOCK=0;since=0;draw()}}else{last=LOCK;since=Date.now()}}else{last=0;since=0}}catch(e){}},1000)})();
 function canAct(){if(over||phase!=='play'||MV<1)return false;
  return U.some(u=>{if(u.o!==P||u.hp<=0)return false;if(Object.keys(reach(u)).length||swapMates(u).length)return true;
   if(u.act||u.mo)return false;if(U.some(t=>t.hp>0&&canHit(u,t)))return true;
@@ -823,7 +836,7 @@ const chip=(t,c)=>'<span class="chip'+(c?' '+c:'')+'">'+t+'</span>';
 let PK=[[],[]],TP=[[],[]],cbOpen=false;
 const troopCost=o=>(TP[o]||[]).reduce((s,k)=>s+(TROOPS[k]?.x||0),0);
 const comboPicks=o=>[...(PK[o]||[]),...(TP[o]||[]),...(BD[o]?[BD[o]]:[])];
-const TH={'کاپیتان':[2,4,6],'نفرینی':[4],'اهریمن':[2],'اشرافی':[2,4,6],'تانک':[2],'شوالیه':[2,4],'سرخ':[2,4],'مبارز':[2,4],'ساپورتر':[2],'سامورایی':[2,4],'شکارچی':[2,4],'مشکی':[2,4],'کریسدور':[2,4],'انجماد':[2],'ربات':[2],'راهب':[3],'پادشاه':[2,3],'اژدها':[2],'کهکشان':[2],'ساچمه':[2]};
+const TH={'کاپیتان':[2,4,6],'نفرینی':[2,4],'اهریمن':[2],'اشرافی':[2,4,6],'تانک':[2],'شوالیه':[2,4],'سرخ':[2,4],'مبارز':[2,4],'ساپورتر':[2],'سامورایی':[2,4],'شکارچی':[2,4],'مشکی':[2,4],'کریسدور':[2,4],'انجماد':[2],'ربات':[2],'راهب':[3],'پادشاه':[2,3],'اژدها':[2],'کهکشان':[2],'ساچمه':[2]};
 function cbRender(){const b=$('cb');b.hidden=!cbOpen;if(!cbOpen)return;
  const col=o=>{const m={};comboPicks(o).forEach(k=>(TR[k]||[]).forEach(t=>m[t]=(m[t]||0)+1));
   const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([t,n])=>{const th=TH[t]||[],nx=th.find(x=>x>n),on=th.some(x=>x<=n),
@@ -3819,7 +3832,7 @@ macBomb=function(u){const tg=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&x.bb>0);if(!
  if(!FXI||phase!=='play'){tg.forEach(x=>{hit(u,x,90*x.bb);x.bb=0});return}
  LOCK++;let left=tg.length;
  tg.forEach((x,i)=>{const g=unitG.get(x),n=x.bb;const land=()=>{if(g){const B=g.position.clone().add(new THREE.Vector3(0,.9,0));burst(B,26,0xff6a14,{sp:3,vy:2,g:-2,size:.5,life:.7,y:0});ring(B,0xffa040,1.8,.5,.15)}
-  SFX.boom();shk=Math.max(shk,.3);if(x.hp>0){CX={a:u,i:0,ab:true,snd:true,near:false,prev:null};const c0=CAB;CAB=true;try{hit(u,x,90*n)}finally{CX=null;CAB=c0}}x.bb=0;after();if(--left===0){LOCK--;draw()}};
+  try{SFX.boom();shk=Math.max(shk,.3);if(x.hp>0){CX={a:u,i:0,ab:true,snd:true,near:false,prev:null};const c0=CAB;CAB=true;try{hit(u,x,90*n)}finally{CX=null;CAB=c0}}}catch(e){console.error('macLand',e)}x.bb=0;try{after()}catch(e){console.error('macAfter',e)}if(--left===0){LOCK=Math.max(0,LOCK-1);draw()}};
   if(!g){land();return}const B=g.position.clone().add(new THREE.Vector3(0,.9,0)),A=B.clone().add(new THREE.Vector3(-4,7,-2));flyMesh(mkDrone(),A,B,i*260,800,land)})};
 function axeDrop(u){(u.axT||[]).forEach((x,i)=>{const g=unitG.get(x);if(!g)return;const B=g.position.clone().add(new THREE.Vector3(0,.8,0));flyMesh(mkAxe(),B.clone().add(new THREE.Vector3(0,8,0)),B,i*450,450,()=>{burst(B,16,0xffe0a0,{sp:3,vy:2,size:.25,life:.4,y:0});ring(B,0xffffff,1.3,.35,.15);SFX.hit(1);shk=Math.max(shk,.35)})})}
 function burnFX(t){const g=unitG.get(t),n0=performance.now();if(!g||t._bt>n0)return;t._bt=n0+1000;let n=0;const id=setInterval(()=>{burst(g.position,4,n%2?0xff7a1a:0xffd24a,{sp:.6,vy:1.6,g:-3,size:.35,life:.45,r:.5});if(++n>=8)clearInterval(id)},125)}
@@ -5074,18 +5087,18 @@ var CB={
 'تانک':['','قهرمان‌های سنگین‌وزنی که سریع‌تر به خط مقدم می‌رسند.',{2:'همهٔ تانک‌ها ۱ حرکت اضافه در هر نوبت می‌گیرند.'},'کریمسون ۱ حرکتی با این کمبو ۲ حرکتی می‌شود.'],
 'کریسدور':['','ضربه‌زنندگانی که بعد از حمله هم می‌توانند عمل کنند.',{2:'بعد از ضربه زدن هنوز می‌توانند حرکت کنند (البته با یک حرکتِ کمتر از اصلشان).',4:'بعد از ضربه زدن با شانس ۵۰٪ می‌توانند دوباره حمله کنند.'},'برای ضربه‌بزن-و-فرار فوق‌العاده است.'],
 'سامورایی':['','شمشیرزنانی که با شانس ضربهٔ بحرانی می‌زنند.',{2:'هر ضربه ۱ از ۳ شانس دارد که ۱٫۵ برابر آسیب بزند.',4:'هر ضربه ۱ از ۳ شانس دارد که ۲ برابر آسیب بزند.'},'هر چه تعداد ضربه‌ها بیشتر باشد، این شانس بیشتر خودش را نشان می‌دهد. فقط روی ضربهٔ عادی اثر دارد، نه قابلیت‌ها.'],
-'نفرینی':['','نیروهای تاریکی که تحمل بزرگ‌ترین دشمن‌ها را کم می‌کنند.',{4:'جانِ کل ۲ دشمنی که بیشترین جان را دارند ۳۵٪ کم می‌شود (مگر دارای «مشکی ۲» باشند).'},'این کمبو فقط در سطح ۴ فعال می‌شود.'],
+'نفرینی':['','نیروهای تاریکی که تحمل بزرگ‌ترین دشمن‌ها را کم می‌کنند.',{2:'هر دشمنی که بمیرد برای تو به یک اسکلت تبدیل می‌شود، و هر قهرمان نفرینیِ تو که بمیرد به دث‌نایت تبدیل می‌شود.',4:'جانِ کل ۲ دشمنی که بیشترین جان را دارند ۳۵٪ کم می‌شود (مگر دارای «مشکی ۲» باشند). این کاهش روی ساختمان‌ها اثر ندارد و قبل از افزایش کمبوی کاپیتان اعمال می‌شود.'},'سطح ۲ همهٔ اثرهای سطح ۱ را هم دارد.'],
 'سرخ':['','قهرمان‌های آتشین و سرسخت؛ در برابر یخ و فریز بی‌اثرند.',{2:'همهٔ ضربه‌هایشان ۸۰ آسیب بیشتر می‌شود و در برابر فریز و کندی مصون می‌شوند.',4:'همهٔ ضربه‌هایشان ۱۶۰ آسیب بیشتر می‌شود و در برابر فریز و کندی مصون می‌شوند.'},'دشمنی که سرخ‌ها بزنند چند ثانیه می‌سوزد (جلوهٔ آتش). افزایش آسیب فقط روی ضربهٔ عادی اعمال می‌شود، نه قابلیت‌ها.'],
 'انجماد':['','سرمای این قهرمان‌ها دشمن را قفل می‌کند.',{2:'هر ضربه‌شان با شانس ۲ از ۳ هدف را یک نوبت فریز می‌کند (دشمن نمی‌تواند عمل کند).'},'روی «سرخ ۲» اثر ندارد.'],
 'مشکی':['','قهرمان‌هایی که با گذشت نوبت‌ها قوی‌تر می‌شوند و از اثرهای بد مصون‌اند.',{2:'بعد از هر نوبت ۶٪ آسیب بیشتر می‌گیرند (۶٪، ۱۲٪، ۱۸٪… تا سقف ۵۰٪).',4:'بعد از هر نوبت ۱۰٪ آسیب بیشتر می‌گیرند (۱۰٪، ۲۰٪، ۳۰٪… تا سقف ۵۰٪).'},'در سطح ۲ در برابر ضعیف‌سازی، فریز، زندانی، قفل قابلیت و بسیاری افکت‌های بد دیگر هم مصون‌اند.'],
-'اشرافی':['','هرچه تیم اشرافی کوچک‌تر شود، آخرین بازمانده قوی‌تر می‌شود.',{2:'وقتی فقط یک اشرافی زنده بماند، ۴۰٪ جان و آسیب بیشتر می‌گیرد.',4:'آخرین اشرافیِ زنده ۱۲۰٪ جان و آسیب بیشتر می‌گیرد.',6:'آخرین اشرافیِ زنده ۲۴۰٪ جان و آسیب بیشتر می‌گیرد.'},'استراتژی: همه را بدهد تا آخری سه برابر شود.'],
+'اشرافی':['','هرچه تیم اشرافی کوچک‌تر شود، آخرین بازمانده قوی‌تر می‌شود.',{2:'وقتی فقط یک اشرافی زنده بماند، ۳۰٪ جان و آسیب بیشتر می‌گیرد.',4:'آخرین اشرافیِ زنده ۹۰٪ جان و آسیب بیشتر می‌گیرد.',6:'آخرین اشرافیِ زنده ۱۸۰٪ جان و آسیب بیشتر می‌گیرد.'},'استراتژی: همه را بدهد تا آخری سه برابر شود.'],
 'دوشیزگان':['','وقتی یک دوشیزه می‌افتد، قدرتش به بقیه می‌رسد.',{2:'با مرگ هر دوشیزه، ۵۰٪ از آسیب فعلی‌اش به هر دوشیزهٔ زنده اضافه می‌شود (برای همیشه).'},'حداقل ۲ دوشیزه در تیم لازم است.'],
 'راهب':['','راهب‌ها در لحظهٔ مرگ فرصت دوباره دارند.',{3:'اولین باری که یک راهب بمیرد، با جان ۰ زنده می‌ماند، ۳ راند نامیراست و بعد از آن خودکار می‌میرد (هر راهب یک‌بار).'},'حداقل ۳ راهب لازم است.'],
 'اژدها':['','اژدهاها زخم‌هایشان را خودشان درمان می‌کنند.',{2:'هر نوبت ۸۰ جان بازمی‌یابند (تا سقف جانشان).'},'در کنار مهره‌های پرجان قوی است.'],
 'ربات':['','وقتی ربات‌ها می‌میرند هنوز خطرناک‌اند.',{2:'هنگام مرگ منفجر می‌شوند و به دشمن‌های کنارشان آسیبی برابر ۴۰٪ جان کل خودشان می‌زنند.'},'روی جان بالاتر انفجار قوی‌تر است.'],
 'شکارچی':['','شکارچی‌ها دشمنِ زخمی را بی‌رحمانه تمام می‌کنند.',{2:'اگر جان دشمن کمتر از ۱ از ۲ باشد، ضربه ۲۳٪ قوی‌تر می‌شود.',4:'اگر جان دشمن کمتر از ۱ از ۲ باشد، ضربه ۴۶٪ قوی‌تر می‌شود.'},'خوب است تا اول دشمن را کم‌جان کنی. فقط روی ضربهٔ عادی اثر دارد، نه قابلیت‌ها.'],
 'شوالیه':['','شوالیه‌ها هر بار که خیلی زخمی شوند دوباره روی پا می‌ایستند.',{2:'هر بار جانشان از ۷۵٪، ۵۰٪ یا ۲۵٪ پایین‌تر برود (در نوبت خودشان) تا سقف همان محدوده دوباره پر می‌شوند؛ هر آستانه فقط یک‌بار.',4:'۲۵٪ از آسیبی که می‌زنند به‌عنوان جان به خودشان برمی‌گردد.'},'سطح ۴ با ضربه‌های قوی خیلی ارزش دارد.'],
-'کاپیتان':['','قوی‌ترین قهرمان بازی (از نظر جان) سخت‌جان‌تر می‌شود.',{2:'پرجان‌ترین قهرمان تیم ۴۰٪ جان بیشتر می‌گیرد.',4:'۸۰٪ جان بیشتر.',6:'۱۶۰٪ جان بیشتر.'},'همراه کریمسون یا مدوسا خیلی قوی است.'],
+'کاپیتان':['','قوی‌ترین قهرمان بازی (از نظر جان) سخت‌جان‌تر می‌شود.',{2:'پرجان‌ترین قهرمان تیم ۳۰٪ جان بیشتر می‌گیرد.',4:'۶۰٪ جان بیشتر.',6:'۱۲۰٪ جان بیشتر.'},'همراه کریمسون یا مدوسا خیلی قوی است.'],
 'پادشاه':['','حضور پادشاه‌ها به تیم تحرک و خشم می‌دهد.',{2:'تیم هر نوبت ۱ حرکت بیشتر دارد.',3:'با مرگ هر پادشاه، همهٔ نیروهای زندهٔ تیم ۲ نوبت «عصبانی» می‌شوند (۳۰٪ ضربهٔ قوی‌تر).'},'حرکتِ بیشتر یعنی بازی سریع‌تر.'],
 'کهکشان':['','ستاره‌ها از آسمان به یاری تیم می‌آیند.',{2:'در پایان هر نوبتِ تیم، یک شهاب‌سنگ تصادفی فرود می‌آید و ۲۰۰ آسیب به یک دشمن می‌زند.'},'آسیبی که خودکار و بی‌اکسیر وارد می‌شود.'],
 'ساچمه':['','قابلیت‌ها ارزان‌تر می‌شوند.',{2:'اکسیر لازم برای قابلیتِ همهٔ ساچمه‌ای‌ها ۱ واحد کم می‌شود (حداقل ۰).'},'زوج مناسب برای قابلیت‌های گران مثل ژپتو.'],
