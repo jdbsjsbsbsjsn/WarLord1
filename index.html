@@ -531,22 +531,22 @@ for(const [k,v] of Object.entries(TROOPS))TR[k]=v.type;
 for(const k in TR)TR[k]=TR[k].split(' ');
 /* ===== ساختمان‌ها: ثابت‌اند (حرکت ندارند)، مثل نیروهای احضاری آخر نوبت صاحبشان به نزدیک‌ترین دشمنِ داخل بردشان ضربه می‌زنند. بعد از انتخاب هیروها ۴ تا از این‌ها پیشنهاد می‌شود و یکی را رایگان برمی‌داری. برای افزودن ساختمان جدید فقط یک خط به BLD اضافه کن (و در صورت نیاز ظاهرش را در BFIG) ===== */
 const BLD={
- bld_yu:{n:'یوتاژبو',i:'🗼',hp:2500,d:310,r:4,m:0,c:0,f:'tower',t:'ضربهٔ ۳۱۰ به یک دشمن تصادفی در برد ۴'},
- bld_av:{n:'انتقام‌گیر',i:'💥',hp:1700,d:0,r:4,m:0,c:0,f:'catapult',t:'یک شلیک به جلوی خودش (۳۰۰ تا ۴۸۰)؛ با مرگ قهرمان‌های متحد قوی‌تر می‌شود'},
+ bld_yu:{n:'یوتاژبو',i:'🗼',hp:2500,d:330,r:4,m:0,c:0,f:'tower',t:'ضربهٔ ۳۳۰ به یک دشمن تصادفی در برد ۴'},
+ bld_av:{n:'انتقام‌گیر',i:'💥',hp:1700,d:0,r:4,m:0,c:0,f:'catapult',t:'یک شلیک به جلوی خودش (۳۲۰ تا ۵۰۰)؛ با مرگ قهرمان‌های متحد قوی‌تر می‌شود'},
  bld_bs:{n:'آهنگر',i:'⚒️',hp:2000,d:0,r:0,m:0,c:0,f:'hut',t:'هر راند ۱۶۰ سپر به دو قهرمان متحد'},
  bld_gy:{n:'گورستان',i:'🪦',hp:1600,d:0,r:0,m:0,c:0,f:'grave',t:'مرگ هر غیر اسکلت، اسکلت احضار می‌کند؛ با نابودی الدرلیچ می‌دهد'},
- bld_rf:{n:'رفلکتور',i:'🪞',hp:5500,d:0,r:0,m:0,c:0,f:'dome',t:'۵۰٪ آسیبی را که از دشمن می‌خورد برمی‌گرداند'},
+ bld_rf:{n:'رفلکتور',i:'🪞',hp:4500,d:0,r:0,m:0,c:0,f:'dome',t:'۵۰٪ آسیبی را که از دشمن می‌خورد برمی‌گرداند'},
  bld_nr:{n:'راکتور اتمی',i:'☢️',hp:1700,d:560,r:0,m:0,c:0,f:'reactor',t:'هر ۲ راند شلیک زنجیره‌ای ۵۶۰/۲۸۰/۱۴۰/۷۰'},
  bld_al:{n:'محراب خون',i:'🩸',hp:4000,d:0,r:0,m:0,c:0,f:'altar',t:'با مرگ هر قهرمان، متحدها ۱۵٪ جان شفا می‌گیرند'},
  bld_st:{n:'تندیس غضب',i:'🗿',hp:1600,d:0,r:2,m:0,c:0,f:'statue',t:'در راندهای فرد طلسم عصبانیت با شعاع ۲'},
  bld_fl:{n:'آتش‌انداز',i:'🔥',hp:1700,d:150,r:5,m:0,c:0,f:'catapult',t:'آتش ۱۵۰ به سه کاشی؛ برد ۲ تا ۵'},
  bld_kt:{n:'آشپزخانه',i:'🍲',hp:4000,d:0,r:0,m:0,c:0,f:'hut',t:'هر راند یک قهرمان متحد لول‌آپ می‌شود'},
- bld_dl:{n:'لانچر دریل',i:'🌀',hp:1700,d:0,r:0,m:0,c:0,f:'launcher',t:'هر ۳ راند یک دریل به زمین دشمن می‌فرستد'},
+ bld_dl:{n:'لانچر دریل',i:'🌀',hp:1700,d:0,r:0,m:0,c:0,f:'launcher',t:'هر ۴ راند یک دریل به زمین دشمن می‌فرستد'},
  bld_dt:{n:'معبد الهی',i:'⛩️',hp:2000,d:0,r:0,m:0,c:0,f:'temple',t:'دو محافظ دارد و تأثیرات منفی تیم را پاک می‌کند'},
- bld_lg:{n:'الوار انداز',i:'🪵',hp:2000,d:220,r:3,m:0,c:0,f:'catapult',t:'الوار به نزدیک‌ترین دشمن (برد ۳) پرتاب می‌کند و تا ته میدان ادامه می‌دهد؛ ۲۲۰ به هر دشمن مسیر'},
+ bld_lg:{n:'الوار انداز',i:'🪵',hp:2000,d:220,r:3,m:0,c:0,f:'catapult',t:'الوار به نزدیک‌ترین دشمن (برد ۳) پرتاب می‌کند و تا ته میدان ادامه می‌دهد؛ ۲۲۰ به هر دشمن مسیر و دشمنِ ضربه‌خورده را به‌اندازهٔ زاویهٔ الوار به کاشی‌های عقب هل می‌دهد'},
  bld_ar:{n:'توپ‌خانه',i:'💣',hp:1600,d:270,r:6,m:0,c:0,f:'catapult',t:'ضربهٔ ۲۷۰ به دورترین دشمن در برد ۳ تا ۶؛ دو کاشی اطرافش نقطه کور است'},
- bld_en:{n:'انرژی‌ساز',i:'⚡',hp:1600,d:0,r:0,m:0,c:0,f:'magic',t:'هر ۳ راند ۱ انرژی می‌دهد'}};
-const BU={bld_tg:{n:'محافظ معبد',i:'🛡️',hp:100,d:200,r:1,m:2,c:0,f:'guard'},bld_dr:{n:'دریل',i:'🌀',hp:400,d:0,r:0,m:0,c:0,f:'drill'},bld_dk:{n:'دث‌نایت',i:'💀',hp:600,d:210,r:1,m:2,c:0}};
+ bld_en:{n:'انرژی‌ساز',i:'⚡',hp:1600,d:0,r:0,m:0,c:0,f:'magic',t:'هر ۳ راند ۱ انرژی می‌دهد؛ با نابودی‌اش ۱ انرژی می‌دهد'}};
+const BU={bld_tg:{n:'محافظ معبد',i:'🛡️',hp:100,d:240,r:1,m:2,c:0,f:'guard'},bld_dr:{n:'دریل',i:'🌀',hp:400,d:0,r:0,m:0,c:0,f:'drill'},bld_dk:{n:'دث‌نایت',i:'💀',hp:600,d:210,r:1,m:2,c:0}};
 Object.entries(BU).forEach(([k,v])=>{H[k]=v;SMN[k]=1;TR[k]=[]});
 Object.entries(BLD).forEach(([k,v])=>{H[k]=v;SMN[k]=1;TR[k]=[]});
 let BD=[null,null];
@@ -561,18 +561,20 @@ function bfx(t,col){try{const p=V3(t.c,t.r);burst(p,18,col||0xffe0a0,{sp:3,vy:2,
 function bface(u,t){const g=unitG.get(u),gt=unitG.get(t);if(g&&gt){g.userData.fy=Math.atan2(gt.position.x-g.position.x,gt.position.z-g.position.z);g.userData.ft=1}}
 function bcone(u,d){const[q0,r0]=toA(u.c,u.r),A=DIR[(d+5)%6],B=DIR[d],C=DIR[(d+1)%6],P0=[[q0+B[0],r0+B[1]]],R=[];let q=q0+2*A[0],r=r0+2*A[1];for(let j=0;j<2;j++){q+=B[0]-A[0];r+=B[1]-A[1];R.push([q,r])}q+=C[0]-B[0];r+=C[1]-B[1];R.push([q,r]);R.forEach(([a,b])=>{for(let j=0;j<3;j++)P0.push([a+B[0]*j,b+B[1]*j])});return P0.map(([a,b])=>toO(a,b)).filter(p=>inb(p[0],p[1]))}
 const BACT={
- bld_yu(u){const f=bfoes(u).filter(x=>dist(u,x)<=4);if(!f.length)return 0;const t=f[RL()*f.length|0];bface(u,t);bfx(t);hit(u,t,310);msg='یوتاژبو به '+H[t.k].n+' ضربه زد.';return 1},
- bld_av(u){const cone=bcone(u,u.o===0?2:5),inC=x=>cone.some(p=>p[0]===x.c&&p[1]===x.r);if(!bfoes(u).some(inC))return 0;const n=D[u.o],dm=n>=6?160:n>=4?140:n>=2?120:100;try{zoneAdd(cone,0xff8a2a,1)}catch(_){}{const v=bfoes(u).filter(inC),t=v[RL()*v.length|0];bface(u,t);bfx(t,0xff9a40);hit(u,t,dm*3)}msg='انتقام‌گیر شلیک کرد.';return 1},
+ bld_yu(u){const f=bfoes(u).filter(x=>dist(u,x)<=4);if(!f.length)return 0;const t=f[RL()*f.length|0];bface(u,t);bfx(t);hit(u,t,330);msg='یوتاژبو به '+H[t.k].n+' ضربه زد.';return 1},
+ bld_av(u){const cone=bcone(u,u.o===0?2:5),inC=x=>cone.some(p=>p[0]===x.c&&p[1]===x.r);if(!bfoes(u).some(inC))return 0;const n=D[u.o],dm=(n>=6?500:n>=4?440:n>=2?380:320)/3;try{zoneAdd(cone,0xff8a2a,1)}catch(_){}{const v=bfoes(u).filter(inC),t=v[RL()*v.length|0];bface(u,t);bfx(t,0xff9a40);hit(u,t,dm*3)}msg='انتقام‌گیر شلیک کرد.';return 1},
  bld_bs(u){const h=shuf(bheroes(u.o)).slice(0,2);if(!h.length)return 0;h.forEach(x=>{x.shd=(x.shd|0)+160;bfx(x,0x7fd0ff)});msg='آهنگر به دو قهرمان سپر داد.';return 1},
  bld_nr(u){if(rno()%2)return 0;const f=bfoes(u);if(!f.length)return 0;const m=Math.min(...f.map(x=>dist(u,x))),ch=[shuf(f.filter(x=>dist(u,x)===m))[0]];while(ch.length<4){const n=f.filter(x=>!ch.includes(x)&&dist(x,ch[ch.length-1])===1).sort((a,b)=>b.hp-a.hp)[0];if(!n)break;ch.push(n)}bface(u,ch[0]);ch.forEach((x,i)=>{bfx(x,0x7dff5a);hit(u,x,[560,280,140,70][i])});try{shk=Math.max(shk,.8)}catch(_){}msg='راکتور اتمی شلیک کرد.';return 1},
  bld_st(u){if(rno()%2===0)return 0;const cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(dist(u,{c,r})<=2)cells.push([c,r]);U.filter(x=>x.hp>0&&x.o===u.o&&dist(u,x)<=2).forEach(x=>{x.ra=2});try{zoneAdd(cells,0x9b3cff,2);ring(V3(u.c,u.r),0xb44dff,3.2,.8)}catch(_){}msg='تندیس غضب طلسم عصبانیت را فعال کرد.';return 1},
  bld_fl(u){const f=bfoes(u),dn=x=>{const d=dist(u,x);return d>=2&&d<=5};if(!f.some(dn))return 0;const near=Math.min(...f.filter(dn).map(x=>dist(u,x)));let best=null,bs=-1;for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){const d=dist(u,{c,r});if(d<2||d>5)continue;const[q,s2]=toA(c,r);for(let i=0;i<6;i++){const T3=[[q,s2],[q+DIR[i][0],s2+DIR[i][1]],[q+DIR[(i+1)%6][0],s2+DIR[(i+1)%6][1]]].map(([x,y])=>toO(x,y));if(!T3.every(p=>inb(p[0],p[1])))continue;const hs=f.filter(x=>T3.some(p=>p[0]===x.c&&p[1]===x.r));if(!hs.length||!hs.some(x=>dist(u,x)===near))continue;const sc=hs.length*10+RL();if(sc>bs){bs=sc;best={T3,hs}}}}if(!best)return 0;try{zoneAdd(best.T3,0xff6a14,1);const cen=best.T3.reduce((a,q)=>a.add(V3(q[0],q[1])),new THREE.Vector3()).multiplyScalar(1/3);burst(cen,40,0xff6a14,{sp:3,vy:2,size:.5,life:.8});ring(cen,0xffb040,2.4,.6)}catch(_){}best.hs.forEach(x=>hit(u,x,150));msg='آتش‌انداز '+PX(best.hs.length)+' دشمن را سوزاند.';return 1},
  bld_kt(u){const h=shuf(bheroes(u.o)).sort((a,b)=>(a.lv|0)-(b.lv|0))[0];if(!h)return 0;const B=H[h.k];h.lv=(h.lv|0)+1;const nw=Math.round(B.hp*(1+.1*h.lv)),dl=nw-Math.round(B.hp*(1+.1*(h.lv-1)));h.max+=dl;h.hp+=dl;h.md=(h.md|0)+Math.round(B.d*.1);bfx(h,0xffd24a);msg='آشپزخانه '+B.n+' را لول‌آپ کرد.';return 1},
- bld_lg(u){const f=bfoes(u).filter(x=>dist(u,x)<=3);if(!f.length)return 0;const m=Math.min(...f.map(x=>dist(u,x))),t=shuf(f.filter(x=>dist(u,x)===m))[0],[q1,r1]=toA(u.c,u.r),[q2,r2]=toA(t.c,t.r),path=[];for(let n=1;n<60;n++){const g=n/m,[c,y]=toO(...cr(q1+(q2-q1)*g,r1+(r2-r1)*g));if(!inb(c,y))break;const l=path[path.length-1];if(!l||l[0]!==c||l[1]!==y)path.push([c,y])}bface(u,t);try{zoneAdd(path,0x8a5a2b,1)}catch(_){}path.forEach(([c,y])=>{const x=at(c,y);if(x&&x.hp>0&&x.o!==u.o&&!x.inv){bfx(x,0x8a5a2b);hit(u,x,220)}});msg='الوار انداز یک الوار پرتاب کرد.';return 1},
+ bld_lg(u){const f=bfoes(u).filter(x=>dist(u,x)<=3);if(!f.length)return 0;const m=Math.min(...f.map(x=>dist(u,x))),t=shuf(f.filter(x=>dist(u,x)===m))[0],[q1,r1]=toA(u.c,u.r),[q2,r2]=toA(t.c,t.r),path=[];for(let n=1;n<60;n++){const g=n/m,[c,y]=toO(...cr(q1+(q2-q1)*g,r1+(r2-r1)*g));if(!inb(c,y))break;const l=path[path.length-1];if(!l||l[0]!==c||l[1]!==y)path.push([c,y])}bface(u,t);try{zoneAdd(path,0x8a5a2b,1)}catch(_){}const lgHit=[];path.forEach(([c,y])=>{const x=at(c,y);if(x&&x.hp>0&&x.o!==u.o&&!x.inv){bfx(x,0x8a5a2b);hit(u,x,220);lgHit.push(x)}});
+  /* هل دادن: دشمنِ زنده یک کاشی در امتداد زاویهٔ الوار (به سمت عقب) جابه‌جا می‌شود؛ از دورترین شروع می‌شود تا برخورد پیش نیاید */
+  lgHit.filter(x=>x.hp>0&&!(x.k in BLD)).sort((a,b)=>dist(u,b)-dist(u,a)).forEach(x=>{const[qx,rx]=toA(x.c,x.r),[c2,y2]=toO(...cr(qx+(q2-q1)/m,rx+(r2-r1)/m));if(inb(c2,y2)&&fr(c2,y2)){x.c=c2;x.r=y2;bfx(x,0xc9a36b)}});msg='الوار انداز یک الوار پرتاب کرد.';return 1},
  bld_ar(u){const f=bfoes(u).filter(x=>{const d=dist(u,x);return d>=3&&d<=6});if(!f.length)return 0;const m=Math.max(...f.map(x=>dist(u,x))),t=shuf(f.filter(x=>dist(u,x)===m))[0];bface(u,t);bfx(t,0xffb040);hit(u,t,270);msg='توپ‌خانه به '+H[t.k].n+' شلیک کرد.';return 1},
  bld_en(u){if(rno()%3)return 0;E[u.o]+=1;bfx(u,0x6ad0ff);msg='انرژی‌ساز ۱ انرژی داد.';return 1},
  bld_dt(u){let did=0;U.filter(x=>x.hp>0&&x.o===u.o).forEach(x=>{['fr','jl','sl','fz','cu','bl','ps','wd','mk','hk','weak','rt'].forEach(f=>{if(x[f]>0){x[f]=0;did=1;bfx(x,0xfff2a0)}})});if(u.rq&&u.rq.length){const f=shuf(bfree(u.c,u.r));u.rq.filter(q=>rno()>=q).forEach(q=>{if(!f.length)return;const[c,r]=f.pop(),g=bspawn('bld_tg',u.o,c,r);g.par=u;u.rq.splice(u.rq.indexOf(q),1);did=1})}return did},
- bld_dl(u){if((rno()-1)%3)return 0;const o=u.o,en=U.filter(x=>x.hp>0&&x.o!==o&&!(x.k in BLD)&&!x.inv),cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if((o===0?r<4:r>=4)&&fr(c,r))cells.push([c,r]);if(!cells.length)return 0;const best=cells.map(([c,r])=>{let th=0,md=9;en.forEach(e=>{const d=dist({c,r},e);if(d<=H[e.k].r+Math.max(H[e.k].m,1))th++;md=Math.min(md,d)});return[c,r,-th*10+md+RL()*.5]}).sort((a,b)=>b[2]-a[2])[0];const d=bspawn('bld_dr',o,best[0],best[1]);bfx(d,0xd9a441);msg='لانچر دریل یک دریل به زمین دشمن فرستاد.';return 1},
+ bld_dl(u){if((rno()-1)%4)return 0;const o=u.o,en=U.filter(x=>x.hp>0&&x.o!==o&&!(x.k in BLD)&&!x.inv),cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if((o===0?r<4:r>=4)&&fr(c,r))cells.push([c,r]);if(!cells.length)return 0;const best=cells.map(([c,r])=>{let th=0,md=9;en.forEach(e=>{const d=dist({c,r},e);if(d<=H[e.k].r+Math.max(H[e.k].m,1))th++;md=Math.min(md,d)});return[c,r,-th*10+md+RL()*.5]}).sort((a,b)=>b[2]-a[2])[0];const d=bspawn('bld_dr',o,best[0],best[1]);bfx(d,0xd9a441);msg='لانچر دریل یک دریل به زمین دشمن فرستاد.';return 1},
  bld_dr(u){const f=bfree(u.c,u.r);if(f.length){const[c,r]=f[RL()*f.length|0];bspawn('skl',u.o,c,r)}u.hp=Math.max(0,u.hp-100);msg='دریل یک اسکلت احضار کرد.';return 1}};
 function bldAfter(){U.filter(u=>u.hp<=0&&!u.bdd).forEach(u=>{u.bdd=1;
  if(u.k==='lich'&&!u.vn&&phase==='play'){/* الدرلیچ: کاشی مرگ سبز می‌شود و هر راند یک اسکلت (تا ۳ بار) از آن بیرون می‌آید */
@@ -582,6 +584,7 @@ function bldAfter(){U.filter(u=>u.hp<=0&&!u.bdd).forEach(u=>{u.bdd=1;
   else if((SY[1-u.o]['نفرینی']|0)>=2){bspawn('skl',1-u.o,u.c,u.r)}}if(!(u.k in SMN)&&!(u.k in TROOPS))U.filter(x=>x.hp>0&&x.k==='bld_al').forEach(al=>U.filter(y=>y.hp>0&&y.o===al.o&&!(y.k in BLD)).forEach(y=>{y.hp=Math.min(y.max,y.hp+Math.round(y.max*.15))}));
  if(u.k!=='skl'&&u.k!=='bld_dk'&&!(u.k in BLD)&&!u.vn)U.filter(g=>g.hp>0&&g.k==='bld_gy').forEach(g=>{const f=bfree(g.c,g.r);if(f.length){const[c,r]=f[RL()*f.length|0];bspawn('skl',g.o,c,r)}});
  if(u.k==='bld_gy')bspawn('lich',u.o,u.c,u.r);
+ if(u.k==='bld_en'&&!u.vn){E[u.o]+=1;msg='انرژی‌ساز نابود شد و ۱ انرژی داد.'}
  if(u.k==='bld_dt')U.forEach(g=>{if(g.k==='bld_tg'&&g.par===u){g.hp=0;g.vn=1;g.bdd=1}});
  if(u.k==='bld_tg'&&!u.vn&&u.par&&u.par.hp>0){u.par.rq=u.par.rq||[];u.par.rq.push(rno()+2)}
  if(u.k==='bld_dr')bspawn('bld_dk',u.o,u.c,u.r)})}
