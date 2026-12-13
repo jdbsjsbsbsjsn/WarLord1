@@ -474,37 +474,37 @@ const mine=()=>(!ONLINE&&!(BOTG&&P===1))||(CONN&&!LOBBY&&ME===P);
 /* انتخاب و چیدن هم‌زمان (فقط آنلاین): برای هر بازیکن یک وضعیت جدا نگه می‌داریم و دستور هر کس روی وضعیت خودش اجرا می‌شود */
 var FIN=[false,false],DSV=null,DSW=false,BEGINQ=false,GT0=0,SOFF=0;   /* GT0 = لحظهٔ شروع انتخاب به ساعت سرور، SOFF = اختلاف ساعت این دستگاه با سرور */
 const H={
-acro:{n:'شوالیه آکروبات',i:'🤸',hp:1750,d:400,r:1,m:3,c:2,o1:1},
-aka:{n:'آکاناها',i:'🥷',hp:1600,d:470,r:1,m:3,c:2,o1:1},
-cri:{n:'کریمسون',i:'🩸',hp:4300,d:500,r:1,m:2,c:3},
-doj:{n:'دوژینا',i:'🏹',hp:1800,d:400,r:1,m:2,c:2},
-pri:{n:'شاهدخت',i:'👸',hp:1300,d:420,r:1,m:3,c:1},
+acro:{n:'شوالیه آکروبات',i:'🤸',hp:1750,d:370,r:1,m:3,c:2,o1:1},
+aka:{n:'آکاناها',i:'🥷',hp:1600,d:450,r:1,m:3,c:2,o1:1},
+cri:{n:'کریمسون',i:'🩸',hp:4200,d:450,r:1,m:2,c:3},
+doj:{n:'دوژینا',i:'🏹',hp:1800,d:380,r:1,m:2,c:2},
+pri:{n:'شاهدخت',i:'👸',hp:1300,d:390,r:1,m:3,c:1},
 raf:{n:'رافائل پیر',i:'🧙',hp:680,d:400,r:5,m:2,c:1},
-bri:{n:'عروس مرده',i:'👰',hp:930,d:420,r:3,m:2,c:3},
-ali:{n:'کماندو آلیس',hp:710,d:350,r:5,m:2,c:1},
+bri:{n:'عروس مرده',i:'👰',hp:930,d:400,r:3,m:2,c:3},
+ali:{n:'کماندو آلیس',hp:710,d:330,r:5,m:2,c:1},
 mar:{n:'ژنرال مارسا',hp:820,d:240,r:4,m:2,c:1},
-mak:{n:'ملکه‌ی ماکائو',hp:930,d:450,r:4,m:2,c:1},
-and:{n:'آندرومدا',hp:640,d:400,r:5,m:2,c:3},
-zep:{n:'پدر ژپتو',hp:1150,d:720,r:4,m:2,c:4,o1:1},
-jack:{n:'جک قاتل',hp:1450,d:450,r:5,m:2,c:2},
-blk:{n:'سیاه بال',hp:3300,d:400,r:1,m:2,c:2,o1:2},
-jal:{n:'جلاد',hp:1600,d:300,r:1,m:2,c:1},
+mak:{n:'ملکه‌ی ماکائو',hp:930,d:460,r:4,m:2,c:1},
+and:{n:'آندرومدا',hp:640,d:380,r:5,m:2,c:3},
+zep:{n:'پدر ژپتو',hp:1150,d:680,r:4,m:2,c:4,o1:1},
+jack:{n:'جک قاتل',hp:1450,d:390,r:5,m:2,c:2},
+blk:{n:'سیاه بال',hp:3300,d:360,r:1,m:2,c:2,o1:2},
+jal:{n:'جلاد',hp:1630,d:300,r:1,m:2,c:1},
 ikh:{n:'اختفاگر',hp:1500,d:360,r:1,m:2,c:1},
-col:{n:'ناخدا کلمب',hp:1900,d:410,r:1,m:2,c:2,o1:1},
-ear:{n:'جادوگر زمین',hp:930,d:480,r:4,m:2,c:3,o1:1},
+col:{n:'ناخدا کلمب',hp:1900,d:390,r:1,m:2,c:2,o1:1},
+ear:{n:'جادوگر زمین',hp:930,d:450,r:4,m:2,c:3,o1:1},
 ik:{n:'پادشاه یخی',hp:1800,d:350,r:1,m:2,c:1},
 iw:{n:'جادوگر یخ',hp:690,d:350,r:5,m:2,c:1},
-mus:{n:'سایبرگ موساشی',hp:2350,d:550,r:1,m:3,c:1},
-ske:{n:'پادشاه اسکلت',hp:1800,d:360,r:1,m:2,c:1},
+mus:{n:'سایبرگ موساشی',hp:2350,d:500,r:1,m:3,c:1},
+ske:{n:'پادشاه اسکلت',hp:1800,d:350,r:1,m:2,c:1},
 bud:{n:'بودا',hp:610,d:240,r:4,m:2,c:2},
 que:{n:'شهبانوی سیاه‌دل',hp:780,d:180,r:3,m:2,c:2},
-fd:{n:'اژدهای آتشین',hp:2650,d:400,r:1,m:2,c:2,o1:1},
-ft:{n:'اژدهای رعدآسا',hp:2650,d:250,r:1,m:2,c:1,o1:1},
+fd:{n:'اژدهای آتشین',hp:2650,d:380,r:1,m:2,c:2,o1:1},
+ft:{n:'اژدهای رعدآسا',hp:2650,d:240,r:1,m:2,c:1,o1:1},
 mac:{n:'ماشین نبرد',hp:1500,d:400,r:5,m:2,c:1},
 eld:{n:'الدوژ',hp:3500,d:150,r:1,m:2,c:0},
-spg:{n:'نگهبان فضا',hp:1800,d:390,r:1,m:2,c:2,o1:1},
-med:{n:'مدوسا',hp:3000,d:500,r:1,m:2,c:0},
-eli:{n:'شوالیه‌ی نخبه',hp:2500,d:400,r:1,m:2,c:2},
+spg:{n:'نگهبان فضا',hp:1800,d:370,r:1,m:2,c:2,o1:1},
+med:{n:'مدوسا',hp:3000,d:450,r:1,m:2,c:0},
+eli:{n:'شوالیه‌ی نخبه',hp:2500,d:390,r:1,m:2,c:2},
 ber:{n:'برزرکر',hp:1900,d:320,r:1,m:3,c:3,o1:1},
 dk:{n:'پادشاه اهریمن',hp:2670,d:330,r:1,m:2,c:2},
 gq:{n:'ملکه‌ی باروت',hp:1700,d:600,r:1,m:2,c:3},
@@ -512,11 +512,11 @@ dn:{n:'شوالیه‌ی اهریمن',hp:1600,d:350,r:1,m:2,c:1},
 dw:{n:'ساحره‌ی اهریمن',hp:820,d:240,r:4,m:2,c:3,o1:1},
 lich:{n:'الدرلیچ',i:'💀',hp:1500,d:300,r:1,m:1,c:0},pen:{n:'سارسار',i:'🐧',hp:900,d:130,r:1,m:2,c:0},mi:{n:'معدنچی',i:'⛏️',hp:1600,d:160,r:1,m:2,c:0},skl:{n:'اسکلت',i:'💀',hp:300,d:150,r:1,m:2,c:0},sno:{n:'آدم‌برفی',i:'⛄',hp:200,d:0,r:1,m:0,c:0},
 /* سربازهای فروشگاه: برد ۱ و حرکت ۲؛ تفاوت سطح‌ها فقط در جان و دمیج است */
-fm1:{n:'مبارز ⭐',i:'⚔️',hp:1190,d:360,r:1,m:2,c:0},fm2:{n:'مبارز ⭐⭐',i:'⚔️',hp:2080,d:430,r:1,m:2,c:0},fm3:{n:'مبارز ⭐⭐⭐',i:'⚔️',hp:3640,d:510,r:1,m:2,c:0},
- tn1:{n:'تانک ⭐',i:'🛡️',hp:1550,d:280,r:1,m:2,c:0},tn2:{n:'تانک ⭐⭐',i:'🛡️',hp:2710,d:340,r:1,m:2,c:0},tn3:{n:'تانک ⭐⭐⭐',i:'🛡️',hp:4740,d:400,r:1,m:2,c:0},
- cr1:{n:'کریسدور ⭐',i:'🔱',hp:1130,d:190,r:1,m:2,c:0},cr2:{n:'کریسدور ⭐⭐',i:'🔱',hp:1980,d:230,r:1,m:2,c:0},cr3:{n:'کریسدور ⭐⭐⭐',i:'🔱',hp:3470,d:270,r:1,m:2,c:0},
- sm1:{n:'سامورایی ⭐',i:'🥷',hp:940,d:430,r:1,m:3,c:0},sm2:{n:'سامورایی ⭐⭐',i:'🥷',hp:1650,d:520,r:1,m:3,c:0},sm3:{n:'سامورایی ⭐⭐⭐',i:'🥷',hp:2890,d:610,r:1,m:3,c:0},
- cu1:{n:'نفرینی ⭐',i:'☠️',hp:1150,d:370,r:1,m:2,c:0},cu2:{n:'نفرینی ⭐⭐',i:'☠️',hp:2010,d:450,r:1,m:2,c:0},cu3:{n:'نفرینی ⭐⭐⭐',i:'☠️',hp:3520,d:540,r:1,m:2,c:0}};const SMN={lich:1,pen:1,mi:1,skl:1,sno:1};
+fm1:{n:'مبارز ⭐',i:'⚔️',hp:1190,d:340,r:1,m:2,c:0},fm2:{n:'مبارز ⭐⭐',i:'⚔️',hp:2080,d:410,r:1,m:2,c:0},fm3:{n:'مبارز ⭐⭐⭐',i:'⚔️',hp:3640,d:490,r:1,m:2,c:0},
+ tn1:{n:'تانک ⭐',i:'🛡️',hp:1550,d:270,r:1,m:2,c:0},tn2:{n:'تانک ⭐⭐',i:'🛡️',hp:2710,d:330,r:1,m:2,c:0},tn3:{n:'تانک ⭐⭐⭐',i:'🛡️',hp:4740,d:390,r:1,m:2,c:0},
+ cr1:{n:'کریسدور ⭐',i:'🔱',hp:1130,d:180,r:1,m:2,c:0},cr2:{n:'کریسدور ⭐⭐',i:'🔱',hp:1980,d:220,r:1,m:2,c:0},cr3:{n:'کریسدور ⭐⭐⭐',i:'🔱',hp:3470,d:260,r:1,m:2,c:0},
+ sm1:{n:'سامورایی ⭐',i:'🥷',hp:940,d:420,r:1,m:3,c:0},sm2:{n:'سامورایی ⭐⭐',i:'🥷',hp:1650,d:510,r:1,m:3,c:0},sm3:{n:'سامورایی ⭐⭐⭐',i:'🥷',hp:2890,d:600,r:1,m:3,c:0},
+ cu1:{n:'نفرینی ⭐',i:'☠️',hp:1150,d:350,r:1,m:2,c:0},cu2:{n:'نفرینی ⭐⭐',i:'☠️',hp:2010,d:430,r:1,m:2,c:0},cu3:{n:'نفرینی ⭐⭐⭐',i:'☠️',hp:3520,d:520,r:1,m:2,c:0}};const SMN={lich:1,pen:1,mi:1,skl:1,sno:1};
 const TROOPS={fm1:{type:'مبارز',star:1,x:3},fm2:{type:'مبارز',star:2,x:6},fm3:{type:'مبارز',star:3,x:12},tn1:{type:'تانک',star:1,x:3},tn2:{type:'تانک',star:2,x:6},tn3:{type:'تانک',star:3,x:12},cr1:{type:'کریسدور',star:1,x:3},cr2:{type:'کریسدور',star:2,x:6},cr3:{type:'کریسدور',star:3,x:12},sm1:{type:'سامورایی',star:1,x:3},sm2:{type:'سامورایی',star:2,x:6},sm3:{type:'سامورایی',star:3,x:12},cu1:{type:'نفرینی',star:1,x:3},cu2:{type:'نفرینی',star:2,x:6},cu3:{type:'نفرینی',star:3,x:12}};
 const COLS=6,ROWS=8,SQ=Math.sqrt(3),DIR=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],NM=['قرمز','آبی'],CL=['#e5483c','#3a8cf0'];
 const toA=(c,r)=>[c,r-((c-(c&1))>>1)],toO=(q,r)=>[q,r+((q-(q&1))>>1)];
@@ -613,7 +613,7 @@ function add(k,o,c,r){const h=H[k],u={k,o,c,r,hp:h.hp,max:h.hp,mv:h.m,act:false,
 function init(){GRV=[];NOGAME=false;clearTimeout(autoT);autoT=0;PK=[[],[]];BD=[null,null];TP=[[],[]];SP=[[],[]];DX=[[],[]];zoneClear();smnGen++;LOCK=0;spl=null;shopOpen=false;U=[];P=0;T=0;E=[7,7];D=[0,0];ST=[];SC=[0,0];sel=null;mode='mv';over=false;MV=0;msg='';BWdone=false;try{if(window.hideBattleWin)hideBattleWin()}catch(_){}if(ONLINE)startDraftBoth();else startDraft(0)}
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=RL()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},rnd=a=>a[RL()*a.length|0];
 /* ===== اکسیر هیروها: هر هیرو هنگام انتخاب از همان ۴۲ اکسیرِ طلسم‌ها کم می‌کند؛ بدون اکسیر کافی خرید ممکن نیست ===== */
-const XC={acro:5,aka:6,cri:11,doj:5,pri:4,raf:5,bri:5,ali:5,mar:4,mak:6,and:4,zep:7,jack:6,blk:8,jal:5,ikh:4,col:6,ear:6,ik:4,iw:4,mus:9,ske:5,bud:3,que:4,fd:8,ft:8,mac:6,eld:6,spg:5,med:10,eli:7,ber:5,dk:6,gq:6,dn:4,dw:6},XT=42,
+const XC={acro:5,aka:6,cri:11,doj:5,pri:4,raf:5,bri:5,ali:5,mar:4,mak:6,and:4,zep:7,jack:6,blk:8,jal:5,ikh:4,col:6,ear:6,ik:4,iw:4,mus:9,ske:5,bud:3,que:5,fd:8,ft:8,mac:6,eld:6,spg:5,med:10,eli:7,ber:5,dk:6,gq:6,dn:4,dw:6},XT=42,
  hc=k=>XC[k]|0,
  hCost=o=>(PK[o]||[]).reduce((s,k)=>s+hc(k),0),
  elLeft=o=>XT-spCost(o)-hCost(o)-troopCost(o),spLeft=o=>elLeft(o),
@@ -671,7 +671,7 @@ function reach(u){const seen={};seen[u.c+','+u.r]=0;const q=[[u.c,u.r]];
  while(q.length){const[c,r]=q.shift(),d=seen[c+','+r];if(d>=1||MV<1||u.mv<1||(u.act&&!u.fm)||u.mb||(u.k==='ikh'&&!u.rel)||u.o!==P)continue;
   nb(c,r).forEach(([x,y])=>{const k=x+','+y;if(k in seen||at(x,y)||ST.some(s=>s.c===x&&s.r===y))return;seen[k]=d+1;q.push([x,y])})}
  delete seen[u.c+','+u.r];return seen}
-const MS={doj:[2,200],jack:[15,30],cr1:[2,190],cr2:[2,230],cr3:[2,270]};
+const MS={doj:[2,190],jack:[13,30],cr1:[2,180],cr2:[2,220],cr3:[2,260]};
 const near=(a,t)=>{const v=U.filter(x=>x.hp>0&&x.o!==a.o&&!x.inv&&rng(a,x)&&!(x.fly>0&&H[a.k].r===1&&!['gq','fd','ft'].includes(a.k)));return dist(a,t)===Math.min(...v.map(x=>dist(a,x)))};
 const rng=(a,t)=>a.k==='mac'?(a.mb||dist(a,t)===1||(ld(a,t)>=0&&dist(a,t)<=5)):a.k==='bud'?(ld(a,t)>=0&&dist(a,t)<=4):dist(a,t)<=H[a.k].r;
 const canHit=(a,t)=>t.o!==a.o&&(a.k!=='ikh'||a.rel)&&rng(a,t)&&!t.inv&&!(t.fly>0&&H[a.k].r===1&&!['gq','fd','ft'].includes(a.k))&&(a.k!=='mak'||a.ammo>0)&&(a.k!=='gq'||a.sh2>0)&&a.mv>0&&MV>0&&near(a,t);
@@ -703,7 +703,7 @@ function abT(u){if(u.rt>0)return[];const k=u.k,al=U.filter(x=>x.hp>0&&x.o===u.o)
  if(k==='ali')return en.filter(t=>{const d=ld(u,t);if(d<0)return false;return !en.some(x=>x!==t&&ld(u,x)===d&&dist(u,x)<dist(u,t))});
  if(k==='mar')return al.filter(t=>t!==u&&dist(u,t)<=4);
  if(k==='mak')return u.ammo<6?[u]:[];
- if(k==='and')return u.chg>=1010&&en.length?[u]:[];
+ if(k==='and')return u.chg>=1140&&en.length?[u]:[];
  if(k==='zep'||k==='fd'||k==='dk')return nb(u.c,u.r).map(([c,r])=>({c,r}));
  if(k==='jack')return en.filter(t=>dist(u,t)<=5&&near(u,t));
  if(k==='spg')return en.some(t=>dist(u,t)===1)?[u]:[];
@@ -738,7 +738,7 @@ function after(){zsync();U.forEach(u=>{if(u.imu&&u.im>0&&u.hp<1)u.hp=1});
  const lost=[0,1].find(o=>!U.some(u=>u.o===o&&!(u.k in SMN)&&!u.cvk));
  if(lost!==undefined){over=true;msg='🏆 بازیکن '+NM[1-lost]+' برنده شد!'}
  draw()}
-const base=(a,t)=>(CAB?0:(a.md|0))+(a.k==='pen'?(RL()<.5?260:130):a.k==='zep'?[720,540,360,180][dist(a,t)-1]:a.k==='dn'?H.dn.d*(((a.sc|0)+1)%3===0?2:1):a.k==='med'?H.med.d+50*(a.sn|0):a.k==='mar'?240+a.bonus:a.k==='que'?180+(t.max>=1620?.15*t.max:t.max>=810?.075*t.max:0):a.k==='ikh'&&!U.some(x=>x.hp>0&&x.o===a.o&&x!==a&&dist(a,x)===1)?540:H[a.k].d);
+const base=(a,t)=>(CAB?0:(a.md|0))+(a.k==='pen'?(RL()<.5?260:130):a.k==='zep'?[680,510,340,170][dist(a,t)-1]:a.k==='dn'?H.dn.d*(((a.sc|0)+1)%3===0?2:1):a.k==='med'?H.med.d+50*(a.sn|0):a.k==='mar'?240+a.bonus:a.k==='que'?180+(t.max>=1620?.15*t.max:t.max>=810?.075*t.max:0):a.k==='ikh'&&!U.some(x=>x.hp>0&&x.o===a.o&&x!==a&&dist(a,x)===1)?540:H[a.k].d);
 function ld(a,t){const[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(t.c,t.r),dq=q2-q1,dr=r2-r1,k=Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr));if(!k)return-1;return DIR.findIndex(([x,y])=>x*k===dq&&y*k===dr)}
 function macBomb(u){U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&x.bb>0).forEach(x=>{hit(u,x,90*x.bb);x.bb=0})}
 function boom(u){U.filter(x=>{if(x.hp<=0||x.o===u.o)return false;const d=ld(u,x);return d===2||d===5}).forEach(x=>hit(u,x,660))}
@@ -756,7 +756,7 @@ function attack0(a,t){
  if(MS[a.k]){const r=volley(a,...MS[a.k]);a.act=true;a.mv=0;MV--;msg=H[a.k].n+': '+Object.entries(r).map(([k,v])=>H[k].n+' '+v).join('، ');after();return}
  {const w=U.filter(x=>x.hp>0&&x.o!==a.o&&canHit(a,x));if(w.length&&!sy(a,'مبارز',2))t=w[RL()*w.length|0]}
  if(a.k==='jal'){U.filter(x=>x.hp>0&&x.o!==a.o&&dist(a,x)===1&&!x.fly).forEach(x=>hit(a,x,300));return fin(a,'جلاد چرخید و همهٔ دشمنان کنارش را زد.')}
- if(a.k==='ft'){chain(a,t).forEach((x,i)=>hit(a,x,[250,200,150][i]));return fin(a)}
+ if(a.k==='ft'){chain(a,t).forEach((x,i)=>hit(a,x,[240,180,120][i]));return fin(a)}
  if(a.k==='bud'){const s=ld(a,t);U.filter(x=>x.hp>0&&x.o!==a.o&&ld(a,x)===s&&dist(a,x)<=6).forEach(x=>hit(a,x,240));return fin(a)}
  if(a.k==='mac'){if(a.mb){const e=U.filter(x=>x.hp>0&&x.o!==a.o&&!x.inv);for(let i=0;i<4&&e.length;i++){const x=e[RL()*e.length|0];x.bb=(x.bb||0)+1}return fin(a,'ماشین نبرد ۴ بمب چسباند.')}
   if(dist(a,t)===1){zep(a,t,[400,200]);return fin(a)}
@@ -777,7 +777,7 @@ function attack0(a,t){
  if(a.k==='ear'){const s=ST.filter(z=>z.o===a.o);s.forEach(z=>z.heal=Math.min(z.max,z.heal+H.ear.d/s.length))}
  if(a.k==='eld'){const w=U.filter(x=>x.o===a.o&&x!==a&&x.hp>0&&x.hp<x.max&&dist(a,x)<=2).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(w)w.hp=Math.min(w.max,w.hp+250)}
  a.act=true;a.mv=0;MV--;msg=H[a.k].n+' به '+H[t.k].n+' '+d+' آسیب زد'+ex+'.';after()}
-function zep(u,t,DM=[720,540,360,180]){const[q0,r0]=toA(u.c,u.r),[q1,r1]=toA(t.c,t.r),d=DIR.findIndex(([a,b])=>q1-q0===a&&r1-r0===b),A=DIR[(d+5)%6],B=DIR[d],C=DIR[(d+1)%6];
+function zep(u,t,DM=[680,510,340,170]){const[q0,r0]=toA(u.c,u.r),[q1,r1]=toA(t.c,t.r),d=DIR.findIndex(([a,b])=>q1-q0===a&&r1-r0===b),A=DIR[(d+5)%6],B=DIR[d],C=DIR[(d+1)%6];
  DM.forEach((dm,i)=>{const k=i+1;let q=q0+k*A[0],r=r0+k*A[1];const L=[];
   for(let j=0;j<k;j++){q+=B[0]-A[0];r+=B[1]-A[1];L.push([q,r])}
   for(let j=1;j<k;j++){q+=C[0]-B[0];r+=C[1]-B[1];L.push([q,r])}
@@ -785,9 +785,9 @@ function zep(u,t,DM=[720,540,360,180]){const[q0,r0]=toA(u.c,u.r),[q1,r1]=toA(t.c
 function useAb(u,t){if(u.rt>0){msg='ریشه‌های رز ابلیتی را قفل کرده است.';draw();return}CAB=true;try{useAb0(u,t)}finally{CAB=false}}
 function useAb0(u,t){
  const k=u.k;E[u.o]-=cost(u);msg=H[k].n+' قابلیت را زد.';
- if(k==='acro'){const p=acroPlan(u);p.path.forEach(x=>hit(u,x,400));u.c=p.exit[0];u.r=p.exit[1]}
- if(k==='aka'){const L=line(u,t);L.ens.forEach(x=>hit(u,x,470));u.c=L.lc;u.r=L.lr;u.crit=2}
- if(k==='cri')t.hp=Math.min(t.max,t.hp+2150);
+ if(k==='acro'){const p=acroPlan(u);p.path.forEach(x=>hit(u,x,370));u.c=p.exit[0];u.r=p.exit[1]}
+ if(k==='aka'){const L=line(u,t);L.ens.forEach(x=>hit(u,x,450));u.c=L.lc;u.r=L.lr;u.crit=2}
+ if(k==='cri')t.hp=Math.min(t.max,t.hp+2100);
  if(k==='doj'){const w=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&dist(u,x)<=3);t=w[RL()*w.length|0];hit(u,t,400);u.hp=Math.min(u.max,u.hp+400)}
  if(k==='pri'){const b=U.filter(x=>x.o===u.o&&x!==u).reduce((m,x)=>x.hp>m.hp?x:m);b.hp=Math.max(0,b.hp-50);u.hp+=350}
  if(k==='raf')u.fly=3;
@@ -805,7 +805,7 @@ function useAb0(u,t){
  if(k==='dn'){if(RL()<.5){u.ar=1;msg=H[k].n+': زره نشکن گرفت.'}else{for(let i=0;i<6;i++){const h2=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&!(x.k in SMN)),p=h2.length?h2:U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv);if(!p.length)break;hit(u,p[RL()*p.length|0],70)}msg=H[k].n+': ۶ شمشیر از بالا.'}}
  if(k==='dw'){const e=U.filter(x=>x.hp>0&&x.o!==u.o&&!(x.k in SMN)&&!(x.k in TROOPS)&&!x.inv).sort((a,b)=>a.hp-b.hp)[0];if(e)hit(u,e,820)}
  if(k==='fd')zep(u,t,[400,400]);
- if(k==='blk'){u.shd=(u.shd|0)+600;hit(u,t,400)}
+ if(k==='blk'){u.shd=(u.shd|0)+600;hit(u,t,360)}
  if(k==='jal'){const e=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv);u.axT=[];for(let i=0;i<2&&e.length;i++){const x=e[RL()*e.length|0];u.axT.push(x);hit(u,x,200)}}
  if(k==='ikh')u.rel=true;
  if(k==='col'){const n=Math.min(3,D[1-u.o]);u.hp+=Math.round(H.col.hp*.3*n);u.bm=1+.3*n;u.bfp=1}
@@ -816,7 +816,7 @@ function useAb0(u,t){
  if(k==='ske'){const e=U.filter(x=>x.hp>0&&x.o!==u.o&&!(x.k in SMN)&&!(x.k in TROOPS)&&!x.inv),x=e[RL()*e.length|0];hit(u,x,360);x.jl=2;msg=H[k].n+': '+H[x.k].n+' زندانی شد.'}
  if(k==='bud'){u.dd=1;boom(u);u.hp=0}
  if(k==='que'){const w=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&rng(u,x)&&near(u,x)),x=w[RL()*w.length|0];hit(u,x,180+.3*x.max)}
- if(k==='ft')chain(u,t).forEach((x,i)=>{if(!sy(x,'مشکی',2)){x.max=Math.max(1,Math.round(x.max*.9));if(x.hp>x.max)x.hp=x.max;x.dm=(x.dm||1)*.9}hit(u,x,[250,200,150][i])});
+ if(k==='ft')chain(u,t).forEach((x,i)=>{if(!sy(x,'مشکی',2)){x.max=Math.max(1,Math.round(x.max*.9));if(x.hp>x.max)x.hp=x.max;x.dm=(x.dm||1)*.9}hit(u,x,[240,180,120][i])});
  if(k==='mac'){if(!u.mb)u.mb=true;else{macBomb(u);u.d2=true;u.mb=false}}
  if(k==='bri'){const l=add('lich',u.o,t.c,t.r);l.mv=0;l.act=true}
  if(H[k].o1)u.used=(u.used|0)+1;u.act=true;u.mv=0;MV--;after()}
@@ -3877,7 +3877,7 @@ function acroAnim(g,pts,uu,ex){const af=acFig(g),d=g.userData,inner=g.children[0
   scene.remove(halo);halo.material.dispose();inner.rotation.x=0;if(af)af.userData.acro.flip(0,0);if(uu&&ex){uu.c=ex[0];uu.r=ex[1]}d.anim=0;g.position.set(P[N].x,0,P[N].z);ring(P[N],0xffe9a0,2,.5,.15);LOCK--;draw()})()}
 const _at=attack;attack=function(a,t){if(FXI&&phase==='play')try{CX={a,i:0,ab:false,snd:false,near:false,prev:null};CX.snd=!!atkSnd(a,t);if(a.k==='dk')dkStart(a,t,false)}catch(e){}
  const fl=U.filter(x=>x.o!==a.o&&x.hp>0&&x.hp>=x.max);try{return _at(a,t)}finally{if(CX&&CX.mk&&!CX.mkDone)try{makFX(a,t,0)}catch(e){}if(CX&&CX.cr&&!CX.crDone)try{criFX(a,t,0,false)}catch(e){}if(CX&&CX.al&&!CX.alDone)try{aliFX(a,t,0,false)}catch(e){}CX=null;if(a.k==='zep'&&fl.some(x=>x.hp<=0))say('One shot!',0,'zep')}};
-const _zp=zep;zep=function(u,t,DM){if(FXI&&phase==='play')try{zepFX(u,t,DM||[720,540,360,180])}catch(e){}return _zp(u,t,DM)};
+const _zp=zep;zep=function(u,t,DM){if(FXI&&phase==='play')try{zepFX(u,t,DM||[680,510,340,170])}catch(e){}return _zp(u,t,DM)};
 const _mk=mkUnit;mkUnit=function(u){if(!FXI)fxInit();const g=_mk(u),bg=[];for(let i=0;i<8;i++){const b=new THREE.Group(),d=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:0x151515})),l=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xff2a1a}));l.position.set(0,.15,0);b.add(d,l);const an=i*Math.PI/4;b.position.set(Math.cos(an)*.55,.9+.12*(i%2),Math.sin(an)*.55);b.visible=false;g.add(b);bg.push(b)}g.userData.bm=bg;const a=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:GL,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));a.position.y=.05;g.add(a);g.userData.aura=a;return g};
 const _su=syncUnits;syncUnits=function(){_su();if(!FXI)return;for(const u of [...FS.keys()])if(!U.includes(u))FS.delete(u);
  U.forEach(u=>{const g=unitG.get(u);if(!g)return;if(g.userData.bm)g.userData.bm.forEach((m,i)=>m.visible=i<Math.min(8,u.bb|0));const s=FS.get(u);if(!s){FS.set(u,{c:u.c,r:u.r,wk:u.weak,bn:u.bonus,rg:u.rg>0,an:0});return}
@@ -4313,7 +4313,7 @@ function bAbil(u){
     case 'eli':return top(t=>bVal(t,520));
     case 'ber':return top(t=>bVal(t,700));
     case 'blk':return top(t=>bVal(t,400)+(u.shd>0?150:450));
-    case 'ft':return top(t=>chain(u,t).reduce((s,x,i)=>s+bVal(x,[250,200,150][i]),0));
+    case 'ft':return top(t=>chain(u,t).reduce((s,x,i)=>s+bVal(x,[240,180,120][i]),0));
     case 'iw':{let b=null;for(const t of AT){const n=EN.filter(x=>!(x.k in SMN)&&!x.inv&&!(x.fr>0)&&dist(x,t)===1&&!sy(x,'سرخ',2));if(!n.length)continue;const v=n.reduce((s,x)=>s+H[x.k].d*.9+150,0);if(!b||v>b.v)b={v,t}}return b}
     case 'ik':return top(t=>bVal(t,H[k].d)+H[t.k].d*.9);
     case 'ske':return EN.some(x=>!(x.k in SMN)&&!(x.k in TROOPS)&&!x.inv)?{v:650,self:1}:null;
@@ -4323,7 +4323,7 @@ function bAbil(u){
     case 'gq':return EN.some(t=>dist(u,t)<=4)?{v:800,self:1}:null;
     case 'mak':return(u.ammo<=0&&EN.length)?{v:600,self:1}:null;
     case 'acro':{const p=acroPlan(u);return p?{v:p.path.reduce((s,x)=>s+bVal(x,390),0),acro:1}:null}
-    case 'zep':case 'fd':{const DM=k==='zep'?[720,540,360,180]:[400,400];let b=null;for(const t of AT){const v=bCone(u,t,DM).reduce((s,[x,d])=>s+bVal(x,d),0);if(!b||v>b.v)b={v,t}}return b&&b.v>0?b:null}
+    case 'zep':case 'fd':{const DM=k==='zep'?[680,510,340,170]:[400,400];let b=null;for(const t of AT){const v=bCone(u,t,DM).reduce((s,[x,d])=>s+bVal(x,d),0);if(!b||v>b.v)b={v,t}}return b&&b.v>0?b:null}
     case 'bri':{const e=EN.length?EN:null;if(!e)return null;let b=null;for(const t of AT){const d=Math.min(...e.map(x=>dist(t,x)));const v=520-d*20;if(!b||v>b.v)b={v,t}}return b}
     default:return null}}
 function bAllTris(){const seen=new Set(),o=[];for(let a=0;a<COLS;a++)for(let b=0;b<ROWS;b++){const[q,s]=toA(a,b);for(let i=0;i<6;i++){const T3=[[q,s],[q+DIR[i][0],s+DIR[i][1]],[q+DIR[(i+1)%6][0],s+DIR[(i+1)%6][1]]].map(([x,y])=>toO(x,y)).filter(p=>inb(p[0],p[1]));
@@ -5178,37 +5178,37 @@ function build(){css();
  body.addEventListener('click',function(e){var x=e.target.closest('[data-tg]');if(x){var n=x.nextElementSibling;n.hidden=!n.hidden;x.setAttribute('aria-expanded',n.hidden?'false':'true');return}var b=e.target.closest('[data-go]');if(!b)return;var p=b.dataset.go.split(':');go({t:p[0],g:p[1],k:p[2]})})}
 function item(em,t,sub,right,go){return '<button class="kbi" type="button" data-go="'+go+'"><span class="e">'+em+'</span><span class="t"><b>'+esc(t)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(right?'<span class="g">'+esc(right)+'</span>':'')+'</button>'}
 var NUM={
-acro:[0,['آسیب به هر دشمن در مسیر: 400']],
-aka:[0,['آسیب به هر دشمن روی خط: 470','برای یک نوبت: ۵۰٪ شانس دو برابر شدن آسیب']],
-cri:[0,['ترمیم: 2200 جان (تا سقف جان کل)']],
-doj:[['2 ضربه، هرکدام 200 آسیب (جمعاً 400)','اگر دو دشمن هم‌فاصله باشند، هر ضربه تصادفی به یکی از آن‌ها می‌خورد'],['آسیب: 400','ترمیم خودش: 350 جان']],
+acro:[0,['آسیب به هر دشمن در مسیر: 370']],
+aka:[0,['آسیب به هر دشمن روی خط: 450','برای یک نوبت: ۵۰٪ شانس دو برابر شدن آسیب']],
+cri:[0,['ترمیم: 2100 جان (تا سقف جان کل)']],
+doj:[['2 ضربه، هرکدام 190 آسیب (جمعاً 380)','اگر دو دشمن هم‌فاصله باشند، هر ضربه تصادفی به یکی از آن‌ها می‌خورد'],['آسیب: 400','ترمیم خودش: 350 جان']],
 pri:[0,['کم‌کردن از جان پرجان‌ترین متحد: 100','ترمیم خودش: 350 جان']],
 raf:[['کاشی اول (هدف): 400','کاشی دوم پشت هدف: 200','کاشی سوم پشت هدف: 100'],['پرواز: 3 راند']],
-bri:[['آسیب: 420','تضعیف هدف: ۵۰٪ آسیب کمتر برای 1 راند'],['احضار الدرلیچ: جان 1500، آسیب 300، حرکت 1']],
+bri:[['آسیب: 400','تضعیف هدف: ۵۰٪ آسیب کمتر برای 1 راند'],['احضار الدرلیچ: جان 1500، آسیب 300، حرکت 1']],
 ali:[0,['آسیب: 600']],
 mar:[['آسیب: 200 + قدرت جمع‌شده','هر کشتن: 200+ به قدرت'],['آسیب: 200 + قدرت جمع‌شده','اگر هدف بمیرد: 200+ به قدرت']],
-mak:[['آسیب: 450','خشاب: 6 گلوله','شانس شکست هر شلیک: 1/6 (آسیب به خودش)','ششمین شلیک پشت‌سرهم حتماً به خودش می‌خورد'],['پر شدن کامل خشاب: 6 گلوله']],
-and:[['آسیب: 400','شارژ سیاه‌چاله: برابر آسیب هر ضربه (حداکثر 2000)'],['آسیب: برابر شارژ (حداکثر 2000)']],
-zep:[['کاشی 1: 720','کاشی 2: 540','کاشی 3: 360','کاشی 4: 180'],['ردیف اول: 720','ردیف دوم: 540','ردیف سوم: 360','ردیف چهارم: 180']],
-jack:[['12 کارت، هرکدام 40 آسیب (جمعاً 480)'],['6 کارت، هرکدام 120 آسیب (جمعاً 720)']],
-blk:[0,['سپر: 600','آسیب به هدف: 400']],
+mak:[['آسیب: 460','خشاب: 6 گلوله','شانس شکست هر شلیک: 1/6 (آسیب به خودش)','ششمین شلیک پشت‌سرهم حتماً به خودش می‌خورد'],['پر شدن کامل خشاب: 6 گلوله']],
+and:[['آسیب: 380','شارژ سیاه‌چاله: برابر آسیب هر ضربه (حداکثر 2000)'],['آسیب: برابر شارژ (حداکثر 2000)']],
+zep:[['کاشی 1: 680','کاشی 2: 510','کاشی 3: 340','کاشی 4: 170'],['ردیف اول: 680','ردیف دوم: 510','ردیف سوم: 340','ردیف چهارم: 170']],
+jack:[['13 کارت، هرکدام 30 آسیب (جمعاً 390)'],['6 کارت، هرکدام 120 آسیب (جمعاً 720)']],
+blk:[0,['سپر: 600','آسیب به هدف: 360']],
 jal:[['آسیب به هر دشمن اطراف: 300'],['2 تبر، هرکدام 200 آسیب (جمعاً 400)']],
 ikh:[['آسیب: 360','بدون متحدِ کنارش: 540'],0],
 col:[0,['ترمیم: ۳۰٪ جان کل به‌ازای هر دشمن از دست‌رفته (تا 3 نفر، حداکثر ۹۰٪)','آسیب بیشتر: ۳۰٪ به‌ازای هر دشمن (حداکثر ۹۰٪) برای 3 راند']],
-ear:[['آسیب: 480','شفای سنگ: 480 (بین سنگ‌ها تقسیم می‌شود)','حداکثر سنگ: 3'],['بازگشت متحدان سنگ‌شده با جانِ شفاگرفته']],
+ear:[['آسیب: 450','شفای سنگ: 450 (بین سنگ‌ها تقسیم می‌شود)','حداکثر سنگ: 3'],['بازگشت متحدان سنگ‌شده با جانِ شفاگرفته']],
 ik:[['آسیب: 300','کندی: 1 راند'],['آسیب: 300','فریز و کندی: 1 راند']],
 iw:[['آسیب: 350','کندی: 1 راند'],['احضار آدم‌برفی: جان 200، بدون آسیب، بدون حرکت','فریز دشمنان کنارش: 1 راند','کاهش جان: ۱۰۰ در هر راند']],
 mus:[0,['سپر: 3 راند، ۷۰٪ کاهش آسیب','کاهش حرکت: 2']],
 ske:[['آسیب: 360','۵۰٪ شانس: جهش به کاشی پشت با 180 آسیب'],['آسیب: 360','زندانی: 2 نوبت']],
 bud:[['آسیب به هر دشمن در خط (تا برد 6): 240'],['آسیب به دشمنان خط عمودی: 660','اگر بدون قابلیت شکست بخورد: بدون اکسیر فعال می‌شود']],
 que:[['آسیب: 180 + ۱۵٪ جان هدف (اگر جان هدف ≥ 1620)','یا 180 + ۷٫۵٪ جان هدف (اگر جان هدف ≥ 810)'],['آسیب: 180 + ۳۰٪ جان کل هدف']],
-fd:[['آسیب: 400','انفجار هنگام مرگ: 800 به دشمنان کنارش'],['ردیف اول: 400','ردیف دوم: 400']],
-ft:[['هدف اول: 250','هدف دوم: 200','هدف سوم: 150'],['هدف اول: 250','هدف دوم: 200','هدف سوم: 150','کاهش دائمی: ۱۰٪ جان کل و ۱۰٪ آسیب هر هدف']],
+fd:[['آسیب: 380','انفجار هنگام مرگ: 800 به دشمنان کنارش'],['ردیف اول: 400','ردیف دوم: 400']],
+ft:[['هدف اول: 240','هدف دوم: 180','هدف سوم: 120'],['هدف اول: 240','هدف دوم: 180','هدف سوم: 120','کاهش دائمی: ۱۰٪ جان کل و ۱۰٪ آسیب هر هدف']],
 mac:[['نزدیک: ردیف اول 400، ردیف دوم 200','دوربرد: 20 گلوله، هرکدام 20 آسیب (جمعاً 400)'],['بار اول: 4 بمب روی دشمنان تصادفی','پایان هر راند (خودکار، بدون اکسیر و بدون محدودیت برد): انفجار 90 آسیب به‌ازای هر بمب']],
 eld:[['آسیب: 150','ترمیم: 250 جان به کم‌جان‌ترین متحد در شعاع 2'],0],
 spg:[0,['آسیب به هر دشمنِ زنجیره: 100 × اندازه‌ی خوشه (حداکثر 5) = تا 500']],
-med:[['آسیب: 500 + 50 به‌ازای هر مار بیدار (حداکثر 6 مار، یعنی 800)','شانس مسموم‌سازی: 1/6 به‌ازای هر مار','زهر: 20 آسیب در هر راند، 2 راند'],0],
-eli:[0,['نیزه: 120','دشمن 2 راند ۲۵٪ آسیب بیشتر می‌گیرد','ضربه‌ی دوم بعد از حرکت: 400']],
+med:[['آسیب: 450 + 50 به‌ازای هر مار بیدار (حداکثر 6 مار، یعنی 750)','شانس مسموم‌سازی: 1/6 به‌ازای هر مار','زهر: 20 آسیب در هر راند، 2 راند'],0],
+eli:[0,['نیزه: 120','دشمن 2 راند ۲۵٪ آسیب بیشتر می‌گیرد','ضربه‌ی دوم بعد از حرکت: 390']],
 ber:[0,['16 ضربه، هرکدام 160 آسیب (جمعاً 2560)']],
 dk:[['آسیب: 330','۵۰٪ شانس پرتاب به عقب (ضربه‌ی چهارم حتماً)'],['آسیب: 140','قفل قابلیت: 3 راند']],
 gq:[['گلوله‌ی عادی: 450','گلوله‌ی آتشین: ردیف اول 900، ردیف دوم 450','خشاب: 2 تیر'],['پر شدن خشاب با 2 گلوله‌ی آتشین']],
