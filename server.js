@@ -5,6 +5,23 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
+let createGame = null;
+try { createGame = require('./warlord-server-engine.js'); } catch (e) { console.error('موتور سرور بارگذاری نشد:', e.message); }
+const SERVER_JUDGE = process.env.SERVER_JUDGE !== '0';   // ۱ = داور نتیجه خود سرور است
+
+// هر دستور روی نسخهٔ سرور هم اجرا می‌شود
+function simulate(mt, c, n) {
+  try {
+    if (c.a === 'init') { mt.sim = createGame ? createGame(c.seed) : null; mt.simH = []; mt.simBad = false; mt.draft = !!mt.sim; mt.playN = 0; return; }
+    if (!mt.sim) return;
+    mt.sim.online(c.gs != null ? { ...c, go: c.gs } : c, n); mt.simH[n] = mt.sim.hash();
+    const w = mt.sim.winner();
+    if (w !== null) {
+      console.log('داور سرور: برنده', w, mt.simBad ? '(ناهمخوان با گوشی‌ها)' : '');
+      if (SERVER_JUDGE) record(mt, w, true);
+    }
+  } catch (e) { mt.sim = null; console.error('خطای موتور سرور:', e.message); }
+}
 
 const PORT = process.env.PORT || 3000;
 const DATA = process.env.DATA_FILE || path.join(__dirname, 'data.json');
@@ -603,14 +620,31 @@ function push(mt, c) {
     clearTimeout(mt.draftT); const g0 = mt.g;
     mt.draftT = setTimeout(() => { if (mt.ended || mt.g !== g0) return; push(mt, { a: 'to', o: 0 }); push(mt, { a: 'to', o: 1 }); }, 165500); }
   if (mt.log.length > 6000) return;
+  if (c.a !== 'init') { c.rs = seed(); if (mt.draft) c.gs = seed(); }
   mt.log.push(c);
+  const n = mt.log.length - 1;
+  simulate(mt, c, n);
+  if (mt.draft && c.a !== 'init') {
+    let done = true;
+    try { done = !mt.sim || mt.sim.state().phase === 'play'; } catch (e) { mt.sim = null; }
+    if (!done) { const k = mt.p[c.o]; if (k) sendU(k, { t: 'cmd', g: mt.g, n, c, now: Date.now() }); return; }   // فقط برای خود بازیکن
+    return reveal(mt, c, n);
+  }
   const m = { t: 'cmd', g: mt.g, n: mt.log.length - 1, c, now: Date.now(), t0: c.a === 'init' ? mt.t0 : undefined };
   mt.p.forEach(k => sendU(k, m));
+}
+// پایان چیدن: دستورهای مخفی حریف (و دستور آخر) حالا فرستاده می‌شوند
+function reveal(mt, lastCmd, lastN) {
+  mt.draft = false; mt.playN = lastN;
+  mt.log.forEach(c => { if (c.gs != null) { c.go = lastCmd.gs; delete c.gs; } });
+  mt.p.forEach((k, i) => mt.log.forEach((c, n) => {
+    if (c.a !== 'init' && (c.o !== i || n === lastN)) sendU(k, { t: 'cmd', g: mt.g, n, c, now: Date.now() });
+  }));
 }
 function resumeMatch(mt, k, ws) {
   const i = mt.p.indexOf(k); clearTimeout(mt.tmr[i]);
   send(ws, { t: 'match', me: i, opp: nameOf(mt.p[1 - i]) });
-  send(ws, { t: 'hello', g: mt.g, log: mt.log, t0: mt.t0, now: Date.now() });
+  send(ws, { t: 'hello', g: mt.g, log: mt.draft ? mt.log.filter(c => c.a === 'init' || c.o === i) : mt.log, t0: mt.t0, now: Date.now() });
   if (mt.abort) send(ws, mt.abort);
   send(ws, { t: 'opp', on: conns.has(mt.p[1 - i]) });
   sendU(mt.p[1 - i], { t: 'opp', on: true });
@@ -681,6 +715,8 @@ function report(mt, i, m) {
 const HASH_STRICT = process.env.HASH_STRICT !== '0';
 function checkHash(mt, i, m) {
   if (m.p !== 1 || m.g !== mt.g || !Number.isInteger(m.n) || m.n < 0 || m.n > 6000 || !Number.isInteger(m.h)) return;
+  if (mt.sim && mt.simH[m.n] !== undefined && mt.simH[m.n] !== m.h && !mt.simBad) { mt.simBad = true; console.log('اختلاف موتور سرور با گوشی در دستور', m.n, 'بازیکن', i); }
+  if (mt.sim && m.n === mt.log.length - 1 && mt.simH[m.n] !== undefined && mt.simH[m.n] !== m.h) sendU(mt.p[i], { t: 'fix', n: m.n, s: mt.sim.snap() });
   const e = mt.hs.get(m.n) || [undefined, undefined];
   e[i] = m.h; mt.hs.set(m.n, e);
   if (!mt.desync && e[0] !== undefined && e[1] !== undefined && e[0] !== e[1]) {
@@ -758,7 +794,9 @@ function inGame(ws, m) {
   if (m.t === 'cmd') {
     if (mt.ended || !m.c || typeof m.c !== 'object' || !CMDS.has(m.c.a) || !mt.log.length) return;
     if (JSON.stringify(m.c).length > 4000) return;   // سقف حجم هر دستور (جلوگیری از پر شدن حافظه)
-    if (m.c.o != null && m.c.o !== i) return;   // انتخاب هم‌زمان: هر بازیکن فقط برای خودش دستور می‌دهد
+    if (m.c.o != null && m.c.o !== i) return;
+    if (mt.draft && m.c.o !== i) return;
+    delete m.c.rs; delete m.c.gs; delete m.c.go; delete m.c.rn;   // انتخاب هم‌زمان: هر بازیکن فقط برای خودش دستور می‌دهد
     const now = Date.now(), r = mt.rl[i];       // محدودیت سرعت و سقف دستور هر بازیکن (جلوگیری از پر کردن لاگ بازی)
     if (now - r.t >= 1000) { r.t = now; r.n = 0; }
     if (r.n >= RATE_MAX || mt.cnt[i] >= CMD_MAX) {
@@ -769,6 +807,7 @@ function inGame(ws, m) {
     push(mt, { ...m.c, s: i });                 // مُهر فرستنده را فقط سرور می‌زند؛ مرورگرها در فاز بازی دستور غیرِ بازیکنِ نوبتی را رد می‌کنند
   } else if (m.t === 'h') {
     if (!Number.isInteger(m.g) || !Number.isInteger(m.n) || !Number.isInteger(m.h)) return;
+    if (m.p !== 1 || (mt.sim && m.n < mt.playN)) return;
     sendU(mt.p[1 - i], { t: 'h', g: m.g, n: m.n, h: m.h });
     checkHash(mt, i, m);
   } else if (m.t === 'result') {

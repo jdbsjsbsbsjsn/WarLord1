@@ -102,6 +102,7 @@ button em{font-style:normal;font-size:11px;font-weight:500;opacity:.8}
 #dr{position:absolute;z-index:6;inset-inline:8px;background:rgba(20,22,28,.86);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 #dr[data-pos=top]{top:38px}#dr[data-pos=bottom]{bottom:8px}
 .dh{font-size:13px;font-weight:700;line-height:1.3;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.xl{flex:none;color:var(--ice);font-size:12px;white-space:nowrap;margin-inline-start:auto}.dx{flex:none;min-height:28px;padding:0 10px;font-size:12px;border-radius:10px}.hn{color:var(--gold)}.oc .r1{display:flex;justify-content:space-between;align-items:flex-start;gap:4px;width:100%}.xc{flex:none;font-size:12px;font-weight:700;line-height:1.5;padding:0 6px;border-radius:999px;color:var(--ice);border:1px solid var(--ice);background:rgba(124,196,255,.14);white-space:nowrap}.xc.no{color:#ff8a82;border-color:var(--bad);background:rgba(255,69,58,.12)}#dr .pc{cursor:pointer;border-radius:4px}#dr .pc.un{outline:1px dashed var(--gold);outline-offset:1px}#dr .pc.on{outline:1px solid var(--gold);outline-offset:1px;background:rgba(242,193,78,.14)}#dbtn{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:7;min-height:0;height:auto;padding:3px 14px;font-size:12px;font-weight:700;border-radius:999px;background:rgba(20,22,28,.88);color:var(--gold);border-color:var(--gold)}
+.of.of2{grid-template-columns:repeat(2,1fr)!important}
 .of{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(68px,auto);gap:6px;align-content:start}
 .oc{min-height:0;padding:4px 6px;gap:2px;align-items:flex-start;justify-content:flex-start;text-align:start;border-inline-start:3px solid var(--line)}
 .oc.t0{border-inline-start-color:var(--red)}.oc.t1{border-inline-start-color:var(--blue)}
@@ -543,10 +544,10 @@ const BLD={
  bld_kt:{n:'آشپزخانه',i:'🍲',hp:4000,d:0,r:0,m:0,c:0,f:'hut',t:'هر راند یک قهرمان متحد لول‌آپ می‌شود'},
  bld_dl:{n:'لانچر دریل',i:'🌀',hp:1700,d:0,r:0,m:0,c:0,f:'launcher',t:'هر ۴ راند یک دریل به زمین دشمن می‌فرستد'},
  bld_dt:{n:'معبد الهی',i:'⛩️',hp:2000,d:0,r:0,m:0,c:0,f:'temple',t:'دو محافظ دارد و تأثیرات منفی تیم را پاک می‌کند'},
- bld_lg:{n:'الوار انداز',i:'🪵',hp:2000,d:220,r:3,m:0,c:0,f:'catapult',t:'الوار به نزدیک‌ترین دشمن (برد ۳) پرتاب می‌کند و تا ته میدان ادامه می‌دهد؛ ۲۲۰ به هر دشمن مسیر و دشمنِ ضربه‌خورده را به‌اندازهٔ زاویهٔ الوار به کاشی‌های عقب هل می‌دهد'},
+ bld_lg:{n:'الوار انداز',i:'🪵',hp:2000,d:180,r:4,m:0,c:0,f:'catapult',t:'الوار از اولین کاشیِ جلوی خودش به سمت نزدیک‌ترین دشمن (برد ۴) پرتاب می‌شود و تا ته میدان ادامه می‌دهد؛ ۱۸۰ به هر دشمنِ روی مسیر و کاشی‌های چسبیده به مسیر، و همه را به‌اندازهٔ زاویهٔ الوار به عقب پرت می‌کند'},
  bld_ar:{n:'توپ‌خانه',i:'💣',hp:1600,d:270,r:6,m:0,c:0,f:'catapult',t:'ضربهٔ ۲۷۰ به دورترین دشمن در برد ۳ تا ۶؛ دو کاشی اطرافش نقطه کور است'},
  bld_en:{n:'انرژی‌ساز',i:'⚡',hp:1600,d:0,r:0,m:0,c:0,f:'magic',t:'هر ۳ راند ۱ انرژی می‌دهد؛ با نابودی‌اش ۱ انرژی می‌دهد'}};
-const BU={bld_tg:{n:'محافظ معبد',i:'🛡️',hp:100,d:240,r:1,m:2,c:0,f:'guard'},bld_dr:{n:'دریل',i:'🌀',hp:400,d:0,r:0,m:0,c:0,f:'drill'},bld_dk:{n:'دث‌نایت',i:'💀',hp:600,d:210,r:1,m:2,c:0}};
+const BU={bld_tg:{n:'محافظ معبد',i:'🛡️',hp:100,d:240,r:1,m:4,c:0,f:'guard'},bld_dr:{n:'دریل',i:'🌀',hp:400,d:0,r:0,m:0,c:0,f:'drill'},bld_dk:{n:'دث‌نایت',i:'💀',hp:600,d:210,r:1,m:2,c:0}};
 Object.entries(BU).forEach(([k,v])=>{H[k]=v;SMN[k]=1;TR[k]=[]});
 Object.entries(BLD).forEach(([k,v])=>{H[k]=v;SMN[k]=1;TR[k]=[]});
 let BD=[null,null];
@@ -568,7 +569,9 @@ const BACT={
  bld_st(u){if(rno()%2===0)return 0;const cells=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(dist(u,{c,r})<=2)cells.push([c,r]);U.filter(x=>x.hp>0&&x.o===u.o&&dist(u,x)<=2).forEach(x=>{x.ra=2});try{zoneAdd(cells,0x9b3cff,2);ring(V3(u.c,u.r),0xb44dff,3.2,.8)}catch(_){}msg='تندیس غضب طلسم عصبانیت را فعال کرد.';return 1},
  bld_fl(u){const f=bfoes(u),dn=x=>{const d=dist(u,x);return d>=2&&d<=5};if(!f.some(dn))return 0;const near=Math.min(...f.filter(dn).map(x=>dist(u,x)));let best=null,bs=-1;for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){const d=dist(u,{c,r});if(d<2||d>5)continue;const[q,s2]=toA(c,r);for(let i=0;i<6;i++){const T3=[[q,s2],[q+DIR[i][0],s2+DIR[i][1]],[q+DIR[(i+1)%6][0],s2+DIR[(i+1)%6][1]]].map(([x,y])=>toO(x,y));if(!T3.every(p=>inb(p[0],p[1])))continue;const hs=f.filter(x=>T3.some(p=>p[0]===x.c&&p[1]===x.r));if(!hs.length||!hs.some(x=>dist(u,x)===near))continue;const sc=hs.length*10+RL();if(sc>bs){bs=sc;best={T3,hs}}}}if(!best)return 0;try{zoneAdd(best.T3,0xff6a14,1);const cen=best.T3.reduce((a,q)=>a.add(V3(q[0],q[1])),new THREE.Vector3()).multiplyScalar(1/3);burst(cen,40,0xff6a14,{sp:3,vy:2,size:.5,life:.8});ring(cen,0xffb040,2.4,.6)}catch(_){}best.hs.forEach(x=>hit(u,x,150));msg='آتش‌انداز '+PX(best.hs.length)+' دشمن را سوزاند.';return 1},
  bld_kt(u){const h=shuf(bheroes(u.o)).sort((a,b)=>(a.lv|0)-(b.lv|0))[0];if(!h)return 0;const B=H[h.k];h.lv=(h.lv|0)+1;const nw=Math.round(B.hp*(1+.1*h.lv)),dl=nw-Math.round(B.hp*(1+.1*(h.lv-1)));h.max+=dl;h.hp+=dl;h.md=(h.md|0)+Math.round(B.d*.1);bfx(h,0xffd24a);msg='آشپزخانه '+B.n+' را لول‌آپ کرد.';return 1},
- bld_lg(u){const f=bfoes(u).filter(x=>dist(u,x)<=3);if(!f.length)return 0;const m=Math.min(...f.map(x=>dist(u,x))),t=shuf(f.filter(x=>dist(u,x)===m))[0],[q1,r1]=toA(u.c,u.r),[q2,r2]=toA(t.c,t.r),path=[];for(let n=1;n<60;n++){const g=n/m,[c,y]=toO(...cr(q1+(q2-q1)*g,r1+(r2-r1)*g));if(!inb(c,y))break;const l=path[path.length-1];if(!l||l[0]!==c||l[1]!==y)path.push([c,y])}bface(u,t);try{zoneAdd(path,0x8a5a2b,1)}catch(_){}const lgHit=[];path.forEach(([c,y])=>{const x=at(c,y);if(x&&x.hp>0&&x.o!==u.o&&!x.inv){bfx(x,0x8a5a2b);hit(u,x,220);lgHit.push(x)}});
+ bld_lg(u){const f=bfoes(u).filter(x=>dist(u,x)<=4);if(!f.length)return 0;const m=Math.min(...f.map(x=>dist(u,x))),t=shuf(f.filter(x=>dist(u,x)===m))[0],[q1,r1]=toA(u.c,u.r),[q2,r2]=toA(t.c,t.r),path=[];for(let n=1;n<60;n++){const g=n/m,[c,y]=toO(...cr(q1+(q2-q1)*g,r1+(r2-r1)*g));if(!inb(c,y))break;const l=path[path.length-1];if(!l||l[0]!==c||l[1]!==y)path.push([c,y])}bface(u,t);try{zoneAdd(path,0x8a5a2b,1)}catch(_){}const lane=new Set(path.map(p=>p+'')),sideC=[];path.forEach(([c,y])=>nb(c,y).forEach(p=>{if(!lane.has(p+'')&&!sideC.some(s=>s[0]===p[0]&&s[1]===p[1]))sideC.push([p[0],p[1]])}));
+  try{zoneAdd(sideC,0xb98a52,1)}catch(_){}
+  const lgHit=[];[...path,...sideC].forEach(([c,y])=>{const x=at(c,y);if(x&&x.hp>0&&x.o!==u.o&&!x.inv&&!lgHit.includes(x)){bfx(x,0x8a5a2b);hit(u,x,180);lgHit.push(x)}});
   /* هل دادن: دشمنِ زنده یک کاشی در امتداد زاویهٔ الوار (به سمت عقب) جابه‌جا می‌شود؛ از دورترین شروع می‌شود تا برخورد پیش نیاید */
   lgHit.filter(x=>x.hp>0&&!(x.k in BLD)).sort((a,b)=>dist(u,b)-dist(u,a)).forEach(x=>{const[qx,rx]=toA(x.c,x.r),[c2,y2]=toO(...cr(qx+(q2-q1)/m,rx+(r2-r1)/m));if(inb(c2,y2)&&fr(c2,y2)){x.c=c2;x.r=y2;bfx(x,0xc9a36b)}});msg='الوار انداز یک الوار پرتاب کرد.';return 1},
  bld_ar(u){const f=bfoes(u).filter(x=>{const d=dist(u,x);return d>=3&&d<=6});if(!f.length)return 0;const m=Math.max(...f.map(x=>dist(u,x))),t=shuf(f.filter(x=>dist(u,x)===m))[0];bface(u,t);bfx(t,0xffb040);hit(u,t,270);msg='توپ‌خانه به '+H[t.k].n+' شلیک کرد.';return 1},
@@ -581,7 +584,7 @@ function bldAfter(){U.filter(u=>u.hp<=0&&!u.bdd).forEach(u=>{u.bdd=1;
   let z=null;try{zoneAdd([[u.c,u.r]],0x3ddc6a,4);z=ZN[ZN.length-1]}catch(_){}GRV.push({o:u.o,c:u.c,r:u.r,left:3,z})}
  if(!(u.k in SMN)&&!(u.k in TROOPS)&&!(u.k in BLD)&&u.k!=='bld_dk'&&!u.vn&&phase==='play'){/* کمبوی نفرینی (سطح ۱): قهرمان نفرینیِ مرده دث‌نایت می‌شود؛ هر دشمنی که بمیرد برای صاحب کمبو اسکلت می‌شود */
   if(sy(u,'نفرینی',2)){const x=bspawn('bld_dk',u.o,u.c,u.r);x.cvk=1}
-  else if((SY[1-u.o]['نفرینی']|0)>=2){bspawn('skl',1-u.o,u.c,u.r)}}if(!(u.k in SMN)&&!(u.k in TROOPS))U.filter(x=>x.hp>0&&x.k==='bld_al').forEach(al=>U.filter(y=>y.hp>0&&y.o===al.o&&!(y.k in BLD)).forEach(y=>{y.hp=Math.min(y.max,y.hp+Math.round(y.max*.15))}));
+  else if(u.kby&&u.kby.o!==u.o&&sy(u.kby,'نفرینی',2)){bspawn('skl',u.kby.o,u.c,u.r)}}if(!(u.k in SMN)&&!(u.k in TROOPS))U.filter(x=>x.hp>0&&x.k==='bld_al').forEach(al=>U.filter(y=>y.hp>0&&y.o===al.o&&!(y.k in BLD)).forEach(y=>{y.hp=Math.min(y.max,y.hp+Math.round(y.max*.15))}));
  if(u.k!=='skl'&&u.k!=='bld_dk'&&!(u.k in BLD)&&!u.vn)U.filter(g=>g.hp>0&&g.k==='bld_gy').forEach(g=>{const f=bfree(g.c,g.r);if(f.length){const[c,r]=f[RL()*f.length|0];bspawn('skl',g.o,c,r)}});
  if(u.k==='bld_gy')bspawn('lich',u.o,u.c,u.r);
  if(u.k==='bld_en'&&!u.vn){E[u.o]+=1;msg='انرژی‌ساز نابود شد و ۱ انرژی داد.'}
@@ -594,7 +597,7 @@ function graveTick(){GRV.forEach(g=>{if(g.left<=0||g.o!==P)return;g.left--;let b
   if(g.left<=0&&g.z)g.z.until=T});GRV=GRV.filter(g=>g.left>0)}
 {const _st=startTurn;startTurn=function(){const r=_st.apply(this,arguments);try{graveTick()}catch(e){console.error('graveTick',e)}return r}}
 function bldStart(){U.filter(u=>u.k==='bld_dt').forEach(t=>{const f=shuf(bfree(t.c,t.r));for(let i=0;i<2;i++){if(f.length){const[c,r]=f.pop(),g=bspawn('bld_tg',t.o,c,r);g.par=t}else{t.rq=t.rq||[];t.rq.push(1)}}})}
-{const _h=hit;hit=function(a,t,d){if(t.k==='bld_tg')return 0;const h0=t.hp,r=_h(a,t,d);if(t.k==='bld_rf'&&a.o!==t.o&&!(a.k in BLD)&&r>0){const lost=h0-t.hp;if(lost>0&&a.hp>0)a.hp=Math.max(0,a.hp-Math.round(lost*.5))}return r}}
+{const _h=hit;hit=function(a,t,d){if(t.k==='bld_tg')return 0;if(a&&t&&d>0&&a.o!==t.o)t.kby=a;const h0=t.hp,r=_h(a,t,d);if(t.k==='bld_rf'&&a.o!==t.o&&!(a.k in BLD)&&r>0){const lost=h0-t.hp;if(lost>0&&a.hp>0)a.hp=Math.max(0,a.hp-Math.round(lost*.5))}return r}}
 const at=(c,r)=>U.find(u=>u.hp>0&&u.c===c&&u.r===r);
 let SY=[{},{}],CAB=false,FB=false,DX=[[],[]],SP=[[],[]],spl=null,shopOpen=false,shopTab=0;
 const sy=(u,t,n)=>!!(u&&TR[u.k]&&TR[u.k].includes(t)&&(SY[u.o][t]|0)>=n);
@@ -650,7 +653,7 @@ setInterval(()=>{if(NOGAME||phase==='play'||!U||LOBBY||over)return;if(ONLINE&&FI
  if(s<1){if(!ONLINE)drTimeout();else if(P===ME&&!tmSent){tmSent=1;net({a:'to'})}}},250);
 function drTimeout(){if(ONLINE&&FIN[P])return;tmSent=0;for(let g=0;g<20&&phase==='pick'&&DR.offer.length;g++){let a=DR.offer.filter(afford);if(!a.length){DR.offer=fixOff(DR.offer);a=DR.offer.filter(afford)}if(!a.length)break;pick(rnd(a))}if(phase==='pick')finishPick();if(phase==='place'){randPlace();confirmPlace()}}
 function drUI(){if(BOTG&&P===1){$('dr').innerHTML='<div class="dh"><span>🤖 هوش مصنوعی در حال انتخاب و چیدن مهره‌هاست…</span></div>';return}if(ONLINE&&FIN[ME]){$('dr').innerHTML='<div class="dh"><span>✅ چیدمانت تأیید شد؛ منتظر '+esc(oppName)+' هستیم…</span></div>';return}
- if(phase==='place'&&DR.bo){$('dr').innerHTML='<div class="dh"><span>'+NM[P]+': یک ساختمان رایگان انتخاب کن</span><span class="xl">🏗 بدون اکسیر</span><button type="button" class="dx" data-a="x">✕ بستن</button></div><div class="of">'+DR.bo.map(k=>{const q=H[k];return '<button type="button" class="oc t'+P+'" data-a="bld" data-k="'+k+'"><span class="r1"><b>'+q.i+' '+esc(q.n)+'</b><span class="xc">رایگان</span></span><small class="tr">جان '+PX(q.hp)+(q.t?' · '+q.t:'')+'</small></button>'}).join('')+'</div><div class="dp">ساختمان یک خانه را اشغال می‌کند، حرکت نمی‌کند و آخر هر نوبت قابلیتش را اجرا می‌کند.</div>';return}
+ if(phase==='place'&&DR.bo){$('dr').innerHTML='<div class="dh"><span>'+NM[P]+': یک ساختمان رایگان انتخاب کن</span><span class="xl">🏗 بدون اکسیر</span><button type="button" class="dx" data-a="x">✕ بستن</button></div><div class="of of2">'+DR.bo.map(k=>{const q=H[k];return '<button type="button" class="oc t'+P+'" data-a="bld" data-k="'+k+'"><span class="r1"><b>'+q.i+' '+esc(q.n)+'</b><span class="xc">رایگان</span></span><small class="tr">جان '+PX(q.hp)+'</small></button>'}).join('')+'</div>';return}
  let h;const X='<button type="button" class="dx" data-a="x">✕ بستن</button>',any=[...DR.pool].some(afford),
  hn=unp.length?'<div class="dp hn">'+(tray&&H[tray]?'📍 «'+esc(H[tray].n)+'» را همین حالا با زدن روی یکی از خانه‌های رنگیِ نیمهٔ خودت مستقر کن.':'📍 '+PX(unp.length)+' مهره هنوز چیده نشده؛ از لیست پایین یکی را انتخاب کن.')+'</div>':'';
  if(phase==='pick')h='<div class="dh"><span>'+NM[P]+': قهرمان '+PX(DR.picks.length+1)+' از ۷ را انتخاب کن</span><span class="xl">💧 '+PX(elLeft(P))+'</span>'+X+'</div>'+hn+'<div class="of">'
@@ -813,13 +816,13 @@ function useAb0(u,t){
  if(k==='ske'){const e=U.filter(x=>x.hp>0&&x.o!==u.o&&!(x.k in SMN)&&!(x.k in TROOPS)&&!x.inv),x=e[RL()*e.length|0];hit(u,x,360);x.jl=2;msg=H[k].n+': '+H[x.k].n+' زندانی شد.'}
  if(k==='bud'){u.dd=1;boom(u);u.hp=0}
  if(k==='que'){const w=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&rng(u,x)&&near(u,x)),x=w[RL()*w.length|0];hit(u,x,180+.3*x.max)}
- if(k==='ft')chain(u,t).forEach((x,i)=>{hit(u,x,[250,200,150][i]);if(!sy(x,'مشکی',2)){x.max=Math.round(x.max*.9);x.hp=Math.min(x.hp,x.max);x.dm=(x.dm||1)*.9}});
+ if(k==='ft')chain(u,t).forEach((x,i)=>{if(!sy(x,'مشکی',2)){x.max=Math.max(1,Math.round(x.max*.9));if(x.hp>x.max)x.hp=x.max;x.dm=(x.dm||1)*.9}hit(u,x,[250,200,150][i])});
  if(k==='mac'){if(!u.mb)u.mb=true;else{macBomb(u);u.d2=true;u.mb=false}}
  if(k==='bri'){const l=add('lich',u.o,t.c,t.r);l.mv=0;l.act=true}
  if(H[k].o1)u.used=(u.used|0)+1;u.act=true;u.mv=0;MV--;after()}
 function endTurn(auto){if(smnRun(auto))return;endTurn0(auto)}
 function endTurn0(auto){const was=P;shopOpen=false;spl=null;try{gasHitCheck()}catch(e){}
- U.filter(u=>u.o===P&&u.k==='mac'&&u.hp>0&&u.mb&&U.some(x=>x.hp>0&&x.o!==u.o&&x.bb>0)).forEach(u=>{try{macBomb(u)}catch(e){console.error('macAuto',e)}u.d2=true;u.mb=false}); /* ماشین نبرد: پایان راند خودکار شلیک می‌کند */
+ U.filter(u=>u.o===P&&u.k==='mac'&&u.hp>0&&u.mb&&U.some(x=>x.hp>0&&x.o!==u.o&&x.bb>0)).forEach(u=>{const f0=FXI;FXI=0;/* بدون انیمیشنِ تأخیری: نتیجه باید روی همهٔ دستگاه‌ها دقیقاً هم‌زمان و یکسان باشد */try{macBomb(u)}catch(e){console.error('macAuto',e)}finally{FXI=f0}u.d2=true;u.mb=false}); /* ماشین نبرد: پایان راند خودکار شلیک می‌کند */
  U.filter(u=>u.o===P).forEach(u=>{if(u.k==='sno')u.hp=Math.max(0,u.hp-100);if(sy(u,'مشکی',2))u.bk=Math.min(60,(u.bk|0)+(sy(u,'مشکی',4)?12:6));if(u.im>0){u.im--;if(u.im===0&&u.imu)u.hp=0}if(u.rg>0)u.rg--;if(sy(u,'اژدها',2)&&u.hp<u.max)u.hp=Math.min(u.max,u.hp+80);if(sy(u,'ساپورتر',2)&&(T>>1)%2===1)u.inv=true;if(u.fly>0)u.fly--;if(u.crit>0)u.crit--;u.weak=0;['fr','jl','sl','sh','bf','bl','fz','cu','ra','is','rt'].forEach(f=>{if(u[f]>0)u[f]--});if(u.ps>0){u.hp=Math.max(0,u.hp-20);u.ps--}if(u.wd)u.hp=Math.max(0,u.hp-40);if(!(u.bf>0)&&!u.bfp)u.bm=1;if(u.k==='ikh'){if(!u.atk)u.inv=u.zp=true;u.atk=false}});
  U.forEach(u=>{if(u.mk>0)u.mk--});if(SY[P]['کهکشان']>=2){const e=U.filter(x=>x.hp>0&&x.o!==P&&!x.inv);if(e.length){const x=e[RL()*e.length|0];x.hp=Math.max(0,x.hp-200)}}P=1-P;T++;try{gasRound()}catch(e){}zoneTick();startTurn();sel=null;mode='mv';msg=(auto?'حرکت‌های '+NM[was]+' تمام شد. ':'')+'نوبت '+NM[P]+'.'+(GAS.msg||'');GAS.msg='';after()}
 let autoT=0;
@@ -829,8 +832,8 @@ function canAct(){if(over||phase!=='play'||MV<1)return false;
  return U.some(u=>{if(u.o!==P||u.hp<=0)return false;if(Object.keys(reach(u)).length||swapMates(u).length)return true;
   if(u.act||u.mo)return false;if(U.some(t=>t.hp>0&&canHit(u,t)))return true;
   return !!H[u.k].c&&u.mv>=1&&E[P]>=cost(u)&&abT(u).length>0})}
-function autoCheck(){if(phase!=='play'||over||autoT||LOCK||canAct()||!mine())return;
- autoT=setTimeout(()=>{autoT=0;if(phase==='play'&&!over&&!canAct()&&mine())net({a:'end'})},1100)}
+function autoCheck(){if(phase!=='play'||over||autoT||LOCK||CATCH||(ONLINE&&Q.length)||canAct()||!mine())return;
+ autoT=setTimeout(()=>{autoT=0;if(phase==='play'&&!over&&!CATCH&&!(ONLINE&&Q.length)&&!canAct()&&mine())net({a:'end'})},1100)}
 /* ===== رابط کاربری ===== */
 const PX=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 let LOG=[],lastMsg='';
@@ -944,7 +947,7 @@ function resize(){
 function placeCamera(){
  const f=Math.tan(camera.fov*Math.PI/360),need=Math.max(7.4/f,5.3/(f*aspectNow))*1.03*camZoom;
  camera.position.set(CTR.x+Math.sin(camYaw)*Math.cos(camPitch)*need,Math.sin(camPitch)*need,CTR.z+Math.cos(camYaw)*Math.cos(camPitch)*need);
- camera.lookAt(CTR.x,0,CTR.z+1.1)}
+ camera.lookAt(CTR.x+Math.sin(camYaw)*1.1,0,CTR.z+Math.cos(camYaw)*1.1)}   /* نقطهٔ نگاه باید با چرخش دوربین بچرخد تا بازیکن دوم هم میدان را هم‌جا ببیند */
 
 function mkLabel(){const cv2=document.createElement('canvas');cv2.width=LW;cv2.height=LH;const tex=new THREE.CanvasTexture(cv2);tex.colorSpace=THREE.SRGBColorSpace;
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,toneMapped:false}));sp.scale.set(LW/LU*.7,LH/LU*.7,1);sp.renderOrder=10;return{cv:cv2,tex,sp}}
@@ -3582,7 +3585,8 @@ function drApply(d){
 /* ===== جزئیات گرافیکی و صدا (افزوده؛ منطق بازی دست‌نخورده) ===== */
 let AC,MG,NBF,FXI=0,PA=[],PB,PTS,PU,GL,RGG,RG=[],PJ=[],BL=[],CX=null,shk=0,t0=performance.now();
 const FS=new Map(),NPT=1400,gate={},rd=Math.random,rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],gok=(n,ms)=>{const t=performance.now();if(t-(gate[n]||0)<ms)return false;gate[n]=t;return true};
-function au(){if(document.hidden)return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();MG=AC.createGain();MG.gain.value=.8;MG.connect(c);c.connect(AC.destination)}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+var CATCH=0,CATCHT=0,FXI0=0;
+function au(){if(document.hidden||CATCH)return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();MG=AC.createGain();MG.gain.value=.8;MG.connect(c);c.connect(AC.destination)}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 addEventListener('pointerdown',au,{passive:true});
 function nz(d,ft,f0,f1,q,g,dl){const a=au();if(!a)return;if(!NBF){NBF=a.createBuffer(1,a.sampleRate,a.sampleRate);const x=NBF.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=rd()*2-1}
  const t=a.currentTime+(dl||0),s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=NBF;f.type=ft;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(v);v.connect(MG);s.start(t,rd()*.4,d)}
@@ -4084,14 +4088,18 @@ function net(c){
   if(ONLINE&&MATCH&&(!CONN||!AUTHED)){flash('📡 اتصال قطع است؛ حرکتت ارسال نشد');return}
   if(!ONLINE){if(c.a==='init'&&c.seed==null)c.seed=(Math.random()*2147483647)|0;apply(c);return}
   if(phase!=='play'&&(c.a==='cell'||c.a==='shop'||c.a==='dr'||c.a==='to'))c.o=ME;
+  if(phase==='play'&&PLAYC.has(c.a))c.b=CURN;   /* آخرین دستوری که فرستنده دیده؛ برای رد دستورهای کهنه بعد از قطعی/بازگشت */
   sendW({t:'cmd',c})}
+var CURN=-1,LASTS=[-1,-1];
 function apply(c){
   RNQ=(ONLINE&&c&&Array.isArray(c.rn))?c.rn.slice():null;
-  if(ONLINE&&phase==='play'&&PLAYC.has(c.a)&&c.s!==P)return;   /* فاز بازی: فقط دستورِ بازیکنِ نوبتی (مُهر سرور) پذیرفته می‌شود */
+  if(ONLINE&&c.rs!=null)RS=c.rs|0;   /* عدد تصادفی هر دستور را سرور می‌دهد */
+  if(ONLINE&&phase==='play'&&PLAYC.has(c.a)&&c.s!==P)return;
+  if(ONLINE&&phase==='play'&&PLAYC.has(c.a)&&c.b!=null&&(c.s===0||c.s===1)&&c.b<LASTS[1-c.s])return;   /* فرستنده هنوز آخرین حرکت حریف را ندیده بوده → دستور کهنه است و روی همهٔ دستگاه‌ها یکسان نادیده گرفته می‌شود */   /* فاز بازی: فقط دستورِ بازیکنِ نوبتی (مُهر سرور) پذیرفته می‌شود */
   if(ONLINE&&DSV&&c.o!=null&&phase!=='play'&&(c.a==='cell'||c.a==='shop'||c.a==='dr'||c.a==='to')){
     if(c.o===ME){apply0(c)}
     else if(c.o===0||c.o===1){DSV[ME]=dsSnap();DSW=true;dsLoad(DSV[c.o]);try{apply0(c)}finally{DSV[c.o]=dsSnap();dsLoad(DSV[ME]);DSW=false}}
-    if(BEGINQ){BEGINQ=false;DSV=null;beginPlay()}else draw();return}
+    if(BEGINQ){BEGINQ=false;DSV=null;if(c.go!=null)RS=c.go|0;beginPlay()}else draw();return}
   apply0(c)}
 const PLAYC=new Set(['cell','ab','shop','spc','cast','end']);
 function castOk(c){const S=SPELLS[c.k];if(!S||!S.t||!Number.isInteger(c.x)||!Number.isInteger(c.y)||!inb(c.x,c.y)||!Array.isArray(c.pt)||c.pt.length!==3||!c.pt.every(Number.isFinite)||!Array.isArray(c.cells)||c.cells.length>COLS*ROWS)return false;
@@ -4108,13 +4116,29 @@ function apply0(c){
    case 'to':if(phase==='pick'||phase==='place')drTimeout();break;
    case 'end':if(phase==='play'&&!over&&!canAct()){clearTimeout(autoT);autoT=0;endTurn(true)}break;
   }}
+/* وضعیت کامل بازی؛ مرجع، وضعیت سرور است */
+function snapGame(){const ref=(k,v)=>{const i=v&&typeof v==='object'?U.indexOf(v):-1;return i<0?v:{__u:i}};
+  const units=U.map(u=>{const o={};for(const k in u)if(k!=='vq')o[k]=u[k];return o});
+  return JSON.stringify({units,P,T,E,MV,D,ST,SC,SP,GRV,over,RS},ref)}
+function fixGame(s){const d=JSON.parse(s),old=U.slice();
+  const list=d.units.map((x,i)=>old[i]&&old[i].k===x.k&&old[i].o===x.o?old[i]:{});
+  const back=v=>{if(!v||typeof v!=='object')return v;if(v.__u!=null)return list[v.__u];for(const k in v)v[k]=back(v[k]);return v};
+  d.units.forEach((x,i)=>{for(const k in x)list[i][k]=back(x[k]);list[i].vq=null});
+  U=list;P=d.P;T=d.T;E=d.E;MV=d.MV;D=d.D;ST=back(d.ST);SC=d.SC;SP=d.SP;GRV=back(d.GRV);over=d.over;RS=d.RS;sel=null;mode='mv';draw()}
 function stHash(){const a=JSON.stringify([phase==='play'?'p':'d',phase==='play'?P:0,T,E,MV,over,RS,U.map(u=>[u.k,u.o,u.c,u.r,u.hp|0,u.mv,u.act?1:0]),phase==='play'?0:FIN.join(),phase==='play'?null:TP,phase==='play'?null:SP]);let h=5381;for(let i=0;i<a.length;i++)h=(h*33^a.charCodeAt(i))|0;return h}
 setInterval(()=>{
   while(Q.length&&!LOCK){const m=Q.shift();CURG=m.g;
     try{apply(m.c)}catch(e){console.error('apply',m,e)}
-    if(MATCH&&U){const h=stHash(),k=m.g+':'+m.n;HM[k]=h;if(OH[k]!==undefined&&OH[k]!==h)desync=true;sendW({t:'h',g:m.g,n:m.n,h,p:phase==='play'?1:0})}}
+    CURN=m.c&&m.c.a==='init'?m.n:Math.max(CURN,m.n);if(m.c&&m.c.a==='init')LASTS=[m.n,m.n];else if(m.c&&(m.c.s===0||m.c.s===1))LASTS[m.c.s]=Math.max(LASTS[m.c.s],m.n);
+    if(MATCH&&U){const h=stHash(),k=m.g+':'+m.n;if(phase==='play')HM[k]=h;if(phase==='play'&&OH[k]!==undefined&&OH[k]!==h)desync=true;sendW({t:'h',g:m.g,n:m.n,h,p:phase==='play'?1:0})}}
+  if(CATCH&&((!Q.length&&!LOCK)||Date.now()-CATCHT>25000))catchEnd();
   if(loadMode==='match'&&!LOBBY&&Date.now()-loadStart>=3000){ldSet(100);hideLoad();entryMusic()}
 },25);
+/* همگام‌سازی سریع بعد از برگشت به بازی: به‌جای بازپخش نمایشی از اول، همهٔ حرکت‌ها بی‌جلوه و بی‌صدا و پشت یک صفحهٔ «در حال همگام‌سازی» اجرا می‌شود و بازی از لحظهٔ فعلی نمایش داده می‌شود */
+function catchBegin(){if(CATCH)return;CATCH=1;LOCK=0;clearTimeout(autoT);autoT=0;try{smnGen++}catch(_){}CATCHT=Date.now();FXI0=FXI;FXI=0;
+  let o=$('syncOv');if(!o){o=document.createElement('div');o.id='syncOv';o.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b0f14;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:18px;direction:rtl;text-align:center';o.innerHTML='<div style="font-size:42px">⏳</div><div>در حال همگام‌سازی با بازی…</div><small style="opacity:.7">چند لحظه صبر کن</small>';document.body.appendChild(o)}o.hidden=false;o.style.display='flex'}
+function catchEnd(){if(!CATCH)return;CATCH=0;FXI=FXI0;const o=$('syncOv');if(o){o.hidden=true;o.style.display='none'}try{unitG.forEach((g,u)=>{if(u&&g){g.position.set(CELL_X(u.c),g.position.y,CELL_Z(u.c,u.r))}})}catch(_){}try{draw()}catch(e){console.error(e)}}
+{const _d=draw;draw=function(){if(CATCH)return;return _d.apply(this,arguments)}}
 function netUI(){const el=$('net'),t=$('netT'),b=$('netMenu');
   if(!MATCH&&!OFFG){el.hidden=true;const bb=$('dcBan');if(bb)bb.hidden=true;return}el.hidden=false;let s,cls='';b.hidden=!OFFG;
   if(OFFG)s=BOTG?'تمرین با هوش مصنوعی':'بازی حضوری';
@@ -4170,9 +4194,10 @@ function onMsg(m){
    case 'invwait':invWait=m.to;closeOv();if(curScr!=='scrBt')showScr('scrBt');else renderFL();break;
    case 'invend':invWait=null;if(m.why==='declined')toast(m.who+' دعوت را رد کرد');else if(m.why==='timeout')toast(m.who+' پاسخ نداد');else if(m.why==='offline')toast(m.who+' آفلاین شد');if(curScr==='scrBt')renderFL();break;
    case 'match':startMatch(m);break;
-   case 'hello':case 'redo':if(m.t0){GT0=m.t0;SOFF=Date.now()-m.now}Q=m.log.map((c,n)=>({g:m.g,n,c}));HM={};OH={};desync=false;break;
+   case 'hello':case 'redo':if(m.t0){GT0=m.t0;SOFF=Date.now()-m.now}Q=m.log.map((c,n)=>({g:m.g,n,c}));HM={};OH={};desync=false;if(MATCH&&m.log.length>2)catchBegin();break;
    case 'cmd':if(m.c&&m.c.a==='init'&&m.t0){GT0=m.t0;SOFF=Date.now()-m.now}if(MATCH)Q.push({g:m.g,n:m.n,c:m.c});break;
    case 'opp':oppOn=m.on;oppOff=m.on?0:Date.now();break;
+   case 'fix':if(MATCH&&phase==='play'&&!Q.length&&!LOCK&&CURN===m.n){fixGame(m.s);desync=false}break;
    case 'h':{const k=m.g+':'+m.n;if(HM[k]!==undefined&&HM[k]!==m.h)desync=true;else OH[k]=m.h;break}
    case 'abort':if(MATCH&&!over){abortInfo=m;over=true;shopOpen=false;try{cfClose()}catch(_){}clearTimeout(autoT);autoT=0;draw()}break;
   }}
@@ -5017,7 +5042,7 @@ function install(){
   try{frame()}catch(e){}
   c.layers.mask=3;var rr=_r.call(renderer,s,c);if(UL){try{bloom()}catch(e){}}return rr};
  var pc=placeCamera;
- placeCamera=function(){pc();if(MS){var t=performance.now()/1000;camera.lookAt(CTR.x,0,CTR.z+.3)}};
+ placeCamera=function(){pc();if(MS){var t=performance.now()/1000;camera.lookAt(CTR.x+Math.sin(camYaw)*.3,0,CTR.z+Math.cos(camYaw)*.3)}};
  mkUI();apply()}
 
 /* --- صدا + پنل «گرافیک و صدا» --- */
@@ -5090,7 +5115,7 @@ var CB={
 'تانک':['','قهرمان‌های سنگین‌وزنی که سریع‌تر به خط مقدم می‌رسند.',{2:'همهٔ تانک‌ها ۱ حرکت اضافه در هر نوبت می‌گیرند.'},'کریمسون ۱ حرکتی با این کمبو ۲ حرکتی می‌شود.'],
 'کریسدور':['','ضربه‌زنندگانی که بعد از حمله هم می‌توانند عمل کنند.',{2:'بعد از ضربه زدن هنوز می‌توانند حرکت کنند (البته با یک حرکتِ کمتر از اصلشان).',4:'بعد از ضربه زدن با شانس ۵۰٪ می‌توانند دوباره حمله کنند.'},'برای ضربه‌بزن-و-فرار فوق‌العاده است.'],
 'سامورایی':['','شمشیرزنانی که با شانس ضربهٔ بحرانی می‌زنند.',{2:'هر ضربه ۱ از ۳ شانس دارد که ۱٫۵ برابر آسیب بزند.',4:'هر ضربه ۱ از ۳ شانس دارد که ۲ برابر آسیب بزند.'},'هر چه تعداد ضربه‌ها بیشتر باشد، این شانس بیشتر خودش را نشان می‌دهد. فقط روی ضربهٔ عادی اثر دارد، نه قابلیت‌ها.'],
-'نفرینی':['','نیروهای تاریکی که تحمل بزرگ‌ترین دشمن‌ها را کم می‌کنند.',{2:'هر دشمنی که بمیرد برای تو به یک اسکلت تبدیل می‌شود، و هر قهرمان نفرینیِ تو که بمیرد به دث‌نایت تبدیل می‌شود.',4:'جانِ کل ۲ دشمنی که بیشترین جان را دارند ۳۵٪ کم می‌شود (مگر دارای «مشکی ۲» باشند). این کاهش روی ساختمان‌ها اثر ندارد و قبل از افزایش کمبوی کاپیتان اعمال می‌شود.'},'سطح ۲ همهٔ اثرهای سطح ۱ را هم دارد.'],
+'نفرینی':['','نیروهای تاریکی که تحمل بزرگ‌ترین دشمن‌ها را کم می‌کنند.',{2:'دشمنی که به دست یکی از قهرمان‌های نفرینیِ تو کشته شود به یک اسکلت برای تو تبدیل می‌شود، و هر قهرمان نفرینیِ تو که بمیرد به دث‌نایت تبدیل می‌شود.',4:'جانِ کل ۲ دشمنی که بیشترین جان را دارند ۳۵٪ کم می‌شود (مگر دارای «مشکی ۲» باشند). این کاهش روی ساختمان‌ها اثر ندارد و قبل از افزایش کمبوی کاپیتان اعمال می‌شود.'},'سطح ۲ همهٔ اثرهای سطح ۱ را هم دارد.'],
 'سرخ':['','قهرمان‌های آتشین و سرسخت؛ در برابر یخ و فریز بی‌اثرند.',{2:'همهٔ ضربه‌هایشان ۸۰ آسیب بیشتر می‌شود و در برابر فریز و کندی مصون می‌شوند.',4:'همهٔ ضربه‌هایشان ۱۶۰ آسیب بیشتر می‌شود و در برابر فریز و کندی مصون می‌شوند.'},'دشمنی که سرخ‌ها بزنند چند ثانیه می‌سوزد (جلوهٔ آتش). افزایش آسیب فقط روی ضربهٔ عادی اعمال می‌شود، نه قابلیت‌ها.'],
 'انجماد':['','سرمای این قهرمان‌ها دشمن را قفل می‌کند.',{2:'هر ضربه‌شان با شانس ۲ از ۳ هدف را یک نوبت فریز می‌کند (دشمن نمی‌تواند عمل کند).'},'روی «سرخ ۲» اثر ندارد.'],
 'مشکی':['','قهرمان‌هایی که با گذشت نوبت‌ها قوی‌تر می‌شوند و از اثرهای بد مصون‌اند.',{2:'بعد از هر نوبت ۶٪ آسیب بیشتر می‌گیرند (۶٪، ۱۲٪، ۱۸٪… تا سقف ۵۰٪).',4:'بعد از هر نوبت ۱۰٪ آسیب بیشتر می‌گیرند (۱۰٪، ۲۰٪، ۳۰٪… تا سقف ۵۰٪).'},'در سطح ۲ در برابر ضعیف‌سازی، فریز، زندانی، قفل قابلیت و بسیاری افکت‌های بد دیگر هم مصون‌اند.'],
@@ -5213,22 +5238,30 @@ function spellDetail(k){var s=SPELLS[k],d=SPD[k];
  return '<div class="kbh"><div class="em">'+d[0]+'</div><div class="hn"><h3>'+esc(qn(s.n))+'</h3><p>طلسم</p></div></div>'+
  '<div class="kbs" style="grid-template-columns:1fr"><div><i></i><b>'+px(s.x)+' اکسیر</b><small>هزینهٔ خرید در مرحلهٔ انتخاب</small></div></div>'+
  card('چه می‌کند؟',esc(d[1]),'g')}
+function bldDetail(k){var b=BLD[k],st=[['جان',b.hp]];if(b.d>0)st.push(['آسیب',b.d]);if(b.r>0)st.push(['برد',b.r]);
+ return '<div class="kbh"><div class="em">'+b.i+'</div><div class="hn"><h3>'+esc(b.n)+'</h3><p>ساختمان</p></div></div>'+
+ '<div class="kbs" style="grid-template-columns:repeat('+st.length+',1fr)">'+st.map(function(x){return '<div><i></i><b>'+px(x[1])+'</b><small>'+x[0]+'</small></div>'}).join('')+'</div>'+
+ card('چه می‌کند؟',esc(b.t||''),'g')+
+ card('نکته','ساختمان یک خانه را اشغال می‌کند، حرکت نمی‌کند و آخر هر نوبت قابلیتش را اجرا می‌کند.')}
 function show(v){var T=ov.querySelector('#kbT'),back=ov.querySelector('#kbBack'),b=body,h='';
  back.style.display=stack.length>1?'':'none';
  if(v.t==='home'){T.textContent='دانش‌نامه';
   h=item('','قهرمان‌ها','','','l:h')+
   item('','کمبوها','','','l:c')+
-  item('','طلسم‌ها','','','l:s');}
+  item('','طلسم‌ها','','','l:s')+
+  item('','ساختمان‌ها','','','l:b');}
  else if(v.t==='l'){
   if(v.g==='h'){T.textContent='قهرمان‌ها';
    h='<input class="kbq" id="kbQ" placeholder="جستجوی نام قهرمان…" value="'+esc(lastSearch)+'" autocomplete="off"><div id="kbL" style="display:flex;flex-direction:column;gap:8px"></div>';b.innerHTML=h;
    var f=function(){var q=(ov.querySelector('#kbQ').value||'').trim();lastSearch=q;ov.querySelector('#kbL').innerHTML=heroes().filter(function(k){return !q||H[k].n.indexOf(q)>=0}).map(function(k){return item(EM[k],qn(H[k].n),'','','d:h:'+k)}).join('')||'<div class="dp">چیزی پیدا نشد.</div>'};
    ov.querySelector('#kbQ').oninput=f;f();ov.scrollTop=0;return}
   if(v.g==='c'){T.textContent='کمبوها';h=Object.keys(CB).map(function(k){return item(CB[k][0],k,'','','d:c:'+k)}).join('')}
+  if(v.g==='b'){T.textContent='ساختمان‌ها';h=Object.keys(BLD).map(function(k){return item(BLD[k].i,BLD[k].n,'','','d:b:'+k)}).join('')}
   if(v.g==='s'){T.textContent='طلسم‌ها';h=Object.keys(SPD).map(function(k){return item(SPD[k][0],qn(SPELLS[k].n),'','','d:s:'+k)}).join('')}}
  else if(v.t==='d'){
   if(v.g==='h'){T.textContent=qn(H[v.k].n);h=heroDetail(v.k)}
   if(v.g==='c'){T.textContent='کمبوی '+v.k;h=comboDetail(v.k)}
+  if(v.g==='b'){T.textContent=BLD[v.k].n;h=bldDetail(v.k)}
   if(v.g==='s'){T.textContent=qn(SPELLS[v.k].n);h=spellDetail(v.k)}}
  b.innerHTML=h;ov.scrollTop=0;try{b.scrollTop=0}catch(e){}}
 function go(v){stack.push(v);show(v)}
