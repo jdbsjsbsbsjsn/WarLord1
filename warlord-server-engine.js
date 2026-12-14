@@ -6,6 +6,9 @@ const find = (re, from = 0) => { const i = html.findIndex((l, n) => n >= from &&
 const a = find(/^let RS=\(Date\.now/), b = find(/^<\/script>/, a);
 const c = find(/^function apply\(c\)\{/), d = find(/^function stHash\(/);
 const s0 = find(/^function snapGame\(/);
+// قانون گاز سمی در بلوک دیگری از index.html است
+const g0 = find(/^var GAS=\{/), g1 = find(/^function gasAnim\(/);
+const gasSrc = new vm.Script(html.slice(g0, g1).join('\n'));
 const PRE = 'var devicePixelRatio=0;';
 const gameSrc = new vm.Script(html.slice(a, b).join('\n'));
 const applySrc = new vm.Script(html.slice(c, s0).concat(html.slice(s0, d + 1)).join('\n'));
@@ -31,7 +34,7 @@ module.exports = function createGame(seed) {
   for (const n of ['document', 'navigator', 'location', 'THREE', 'ResizeObserver', 'Image', 'fetch', 'WebSocket', 'matchMedia', 'getComputedStyle', 'history', 'screen', 'GX', 'SFX']) ctx[n] = stub();
   ctx.document.fonts = null; ctx.window = ctx; vm.createContext(ctx);
   vm.runInContext(PRE, ctx);
-  gameSrc.runInContext(ctx); applySrc.runInContext(ctx);
+  gameSrc.runInContext(ctx); applySrc.runInContext(ctx); gasSrc.runInContext(ctx);
   const snap = () => vm.runInContext('snapGame()', ctx);
   vm.runInContext('draw=function(){zsync()}', ctx);
   const flush = () => { for (let n = 0; timers.length && n < 5000; n++) { timers.sort((x, y) => x.at - y.at); const t = timers.shift(); if (t.at - now > 20000) continue; now = t.at; try { t.f(); } catch (e) {} } };

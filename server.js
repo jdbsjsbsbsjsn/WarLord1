@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 let createGame = null;
 try { createGame = require('./warlord-server-engine.js'); } catch (e) { console.error('موتور سرور بارگذاری نشد:', e.message); }
-const SERVER_JUDGE = process.env.SERVER_JUDGE !== '0';   // ۱ = داور نتیجه خود سرور است
+const SERVER_JUDGE = process.env.SERVER_JUDGE === '1';   // ۱ = داور نتیجه خود سرور است
 
 // هر دستور روی نسخهٔ سرور هم اجرا می‌شود
 function simulate(mt, c, n) {
@@ -716,7 +716,7 @@ const HASH_STRICT = process.env.HASH_STRICT !== '0';
 function checkHash(mt, i, m) {
   if (m.p !== 1 || m.g !== mt.g || !Number.isInteger(m.n) || m.n < 0 || m.n > 6000 || !Number.isInteger(m.h)) return;
   if (mt.sim && mt.simH[m.n] !== undefined && mt.simH[m.n] !== m.h && !mt.simBad) { mt.simBad = true; console.log('اختلاف موتور سرور با گوشی در دستور', m.n, 'بازیکن', i); }
-  if (mt.sim && m.n === mt.log.length - 1 && mt.simH[m.n] !== undefined && mt.simH[m.n] !== m.h) sendU(mt.p[i], { t: 'fix', n: m.n, s: mt.sim.snap() });
+  if (mt.sim && m.n === mt.log.length - 1 && mt.simH[m.n] !== undefined && mt.simH[m.n] !== m.h) sendU(mt.p[i], { t: 'diff', n: m.n });
   const e = mt.hs.get(m.n) || [undefined, undefined];
   e[i] = m.h; mt.hs.set(m.n, e);
   if (!mt.desync && e[0] !== undefined && e[1] !== undefined && e[0] !== e[1]) {

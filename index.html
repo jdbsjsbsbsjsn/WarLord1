@@ -2,6 +2,14 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>جنگ‌سالار سه‌بعدی</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+<script>/* گزارشگر خطا: علت صفحهٔ سفید را روی صفحه نشان می‌دهد */
+(function(){var L=[];window.dbgShow=show;function show(m){L.push(m);if(L.length>6)L.shift();var b=document.getElementById('dbgBox');
+ if(!b){if(!document.body)return;b=document.createElement('div');b.id='dbgBox';b.dir='ltr';b.style.cssText='position:fixed;left:8px;right:8px;top:40%;z-index:2147483647;background:#900;color:#fff;font:12px monospace;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-word';b.onclick=function(){b.remove()};document.body.appendChild(b)}
+ b.textContent=L.join('\n')}
+addEventListener('error',function(e){if(e.message)show('ERROR '+e.message+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno)});
+addEventListener('unhandledrejection',function(e){show('PROMISE '+((e.reason&&e.reason.message)||e.reason))});
+document.addEventListener('webglcontextlost',function(){show('WEBGL CONTEXT LOST  q='+(function(){try{return localStorage.getItem('jt_gq')}catch(_){return '?'}})()+' dpr='+devicePixelRatio+' mem='+navigator.deviceMemory)},true)})();
+</script>
 <script>addEventListener("error",e=>{const d=document.createElement("div");d.style.cssText="position:fixed;z-index:99;inset:auto 8px 8px 8px;background:#300;color:#fff;font:12px monospace;padding:8px;border-radius:8px;direction:ltr;white-space:pre-wrap";d.textContent="ERR: "+(e.message||(e.target&&e.target.src)||"?");document.body&&document.body.appendChild(d)},true)</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://unpkg.com/three@0.160.0/build/three.min.js"><\/script>')</script>
@@ -4198,6 +4206,7 @@ function onMsg(m){
    case 'cmd':if(m.c&&m.c.a==='init'&&m.t0){GT0=m.t0;SOFF=Date.now()-m.now}if(MATCH)Q.push({g:m.g,n:m.n,c:m.c});break;
    case 'opp':oppOn=m.on;oppOff=m.on?0:Date.now();break;
    case 'fix':if(MATCH&&phase==='play'&&!Q.length&&!LOCK&&CURN===m.n){fixGame(m.s);desync=false}break;
+   case 'diff':if(window.dbgShow)dbgShow('SERVER DIFF step '+m.n+' turn '+T+' units '+U.map(u=>u.k).join());break;
    case 'h':{const k=m.g+':'+m.n;if(HM[k]!==undefined&&HM[k]!==m.h)desync=true;else OH[k]=m.h;break}
    case 'abort':if(MATCH&&!over){abortInfo=m;over=true;shopOpen=false;try{cfClose()}catch(_){}clearTimeout(autoT);autoT=0;draw()}break;
   }}
