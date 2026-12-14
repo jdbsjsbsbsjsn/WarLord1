@@ -12,7 +12,7 @@ const SERVER_JUDGE = process.env.SERVER_JUDGE === '1';   // ۱ = داور نتی
 // هر دستور روی نسخهٔ سرور هم اجرا می‌شود
 function simulate(mt, c, n) {
   try {
-    if (c.a === 'init') { mt.sim = createGame ? createGame(c.seed) : null; mt.simH = []; mt.simBad = false; mt.draft = !!mt.sim; mt.playN = 0; return; }
+    if (c.a === 'init') { mt.sim = createGame ? createGame(c.seed) : null; mt.simH = []; mt.simBad = false; mt.draft = false; /* مخفی کردن چیدمان فعلاً خاموش: باعث ناهمگامی می‌شد */ mt.playN = 0; return; }
     if (!mt.sim) return;
     mt.sim.online(c.gs != null ? { ...c, go: c.gs } : c, n); mt.simH[n] = mt.sim.hash();
     const w = mt.sim.winner();
