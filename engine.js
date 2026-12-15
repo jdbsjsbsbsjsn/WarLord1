@@ -109,6 +109,8 @@ const DRAFT_CMDS = new Set(['cell', 'shop', 'dr', 'to']);
 const draftRandoms = () => [0, 1].map(() => Array.from({ length: 600 }, () => crypto.randomInt(0, 2 ** 32) / 2 ** 32));
 function route(mt, n, c, wasDraft, isDraft, deliver) {
   const put = (i, n2, c2) => { mt.view[i].push([n2, c2]); deliver(i, n2, c2); };
+  if (c.a === 'init') mt.hide = !!c.rns;          // بدون rns = پنهان‌کاری خاموش: همه‌چیز زنده برای هر دو
+  if (!mt.hide) { if (c.a === 'init') mt.view = [[], []]; [0, 1].forEach(i => put(i, n, c)); return; }
   if (c.a === 'init') {
     mt.view = [[], []]; mt.held = [[], []]; mt.rns = c.rns;
     [0, 1].forEach(i => put(i, n, { ...c, rns: c.rns.map((r, j) => (j === i ? r : null)) }));

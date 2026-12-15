@@ -605,7 +605,7 @@ function push(mt, c) {
     mt.sh = [];
     mt.draftT = setTimeout(() => { if (mt.ended || mt.g !== g0) return; push(mt, { a: 'to', o: 0 }); push(mt, { a: 'to', o: 1 }); }, 165500); }
   if (mt.log.length > 6000) return;
-  if (c.a === 'init') c.rns = draftRandoms();
+  if (c.a === 'init' && process.env.HIDE_DRAFT === '1') c.rns = draftRandoms();   // فعلاً پیش‌فرض خاموش
   const drafting = () => !!mt.game && mt.game.state().phase !== 'play';
   const wasDraft = drafting();
   if (wasDraft && c.a !== 'init' && !DRAFT_CMDS.has(c.a)) return;
