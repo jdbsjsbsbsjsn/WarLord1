@@ -491,7 +491,7 @@ function endTurn0(auto){const was=P;shopOpen=false;spl=null;try{gasHitCheck()}ca
  U.forEach(u=>{if(u.mk>0)u.mk--});if(SY[P]['کهکشان']>=2){const e=U.filter(x=>x.hp>0&&x.o!==P&&!x.inv);if(e.length){const x=e[RL()*e.length|0];x.hp=Math.max(0,x.hp-210)}}P=1-P;T++;try{gasRound()}catch(e){}zoneTick();startTurn();sel=null;mode='mv';msg=(auto?'حرکت‌های '+NM[was]+' تمام شد. ':'')+'نوبت '+NM[P]+'.'+(GAS.msg||'');GAS.msg='';after()}
 function endTurn(auto){if(smnRun(auto))return;endTurn0(auto)}
 function zoneTick(){for(let i=ZN.length-1;i>=0;i--)if(ZN[i].until<=T){zoneRm(ZN[i]);ZN.splice(i,1)}zsync()}
-function swapMates(u){return canMv(u)?U.filter(x=>x.hp>0&&x.o===u.o&&x!==u&&dist(u,x)===1&&!(x.k in BLD)&&x.k!=='bld_dr'&&!(x.k==='ikh'&&!x.rel)):[]}
+function swapMates(u){return canMv(u)?U.filter(x=>x.hp>0&&x.o===u.o&&x!==u&&dist(u,x)===1&&!(x.k in BLD)&&x.k!=='sno'&&x.k!=='bld_dr'&&!(x.k==='ikh'&&!x.rel)):[]}
 function cost(u){return Math.max(0,(u.k==='mac'&&u.mb?2:H[u.k].c)-(sy(u,'ساچمه',2)?1:0))}
 const canHit=(a,t)=>t.o!==a.o&&(a.k!=='ikh'||a.rel)&&rng(a,t)&&!t.inv&&!(t.fly>0&&H[a.k].r===1&&!['gq','fd','ft'].includes(a.k))&&(a.k!=='mak'||a.ammo>0)&&(a.k!=='gq'||a.sh2>0)&&a.mv>0&&MV>0&&near(a,t);
 /* مرحلهٔ ۳: حمله و دمیج */
@@ -526,7 +526,7 @@ function attack0(a,t){
  if(a.k==='med'&&!sy(t,'مشکی',2)&&RL()<(a.sn|0)/6)t.ps=2;
  if(a.k==='dw'){window.DWSPL=1;try{U.filter(x=>x.hp>0&&x.o!==a.o&&x!==t&&dist(t,x)===1).forEach(x=>hit(a,x,d))}finally{window.DWSPL=0}}
  if(a.k==='dn')a.sc=(a.sc|0)+1;
- if(a.k==='dk'){const f=(a.kc|0)>=3||RL()<.5;a.kc=f?0:(a.kc|0)+1;if(f&&t.hp>0){const[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(t.c,t.r),[c,w]=toO(2*q2-q1,2*r2-r1);if(t.k in BLD||t.k==='bld_dr'){}else if(inb(c,w)&&fr(c,w)){t.c=c;t.r=w}else{try{dkBlocked(a,t)}catch(e){}}}}
+ if(a.k==='dk'){const f=(a.kc|0)>=3||RL()<.5;a.kc=f?0:(a.kc|0)+1;if(f&&t.hp>0){const[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(t.c,t.r),[c,w]=toO(2*q2-q1,2*r2-r1);if(t.k in BLD||t.k==='bld_dr'||t.k==='sno'){}else if(inb(c,w)&&fr(c,w)){t.c=c;t.r=w}else{try{dkBlocked(a,t)}catch(e){}}}}
  if(a.k==='ear'){const s=ST.filter(z=>z.o===a.o);s.forEach(z=>z.heal=Math.min(z.max,z.heal+H.ear.d/s.length))}
  if(a.k==='eld'){const w=U.filter(x=>x.o===a.o&&x!==a&&x.hp>0&&x.hp<x.max&&dist(a,x)<=2).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(w)w.hp=Math.min(w.max,w.hp+250)}
  a.act=true;a.mv=0;MV--;msg=H[a.k].n+' به '+H[t.k].n+' '+d+' آسیب زد'+ex+'.';after()}
@@ -559,7 +559,7 @@ acro:{n:'شوالیه آکروبات',i:'🤸',hp:1750,d:370,r:1,m:3,c:2,o1:1},
 aka:{n:'آکاناها',i:'🥷',hp:1600,d:450,r:1,m:3,c:2,o1:1},
 cri:{n:'کریمسون',i:'🩸',hp:4200,d:450,r:1,m:2,c:3},
 doj:{n:'دوژینا',i:'🏹',hp:1800,d:380,r:1,m:2,c:2},
-pri:{n:'شاهدخت',i:'👸',hp:1300,d:390,r:1,m:3,c:1},
+pri:{n:'شاهدخت',i:'👸',hp:1350,d:390,r:1,m:3,c:1},
 raf:{n:'رافائل پیر',i:'🧙',hp:680,d:400,r:5,m:2,c:1},
 bri:{n:'عروس مرده',i:'👰',hp:930,d:400,r:3,m:2,c:3},
 ali:{n:'کماندو آلیس',hp:710,d:330,r:5,m:2,c:1},
@@ -591,7 +591,7 @@ dk:{n:'پادشاه اهریمن',hp:2670,d:330,r:1,m:2,c:2},
 gq:{n:'ملکه‌ی باروت',hp:1700,d:600,r:1,m:2,c:3},
 dn:{n:'شوالیه‌ی اهریمن',hp:1600,d:350,r:1,m:2,c:1},
 dw:{n:'ساحره‌ی اهریمن',hp:820,d:240,r:4,m:2,c:3,o1:1},
-lich:{n:'الدرلیچ',i:'💀',hp:1500,d:300,r:1,m:1,c:0},pen:{n:'سارسار',i:'🐧',hp:900,d:130,r:1,m:2,c:0},mi:{n:'معدنچی',i:'⛏️',hp:1600,d:160,r:1,m:2,c:0},skl:{n:'اسکلت',i:'💀',hp:300,d:150,r:1,m:2,c:0},sno:{n:'آدم‌برفی',i:'⛄',hp:200,d:0,r:1,m:0,c:0},
+lich:{n:'الدرلیچ',i:'💀',hp:1500,d:300,r:1,m:1,c:0},pen:{n:'سارسار',i:'🐧',hp:900,d:130,r:1,m:2,c:0},mi:{n:'معدنچی',i:'⛏️',hp:1600,d:160,r:1,m:2,c:0},skl:{n:'اسکلت',i:'💀',hp:300,d:150,r:1,m:2,c:0},sno:{n:'آدم‌برفی',i:'⛄',hp:500,d:0,r:1,m:0,c:0},
 /* سربازهای فروشگاه: برد ۱ و حرکت ۲؛ تفاوت سطح‌ها فقط در جان و دمیج است */
 fm1:{n:'مبارز ⭐',i:'⚔️',hp:1190,d:340,r:1,m:2,c:0},fm2:{n:'مبارز ⭐⭐',i:'⚔️',hp:2080,d:410,r:1,m:2,c:0},fm3:{n:'مبارز ⭐⭐⭐',i:'⚔️',hp:3640,d:490,r:1,m:2,c:0},
  tn1:{n:'تانک ⭐',i:'🛡️',hp:1550,d:270,r:1,m:2,c:0},tn2:{n:'تانک ⭐⭐',i:'🛡️',hp:2710,d:330,r:1,m:2,c:0},tn3:{n:'تانک ⭐⭐⭐',i:'🛡️',hp:4740,d:390,r:1,m:2,c:0},
@@ -610,7 +610,7 @@ for(const [k,v] of Object.entries(TROOPS))TR[k]=v.type;
 for(const k in TR)TR[k]=TR[k].split(' ');
 /* ===== ساختمان‌ها: ثابت‌اند (حرکت ندارند)، مثل نیروهای احضاری آخر نوبت صاحبشان به نزدیک‌ترین دشمنِ داخل بردشان ضربه می‌زنند. بعد از انتخاب هیروها ۴ تا از این‌ها پیشنهاد می‌شود و یکی را رایگان برمی‌داری. برای افزودن ساختمان جدید فقط یک خط به BLD اضافه کن (و در صورت نیاز ظاهرش را در BFIG) ===== */
 const BLD={
- bld_yu:{n:'یوتاژبو',i:'🗼',hp:2500,d:330,r:4,m:0,c:0,f:'tower',t:'ضربهٔ ۳۳۰ به یک دشمن تصادفی در برد ۴'},
+ bld_yu:{n:'یوتاژبو',i:'🗼',hp:2500,d:330,r:4,m:0,c:0,f:'tower',t:'ضربهٔ ۳۳۰ به یک دشمن تصادفی در برد ۴؛ دشمنِ ضربه‌خورده یک راند آهسته می‌شود'},
  bld_av:{n:'انتقام‌گیر',i:'💥',hp:1700,d:0,r:4,m:0,c:0,f:'catapult',t:'یک شلیک به جلوی خودش (۳۲۰ تا ۵۰۰)؛ با مرگ قهرمان‌های متحد قوی‌تر می‌شود'},
  bld_bs:{n:'آهنگر',i:'⚒️',hp:2000,d:0,r:0,m:0,c:0,f:'hut',t:'هر راند ۱۶۰ سپر به دو قهرمان متحد'},
  bld_gy:{n:'گورستان',i:'🪦',hp:1600,d:0,r:0,m:0,c:0,f:'grave',t:'مرگ هر غیر اسکلت، اسکلت احضار می‌کند؛ با نابودی الدرلیچ می‌دهد'},
@@ -640,7 +640,7 @@ function bfx(t,col){try{const p=V3(t.c,t.r);burst(p,18,col||0xffe0a0,{sp:3,vy:2,
 function bface(u,t){const g=unitG.get(u),gt=unitG.get(t);if(g&&gt){g.userData.fy=Math.atan2(gt.position.x-g.position.x,gt.position.z-g.position.z);g.userData.ft=1}}
 function bcone(u,d){const[q0,r0]=toA(u.c,u.r),A=DIR[(d+5)%6],B=DIR[d],C=DIR[(d+1)%6],P0=[[q0+B[0],r0+B[1]]],R=[];let q=q0+2*A[0],r=r0+2*A[1];for(let j=0;j<2;j++){q+=B[0]-A[0];r+=B[1]-A[1];R.push([q,r])}q+=C[0]-B[0];r+=C[1]-B[1];R.push([q,r]);R.forEach(([a,b])=>{for(let j=0;j<3;j++)P0.push([a+B[0]*j,b+B[1]*j])});return P0.map(([a,b])=>toO(a,b)).filter(p=>inb(p[0],p[1]))}
 const BACT={
- bld_yu(u){const f=bfoes(u).filter(x=>dist(u,x)<=4);if(!f.length)return 0;const t=f[RL()*f.length|0];bface(u,t);bfx(t);hit(u,t,330);msg='یوتاژبو به '+H[t.k].n+' ضربه زد.';return 1},
+ bld_yu(u){const f=bfoes(u).filter(x=>dist(u,x)<=4);if(!f.length)return 0;const t=f[RL()*f.length|0];bface(u,t);bfx(t);hit(u,t,330);if(t.hp>0&&!sy(t,'سرخ',2))t.sl=1;msg='یوتاژبو به '+H[t.k].n+' ضربه زد و او را آهسته کرد.';return 1},
  bld_av(u){const cone=bcone(u,u.o===0?2:5),inC=x=>cone.some(p=>p[0]===x.c&&p[1]===x.r);if(!bfoes(u).some(inC))return 0;const n=D[u.o],dm=(n>=6?500:n>=4?440:n>=2?380:320)/3;try{zoneAdd(cone,0xff8a2a,1)}catch(_){}{const v=bfoes(u).filter(inC),t=v[RL()*v.length|0];bface(u,t);bfx(t,0xff9a40);hit(u,t,dm*3)}msg='انتقام‌گیر شلیک کرد.';return 1},
  bld_bs(u){const h=shuf(bheroes(u.o)).slice(0,2);if(!h.length)return 0;h.forEach(x=>{x.shd=(x.shd|0)+160;bfx(x,0x7fd0ff)});msg='آهنگر به دو قهرمان سپر داد.';return 1},
  bld_nr(u){if(rno()%2)return 0;const f=bfoes(u);if(!f.length)return 0;const m=Math.min(...f.map(x=>dist(u,x))),ch=[shuf(f.filter(x=>dist(u,x)===m))[0]];while(ch.length<4){const n=f.filter(x=>!ch.includes(x)&&dist(x,ch[ch.length-1])===1).sort((a,b)=>b.hp-a.hp)[0];if(!n)break;ch.push(n)}bface(u,ch[0]);ch.forEach((x,i)=>{bfx(x,0x7dff5a);hit(u,x,[560,280,140,70][i])});try{shk=Math.max(shk,.8)}catch(_){}msg='راکتور اتمی شلیک کرد.';return 1},
@@ -651,7 +651,7 @@ const BACT={
   try{zoneAdd(sideC,0xb98a52,1)}catch(_){}
   const lgHit=[];[...path,...sideC].forEach(([c,y])=>{const x=at(c,y);if(x&&x.hp>0&&x.o!==u.o&&!x.inv&&!lgHit.includes(x)){bfx(x,0x8a5a2b);hit(u,x,180);lgHit.push(x)}});
   /* هل دادن: دشمنِ زنده یک کاشی در امتداد زاویهٔ الوار (به سمت عقب) جابه‌جا می‌شود؛ از دورترین شروع می‌شود تا برخورد پیش نیاید */
-  lgHit.filter(x=>x.hp>0&&!(x.k in BLD)).sort((a,b)=>dist(u,b)-dist(u,a)).forEach(x=>{const[qx,rx]=toA(x.c,x.r),[c2,y2]=toO(...cr(qx+(q2-q1)/m,rx+(r2-r1)/m));if(inb(c2,y2)&&fr(c2,y2)){x.c=c2;x.r=y2;bfx(x,0xc9a36b)}});msg='الوار انداز یک الوار پرتاب کرد.';return 1},
+  lgHit.filter(x=>x.hp>0&&!(x.k in BLD)&&x.k!=='sno').sort((a,b)=>dist(u,b)-dist(u,a)).forEach(x=>{const[qx,rx]=toA(x.c,x.r),[c2,y2]=toO(...cr(qx+(q2-q1)/m,rx+(r2-r1)/m));if(inb(c2,y2)&&fr(c2,y2)){x.c=c2;x.r=y2;bfx(x,0xc9a36b)}});msg='الوار انداز یک الوار پرتاب کرد.';return 1},
  bld_ar(u){const f=bfoes(u).filter(x=>{const d=dist(u,x);return d>=3&&d<=6});if(!f.length)return 0;const m=Math.max(...f.map(x=>dist(u,x))),t=shuf(f.filter(x=>dist(u,x)===m))[0];bface(u,t);bfx(t,0xffb040);hit(u,t,270);msg='توپ‌خانه به '+H[t.k].n+' شلیک کرد.';return 1},
  bld_en(u){if(rno()%3)return 0;E[u.o]+=1;bfx(u,0x6ad0ff);msg='انرژی‌ساز ۱ انرژی داد.';return 1},
  bld_dt(u){let did=0;U.filter(x=>x.hp>0&&x.o===u.o).forEach(x=>{['fr','jl','sl','fz','cu','bl','ps','wd','mk','hk','weak','rt'].forEach(f=>{if(x[f]>0){x[f]=0;did=1;bfx(x,0xfff2a0)}})});if(u.rq&&u.rq.length){const f=shuf(bfree(u.c,u.r));u.rq.filter(q=>rno()>=q).forEach(q=>{if(!f.length)return;const[c,r]=f.pop(),g=bspawn('bld_tg',u.o,c,r);g.par=u;u.rq.splice(u.rq.indexOf(q),1);did=1})}return did},
@@ -814,7 +814,7 @@ function useAb0(u,t){
  if(k==='aka'){const L=line(u,t);L.ens.forEach(x=>hit(u,x,450));u.c=L.lc;u.r=L.lr;u.crit=2}
  if(k==='cri')t.hp=Math.min(t.max,t.hp+2100);
  if(k==='doj'){const w=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&dist(u,x)<=3);t=w[RL()*w.length|0];hit(u,t,400);u.hp=Math.min(u.max,u.hp+400)}
- if(k==='pri'){const b=U.filter(x=>x.o===u.o&&x!==u).reduce((m,x)=>x.hp>m.hp?x:m);b.hp=Math.max(0,b.hp-50);u.hp+=350}
+ if(k==='pri'){const b=U.filter(x=>x.o===u.o&&x!==u).reduce((m,x)=>x.hp>m.hp?x:m);b.hp=Math.max(0,b.hp-90);u.hp+=390}
  if(k==='raf')u.fly=3;
  if(k==='ali')hit(u,t,600);
  if(k==='mar'){hit(u,t,240+u.bonus);if(t.hp<=0&&!(t.k in SMN)&&!(t.k in TROOPS))u.bonus+=180}
@@ -5093,7 +5093,7 @@ ikh:['یک روح مهروموم‌شده! مهروموم اختفاگر هیچ�
 col:['ناخدای هفت دریا، کاپیتان دزدان دریایی','به یک دشمن آسیب مستقیم وارد می‌کند.','وقتی حداقل یک قهرمان دشمن از میدان خارج شده باشد، می‌تواند از قابلیتش استفاده کند. هرچه دشمن‌های بیشتری از بین رفته باشند (تا سه نفر)، اثرش قوی‌تر است. با استفاده از آن، بخشی از تحمل‌ضربه‌اش را بازیابی می‌کند و به‌صورت دائمی آسیب بیشتری می‌زند.'],
 ear:['جادوگر زمین؛ متحدان من برای بار دوم به میدان نبرد برمی‌گردند','به یک دشمن آسیب مستقیم وارد می‌کند. وقتی تحمل‌ضربه‌ی یک قهرمان خودی تمام شود، به جای خارج شدن از میدان نبرد به سنگ تبدیل می‌شود (تا سقف سه قهرمان). اگر سنگ متحدی در میدان نبرد باشد، ضربه‌ی جادوگر زمین آن سنگ را به اندازه‌ی آسیب ضربه شفا می‌دهد و اگر دو سنگ در زمین باشد، شفا بین دو سنگ پخش می‌شود. تحمل‌ضربه‌ی سنگ‌ها از سقف تحمل‌ضربه‌ی متحدِ سنگ‌شده بیشتر نمی‌شود.','قهرمان‌های سنگ‌شده دوباره به میدان نبرد برمی‌گردند.'],
 ik:['پادشاه یخی؛ پادشاه سرزمین‌های شمال، یک جنگ‌آور تمام‌عیار با تسلط به عنصر یخ','به یک دشمن آسیب مستقیم وارد می‌کند. دشمن آسیب‌خورده برای یک راند آهسته می‌شود.','یک ضربه به یک دشمن می‌زند و دشمنان کاشی‌های اطرافش هم آسیب می‌بینند و آهسته می‌شوند.'],
-iw:['جادوگر یخ؛ مهم‌ترین متحد پادشاه‌یخ برای سلطنت در سرزمین‌های شمال، علاقه‌مند به مجسمه‌های یخی!','به یک دشمن آسیب مستقیم وارد می‌کند. دشمن آسیب‌خورده برای یک راند آهسته می‌شود.','روی یکی از کاشی‌های خالی در برد ضربه‌اش یک آدم‌برفی با جان ۲۰۰ احضار می‌کند و دشمنان کاشی‌های اطرافش را یک راند فریز می‌کند. آدم‌برفی فقط حضور دارد؛ نه حمله می‌کند و نه حرکت، و در هر راند ۱۰۰ جان از دست می‌دهد.'],
+iw:['جادوگر یخ؛ مهم‌ترین متحد پادشاه‌یخ برای سلطنت در سرزمین‌های شمال، علاقه‌مند به مجسمه‌های یخی!','به یک دشمن آسیب مستقیم وارد می‌کند. دشمن آسیب‌خورده برای یک راند آهسته می‌شود.','روی یکی از کاشی‌های خالی در برد ضربه‌اش یک آدم‌برفی با جان ۵۰۰ احضار می‌کند و دشمنان کاشی‌های اطرافش را یک راند فریز می‌کند. آدم‌برفی فقط حضور دارد؛ نه حمله می‌کند و نه حرکت، و هیچ چیزی (جابه‌جایی با متحد، پرتاب یا هل دادن) جایش را عوض نمی‌کند، و در هر راند ۱۰۰ جان از دست می‌دهد.'],
 mus:['سایبرگ موساشی؛ فنون قدیمی سامورایی با ترکیب تکنولوژی جدید، مرگبار و وحشت‌آور!','به یک دشمن آسیب مستقیم وارد می‌کند.','سه راند سپر می‌گیرد و بخش اعظمی از آسیب‌ها را دفع می‌کند. در این سه راند سرعت حرکتش دو واحد کمتر می‌شود.'],
 ske:['پادشاه اسکلت؛ پادشاه دنیای برزخ چرا به زمین احضار شده؟','به یک دشمن آسیب مستقیم وارد می‌کند. ضربه‌اش به احتمال ۵۰٪ به کاشی پشت جهت ضربه جهش می‌کند و نصف آسیب اصلی را وارد می‌کند.','به یک قهرمان دشمن تصادفی آسیب می‌زند و او را برای دو نوبت زندانی می‌کند.'],
 bud:['بودا؛ بودا روش زندگی یک راهب واقعی را در پیش گرفت و به خلوص واقعی اینان رسید','در یکی از شش جهت مستقیم حمله می‌کند. بردش کم است ولی ضربه‌اش به کاشی‌های پشت هم می‌خورد.','به زندگی خود پایان می‌دهد و به دشمنان مستقیم در جهت عمودی آسیب زیادی وارد می‌کند. اگر بودا بدون استفاده از قابلیت شکست بخورد، قابلیتش بدون مصرف اکسیر فعال می‌شود.'],
