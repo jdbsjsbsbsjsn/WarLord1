@@ -1,27 +1,11 @@
 // سرور جنگ‌سالار: حساب کاربری، دوستی، دعوت به نبرد، و پخش دستورهای بازی بین دو نفر
-// (منطق خود بازی در مرورگرهاست؛ سرور فقط دستورها را مرتب می‌کند و پخش می‌کند)
+// سرور مرجع بازی است: هر دستور را خودش با engine.js اجرا می‌کند، عددهای تصادفی را خودش می‌سازد و برنده را خودش اعلام می‌کند
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
-let createGame = null;
-try { createGame = require('./warlord-server-engine.js'); } catch (e) { console.error('موتور سرور بارگذاری نشد:', e.message); }
-const SERVER_JUDGE = process.env.SERVER_JUDGE === '1';   // ۱ = داور نتیجه خود سرور است
-
-// هر دستور روی نسخهٔ سرور هم اجرا می‌شود
-function simulate(mt, c, n) {
-  try {
-    if (c.a === 'init') { mt.sim = createGame ? createGame(c.seed) : null; mt.simH = []; mt.simBad = false; mt.draft = false; /* مخفی کردن چیدمان فعلاً خاموش: باعث ناهمگامی می‌شد */ mt.playN = 0; return; }
-    if (!mt.sim) return;
-    mt.sim.online(c.gs != null ? { ...c, go: c.gs } : c, n); mt.simH[n] = mt.sim.hash();
-    const w = mt.sim.winner();
-    if (w !== null) {
-      console.log('داور سرور: برنده', w, mt.simBad ? '(ناهمخوان با گوشی‌ها)' : '');
-      if (SERVER_JUDGE) record(mt, w, true);
-    }
-  } catch (e) { mt.sim = null; console.error('خطای موتور سرور:', e.message); }
-}
+const { createGame, route, draftRandoms, DRAFT_CMDS } = require('./engine');
 
 const PORT = process.env.PORT || 3000;
 const DATA = process.env.DATA_FILE || path.join(__dirname, 'data.json');
@@ -168,7 +152,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(fs.readFileSync(path.join(__dirname, 'index.html')));
   }
-  if (['/glb.html', '/export-glb.js', '/skins.js', '/glb-skins.js', '/warlord-engine.js'].includes(p)) {   // فایل‌های بازی و ابزار خروجی GLB
+  if (['/glb.html', '/export-glb.js', '/skins.js', '/glb-skins.js', '/warlord-engine.js', '/warlord-rules.js'].includes(p)) {   // فایل‌های بازی و ابزار خروجی GLB
     const f = path.join(__dirname, p.slice(1));
     if (fs.existsSync(f)) { res.writeHead(200, { 'content-type': p.endsWith('.html') ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8' }); return fs.createReadStream(f).pipe(res); }
     if (p === '/glb-skins.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); return res.end('/* glb-skins.js اختیاری است؛ فایل وجود ندارد */'); }   // بدون فایل، خطایی نمایش داده نشود
@@ -607,7 +591,7 @@ function invite(ws, m) {
 
 /* ---------- نبرد ---------- */
 function newMatch(a, b, official = false) {   // official فقط برای مسابقات رسمی true می‌شود؛ نبردهای دوستانه (دعوت از دوستان) همیشه false
-  const mt = { official, p: [a, b], log: [], g: 0, ended: false, abort: null, tmr: [null, null], res: [null, null], counted: false, resT: null, hs: new Map(), desync: null, noRec: false, rl: [{ t: 0, n: 0 }, { t: 0, n: 0 }], cnt: [0, 0], flagged: new Set(), rlen: 0 };
+  const mt = { official, p: [a, b], log: [], g: 0, ended: false, abort: null, tmr: [null, null], counted: false, game: null, sh: [], noRec: false, rl: [{ t: 0, n: 0 }, { t: 0, n: 0 }], cnt: [0, 0], flagged: new Set(), rlen: 0 };
   if (official) [a, b].forEach(k => { const u = db.users[k]; if (u) u.mg = (u.mg | 0) + 1; });
   inMatch.set(a, mt); inMatch.set(b, mt);
   [a, b].forEach((k, i) => sendU(k, { t: 'match', me: i, opp: nameOf(i ? a : b) }));
@@ -615,58 +599,62 @@ function newMatch(a, b, official = false) {   // official فقط برای مسا
   [a, b].forEach(k => { pushFL(k); pushFriendsOf(k); });
 }
 function push(mt, c) {
-  if (c.a === 'init') { mt.g++; mt.log = []; mt.res = [null, null]; mt.counted = false; clearTimeout(mt.resT); mt.resT = null; mt.t0 = Date.now(); mt.hs = new Map(); mt.desync = null; mt.noRec = false; mt.rl = [{ t: 0, n: 0 }, { t: 0, n: 0 }]; mt.cnt = [0, 0]; mt.flagged = new Set();
+  if (c.a === 'init') { mt.g++; mt.log = []; mt.counted = false; mt.t0 = Date.now(); mt.noRec = false; mt.rl = [{ t: 0, n: 0 }, { t: 0, n: 0 }]; mt.cnt = [0, 0]; mt.flagged = new Set();
     // پایان زمان انتخاب/چیدن را خود سرور هم اعلام می‌کند (۱۶۰ ثانیه + ۳ ثانیه لودینگ + کمی مهلت)؛ اگر مرورگر بازیکنی بسته باشد هم بازی گیر نمی‌کند
     clearTimeout(mt.draftT); const g0 = mt.g;
+    mt.sh = [];
     mt.draftT = setTimeout(() => { if (mt.ended || mt.g !== g0) return; push(mt, { a: 'to', o: 0 }); push(mt, { a: 'to', o: 1 }); }, 165500); }
   if (mt.log.length > 6000) return;
-  if (c.a !== 'init') { c.rs = seed(); if (mt.draft) c.gs = seed(); }
-  mt.log.push(c);
-  const n = mt.log.length - 1;
-  simulate(mt, c, n);
-  if (mt.draft && c.a !== 'init') {
-    let done = true;
-    try { done = !mt.sim || mt.sim.state().phase === 'play'; } catch (e) { mt.sim = null; }
-    if (!done) { const k = mt.p[c.o]; if (k) sendU(k, { t: 'cmd', g: mt.g, n, c, now: Date.now() }); return; }   // فقط برای خود بازیکن
-    return reveal(mt, c, n);
-  }
-  const m = { t: 'cmd', g: mt.g, n: mt.log.length - 1, c, now: Date.now(), t0: c.a === 'init' ? mt.t0 : undefined };
-  mt.p.forEach(k => sendU(k, m));
+  if (c.a === 'init') c.rns = draftRandoms();
+  const drafting = () => !!mt.game && mt.game.state().phase !== 'play';
+  const wasDraft = drafting();
+  if (wasDraft && c.a !== 'init' && !DRAFT_CMDS.has(c.a)) return;
+  if (!referee(mt, c)) return;
+  route(mt, mt.log.length - 1, c, wasDraft, drafting(), (i, n, c2) => sendU(mt.p[i], { t: 'cmd', g: mt.g, n, c: c2, now: Date.now(), t0: c2.a === 'init' ? mt.t0 : undefined }));
+  if (!mt.counted && mt.game) { const w = mt.game.winner(); if (w !== null) { clearTimeout(mt.draftT); record(mt, w); mt.game = null; } }
 }
-// پایان چیدن: دستورهای مخفی حریف (و دستور آخر) حالا فرستاده می‌شوند
-function reveal(mt, lastCmd, lastN) {
-  mt.draft = false; mt.playN = lastN;
-  mt.log.forEach(c => { if (c.gs != null) { c.go = lastCmd.gs; delete c.gs; } });
-  mt.p.forEach((k, i) => mt.log.forEach((c, n) => {
-    if (c.a !== 'init' && (c.o !== i || n === lastN)) sendU(k, { t: 'cmd', g: mt.g, n, c, now: Date.now() });
-  }));
+/* ---------- داور: اجرای دستور روی سرور ----------
+   c.rn = عددهای تصادفی‌ای که سرور برای همین دستور ساخت؛ گوشی‌ها از همین‌ها استفاده می‌کنند. */
+function referee(mt, c) {
+  let rn = [];
+  try {
+    if (c.a === 'init') mt.game = createGame();
+    if (mt.game) {
+      if (!mt.game.allowed(c)) return false;
+      rn = mt.game.apply(c);
+    }
+  } catch (e) {
+    rn = e.drawn || [];
+    console.error('خطای موتور بازی:', e && e.stack || e);
+    mt.noRec = true; flagMatch(mt, 'engine', { n: mt.log.length });
+  }
+  c.rn = rn;
+  mt.log.push(c);
+  if (mt.game) mt.sh[mt.log.length - 1] = mt.game.hash();
+  return true;
 }
 function resumeMatch(mt, k, ws) {
   const i = mt.p.indexOf(k); clearTimeout(mt.tmr[i]);
   send(ws, { t: 'match', me: i, opp: nameOf(mt.p[1 - i]) });
-  send(ws, { t: 'hello', g: mt.g, log: mt.draft ? mt.log.filter(c => c.a === 'init' || c.o === i) : mt.log, t0: mt.t0, now: Date.now() });
+  send(ws, { t: 'hello', g: mt.g, log: mt.view[i].map(x => x[1]), ns: mt.view[i].map(x => x[0]), t0: mt.t0, now: Date.now() });
   if (mt.abort) send(ws, mt.abort);
   send(ws, { t: 'opp', on: conns.has(mt.p[1 - i]) });
   sendU(mt.p[1 - i], { t: 'opp', on: true });
 }
 function abort(mt, winner, by, reason) {
   if (mt.ended) return;
-  mt.ended = true; mt.abort = { t: 'abort', winner, by, reason };
+  mt.ended = true; mt.game = null; mt.abort = { t: 'abort', winner, by, reason };
   clearTimeout(mt.draftT);
-  clearTimeout(mt.resT);
   mt.p.forEach(k => sendU(k, mt.abort));
   if (!mt.counted) record(mt, winner, true);          // تسلیم یا قطع اتصال را خود سرور می‌بیند
 }
 
 /* ---------- ثبت نتیجه ----------
-   مرورگر هر بازیکن در پایان بازی خودکار نتیجه را می‌فرستد؛ سرور فقط وقتی ثبت می‌کند که هر دو یکی بگویند
-   (یکی «برد» و دیگری «باخت»، یا هر دو «مساوی»). اگر ناهمخوان باشند ثبت نمی‌شود.
-   اگر فقط یکی گزارش بدهد، بعد از ۳۰ ثانیه همان گزارش پذیرفته می‌شود. */
-const RES = new Set(['win', 'loss', 'draw']);
-function record(mt, w, trusted) {                // w: ۰ یا ۱ = برنده، -۱ = مساوی ؛ trusted: نتیجه را خود سرور دیده (تسلیم/قطع اتصال)
+   برنده را خود سرور از وضعیت بازی (یا از تسلیم/قطع اتصال) می‌فهمد؛ گزارش گوشی‌ها نادیده گرفته می‌شود. */
+function record(mt, w, forced) {                 // w: ۰ یا ۱ = برنده، -۱ = مساوی ؛ forced: تسلیم/قطع اتصال
   if (mt.counted) return;
-  mt.counted = true; clearTimeout(mt.resT);
-  if (mt.noRec && !trusted) { console.log('بازی ناهمگام بود؛ نتیجه ثبت نشد:', nameOf(mt.p[0]), 'و', nameOf(mt.p[1]), '(دستور ' + (mt.desync && mt.desync.n) + ')'); return; }
+  mt.counted = true;
+  if (mt.noRec && !forced) { console.log('خطای موتور؛ نتیجه ثبت نشد:', nameOf(mt.p[0]), 'و', nameOf(mt.p[1])); return; }
   if (!mt.official) return;                      // نبرد دوستانه: هیچ اثری روی برد و جام ندارد
   if (pairCapHit(mt)) {                          // سقف روزانه بین دو حساب (جلوگیری از جام‌سازی با هماهنگی)
     mt.p.forEach(k => sendU(k, { t: 'toast', msg: 'سقف روزانهٔ نبرد رسمی با این حریف پر شده؛ این بازی ثبت نشد' }));
@@ -684,47 +672,11 @@ function awardTrophy(k, n = 1) {
   const u = db.users[k]; if (!u) return;
   u.tr = (u.tr | 0) + n; save(); pushFL(k); pushFriendsOf(k);
 }
-function report(mt, i, m) {
-  if (mt.ended || mt.counted || !RES.has(m.r) || m.g !== mt.g) return;
-  mt.res[i] = m.r;
-  const a = mt.res[0], b = mt.res[1];
-  if (a && b) {
-    if (a === 'win' && b === 'loss') return record(mt, 0);
-    if (a === 'loss' && b === 'win') return record(mt, 1);
-    if (a === 'draw' && b === 'draw') return record(mt, -1);
-    mt.counted = true; clearTimeout(mt.resT);    // ناهمخوان: ثبت نمی‌شود
-    console.log('نتیجهٔ ناهمخوان؛ ثبت نشد:', nameOf(mt.p[0]), a, '|', nameOf(mt.p[1]), b);
-    flagMatch(mt, 'mismatch', { res: [a, b] });
-  } else if (!mt.resT) {
-    mt.rlen = mt.log.length;
-    mt.resT = setTimeout(() => {
-      mt.resT = null;
-      if (mt.counted || mt.ended) return;
-      const a2 = mt.res[0], b2 = mt.res[1];
-      if (a2 && b2) return;
-      const j = a2 ? 0 : 1, r = mt.res[j];
-      if (!r) return;
-      // گزارش تک‌طرفهٔ «باخت» امن است (کسی به ضرر خودش دروغ نمی‌گوید)؛ «برد» و «مساوی» تک‌طرفه هرگز پذیرفته نمی‌شود
-      if (r === 'loss') return record(mt, 1 - j);
-      // ادعای برد/مساوی بدون تأیید حریف، در حالی که بازی بعد از ادعا ادامه داشته → مشکوک
-      if (mt.log.length > mt.rlen) flagMatch(mt, 'lone', { claim: r }, [j]);
-    }, 30000);
-  }
-}
-// مقایسهٔ هش وضعیت دو مرورگر (فقط فاز بازی)؛ ناهمخوانی = دستکاری یا باگ → بازی ثبت نمی‌شود (HASH_STRICT=0: فقط لاگ)
-const HASH_STRICT = process.env.HASH_STRICT !== '0';
+// هش وضعیت هر گوشی با وضعیت سرور مقایسه می‌شود (فقط فاز بازی). مرجع سرور است، پس نتیجه همچنان ثبت می‌شود و فقط همان حساب پرچم می‌خورد.
 function checkHash(mt, i, m) {
-  if (m.p !== 1 || m.g !== mt.g || !Number.isInteger(m.n) || m.n < 0 || m.n > 6000 || !Number.isInteger(m.h)) return;
-  if (mt.sim && mt.simH[m.n] !== undefined && mt.simH[m.n] !== m.h && !mt.simBad) { mt.simBad = true; console.log('اختلاف موتور سرور با گوشی در دستور', m.n, 'بازیکن', i); }
-  if (mt.sim && m.n === mt.log.length - 1 && mt.simH[m.n] !== undefined && mt.simH[m.n] !== m.h) sendU(mt.p[i], { t: 'diff', n: m.n });
-  const e = mt.hs.get(m.n) || [undefined, undefined];
-  e[i] = m.h; mt.hs.set(m.n, e);
-  if (!mt.desync && e[0] !== undefined && e[1] !== undefined && e[0] !== e[1]) {
-    mt.desync = { n: m.n };
-    console.log('ناهمگامی در بازی', nameOf(mt.p[0]), 'و', nameOf(mt.p[1]), '- دستور', m.n);
-    if (HASH_STRICT) mt.noRec = true;
-    flagMatch(mt, 'desync', { n: m.n });
-  }
+  if (m.p !== 1 || m.g !== mt.g || mt.sh[m.n] === undefined || mt.sh[m.n] === m.h) return;
+  if (!mt.flagged.has('desync' + i)) console.log('ناهمگامی گوشی', nameOf(mt.p[i]), '- دستور', m.n);
+  flagMatch(mt, 'desync', { who: i, n: m.n }, [i]);
 }
 
 /* ---------- پرچم‌گذاری بازی‌های مشکوک ----------
@@ -794,9 +746,8 @@ function inGame(ws, m) {
   if (m.t === 'cmd') {
     if (mt.ended || !m.c || typeof m.c !== 'object' || !CMDS.has(m.c.a) || !mt.log.length) return;
     if (JSON.stringify(m.c).length > 4000) return;   // سقف حجم هر دستور (جلوگیری از پر شدن حافظه)
-    if (m.c.o != null && m.c.o !== i) return;
-    if (mt.draft && m.c.o !== i) return;
-    delete m.c.rs; delete m.c.gs; delete m.c.go; delete m.c.rn;   // انتخاب هم‌زمان: هر بازیکن فقط برای خودش دستور می‌دهد
+    if (m.c.o != null && m.c.o !== i) return;   // انتخاب هم‌زمان: هر بازیکن فقط برای خودش دستور می‌دهد
+    if (mt.counted) return;                      // بازی تمام شده
     const now = Date.now(), r = mt.rl[i];       // محدودیت سرعت و سقف دستور هر بازیکن (جلوگیری از پر کردن لاگ بازی)
     if (now - r.t >= 1000) { r.t = now; r.n = 0; }
     if (r.n >= RATE_MAX || mt.cnt[i] >= CMD_MAX) {
@@ -804,14 +755,14 @@ function inGame(ws, m) {
       return;
     }
     r.n++; mt.cnt[i]++;
-    push(mt, { ...m.c, s: i });                 // مُهر فرستنده را فقط سرور می‌زند؛ مرورگرها در فاز بازی دستور غیرِ بازیکنِ نوبتی را رد می‌کنند
+    const c = { ...m.c, s: i };                 // مُهر فرستنده را فقط سرور می‌زند
+    delete c.rn;                                // عدد تصادفی را فقط سرور می‌سازد (وگرنه بازیکن شانس خودش را تعیین می‌کرد)
+    if (mt.game && mt.game.state().phase !== 'play') c.o = i;   // در انتخاب/چیدن، هر دستور فقط روی وضعیت خود فرستنده
+    push(mt, c);
   } else if (m.t === 'h') {
     if (!Number.isInteger(m.g) || !Number.isInteger(m.n) || !Number.isInteger(m.h)) return;
-    if (m.p !== 1 || (mt.sim && m.n < mt.playN)) return;
-    sendU(mt.p[1 - i], { t: 'h', g: m.g, n: m.n, h: m.h });
+    if (m.p === 1) sendU(mt.p[1 - i], { t: 'h', g: m.g, n: m.n, h: m.h });   // در مرحلهٔ انتخاب دو گوشی عمداً یکسان نیستند
     checkHash(mt, i, m);
-  } else if (m.t === 'result') {
-    report(mt, i, m);
   } else if (m.t === 'forfeit') {
     abort(mt, 1 - i, i, 'forfeit');
   } else if (m.t === 'leave') {

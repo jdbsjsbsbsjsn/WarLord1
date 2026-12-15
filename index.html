@@ -2,14 +2,6 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>جنگ‌سالار سه‌بعدی</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
-<script>/* گزارشگر خطا: علت صفحهٔ سفید را روی صفحه نشان می‌دهد */
-(function(){var L=[];window.dbgShow=show;function show(m){L.push(m);if(L.length>6)L.shift();var b=document.getElementById('dbgBox');
- if(!b){if(!document.body)return;b=document.createElement('div');b.id='dbgBox';b.dir='ltr';b.style.cssText='position:fixed;left:8px;right:8px;top:40%;z-index:2147483647;background:#900;color:#fff;font:12px monospace;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-word';b.onclick=function(){b.remove()};document.body.appendChild(b)}
- b.textContent=L.join('\n')}
-addEventListener('error',function(e){if(e.message)show('ERROR '+e.message+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno)});
-addEventListener('unhandledrejection',function(e){show('PROMISE '+((e.reason&&e.reason.message)||e.reason))});
-document.addEventListener('webglcontextlost',function(){show('WEBGL CONTEXT LOST  q='+(function(){try{return localStorage.getItem('jt_gq')}catch(_){return '?'}})()+' dpr='+devicePixelRatio+' mem='+navigator.deviceMemory)},true)})();
-</script>
 <script>addEventListener("error",e=>{const d=document.createElement("div");d.style.cssText="position:fixed;z-index:99;inset:auto 8px 8px 8px;background:#300;color:#fff;font:12px monospace;padding:8px;border-radius:8px;direction:ltr;white-space:pre-wrap";d.textContent="ERR: "+(e.message||(e.target&&e.target.src)||"?");document.body&&document.body.appendChild(d)},true)</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://unpkg.com/three@0.160.0/build/three.min.js"><\/script>')</script>
@@ -469,6 +461,7 @@ html,body{background:#0b0b0d}
 <div id="tgo" hidden role="dialog" aria-modal="true"><div class="cfbox"><h2>✅ حساب ساخته شد</h2><p>قبل از هر کاری، این تگ را جایی ذخیره کن (اسکرین‌شات بگیر یا کپی کن). برای بازیابی حساب و ورود دوباره حتماً لازم است.</p><div id="tgv"></div><button id="tgc" type="button">📋 کپی تگ</button><button id="tgok" class="pr" type="button" disabled>تگ را ذخیره کردم</button></div></div>
 <div id="toast" hidden></div>
 <div id="cf" hidden role="dialog" aria-modal="true" aria-labelledby="cft"><div class="cfbox"><h2 id="cft"></h2><p id="cfp"></p><div class="cfb"><button id="cfn" type="button">انصراف</button><button id="cfy" type="button"></button></div></div></div>
+<script src="warlord-rules.js"></script>
 <script>
 /* ===== آنلاین: مولد تصادفی قابل‌تکرار (mulberry32) و وضعیت شبکه ===== */
 let RS=(Date.now()^0x5bd1e995)|0;
@@ -478,7 +471,6 @@ let offSince=0,oppOff=0,tryN=0,hidAt=0;
 let ONLINE=false,ME=2,LOBBY=true,CONN=false,tmSent=0,MATCH=false,OFFG=false,oppName='',oppOn=true,abortInfo=null,swapped=false;
 var BWdone=false;   /* نماد پیروزی برای این بازی نشان داده شده؟ */
 var BOTG=false;   /* حالت تمرین با هوش مصنوعی: بازیکن آبی (۱) را ربات بازی می‌کند */
-const mine=()=>(!ONLINE&&!(BOTG&&P===1))||(CONN&&!LOBBY&&ME===P);
 /* انتخاب و چیدن هم‌زمان (فقط آنلاین): برای هر بازیکن یک وضعیت جدا نگه می‌داریم و دستور هر کس روی وضعیت خودش اجرا می‌شود */
 var FIN=[false,false],DSV=null,DSW=false,BEGINQ=false,GT0=0,SOFF=0;   /* GT0 = لحظهٔ شروع انتخاب به ساعت سرور، SOFF = اختلاف ساعت این دستگاه با سرور */
 const H={
@@ -528,10 +520,7 @@ fm1:{n:'مبارز ⭐',i:'⚔️',hp:1190,d:340,r:1,m:2,c:0},fm2:{n:'مبارز
 const TROOPS={fm1:{type:'مبارز',star:1,x:3},fm2:{type:'مبارز',star:2,x:6},fm3:{type:'مبارز',star:3,x:12},tn1:{type:'تانک',star:1,x:3},tn2:{type:'تانک',star:2,x:6},tn3:{type:'تانک',star:3,x:12},cr1:{type:'کریسدور',star:1,x:3},cr2:{type:'کریسدور',star:2,x:6},cr3:{type:'کریسدور',star:3,x:12},sm1:{type:'سامورایی',star:1,x:3},sm2:{type:'سامورایی',star:2,x:6},sm3:{type:'سامورایی',star:3,x:12},cu1:{type:'نفرینی',star:1,x:3},cu2:{type:'نفرینی',star:2,x:6},cu3:{type:'نفرینی',star:3,x:12}};
 const COLS=6,ROWS=8,SQ=Math.sqrt(3),DIR=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],NM=['قرمز','آبی'],CL=['#e5483c','#3a8cf0'];
 const toA=(c,r)=>[c,r-((c-(c&1))>>1)],toO=(q,r)=>[q,r+((q-(q&1))>>1)];
-const inb=(c,r)=>c>=0&&c<COLS&&r>=0&&r<ROWS;
 const cr=(q,r)=>{const s=-q-r;let rq=Math.round(q),rr=Math.round(r);const rs=Math.round(s),dq=Math.abs(rq-q),dr=Math.abs(rr-r),ds=Math.abs(rs-s);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;return[rq,rr]};
-const dist=(a,b)=>{const[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(b.c,b.r),dq=q1-q2,dr=r1-r2;return Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr))};
-const nb=(c,r)=>{const[q,s]=toA(c,r);return DIR.map(([a,b])=>toO(q+a,s+b)).filter(p=>inb(p[0],p[1]))};
 const $=id=>document.getElementById(id),cv=$('cv');
 let U,P,E,sel,mode,over,W,Hh,S,pad,msg='',MV=0,T=0,D=[0,0],ST=[],SC=[0,0],LOCK=0;
 let NOGAME=true,phase='pick',DR={picks:[],pool:new Set(),offer:[]},dl=0,tray=null,unp=[];
@@ -606,7 +595,6 @@ function graveTick(){GRV.forEach(g=>{if(g.left<=0||g.o!==P)return;g.left--;let b
 {const _st=startTurn;startTurn=function(){const r=_st.apply(this,arguments);try{graveTick()}catch(e){console.error('graveTick',e)}return r}}
 function bldStart(){U.filter(u=>u.k==='bld_dt').forEach(t=>{const f=shuf(bfree(t.c,t.r));for(let i=0;i<2;i++){if(f.length){const[c,r]=f.pop(),g=bspawn('bld_tg',t.o,c,r);g.par=t}else{t.rq=t.rq||[];t.rq.push(1)}}})}
 {const _h=hit;hit=function(a,t,d){if(t.k==='bld_tg')return 0;if(a&&t&&d>0&&a.o!==t.o)t.kby=a;const h0=t.hp,r=_h(a,t,d);if(t.k==='bld_rf'&&a.o!==t.o&&!(a.k in BLD)&&r>0){const lost=h0-t.hp;if(lost>0&&a.hp>0)a.hp=Math.max(0,a.hp-Math.round(lost*.5))}return r}}
-const at=(c,r)=>U.find(u=>u.hp>0&&u.c===c&&u.r===r);
 let SY=[{},{}],CAB=false,FB=false,DX=[[],[]],SP=[[],[]],spl=null,shopOpen=false,shopTab=0;
 const sy=(u,t,n)=>!!(u&&TR[u.k]&&TR[u.k].includes(t)&&(SY[u.o][t]|0)>=n);
 function synStart(){SY=[0,1].map(o=>{const m={};U.filter(u=>u.o===o).forEach(u=>TR[u.k].forEach(t=>m[t]=(m[t]||0)+1));return m});
@@ -634,8 +622,12 @@ function bldPick(k){if(phase!=='place'||!DR.bo||BD[P]||!DR.bo.includes(k))return
 function startDraft(o){shopOpen=false;drClosed=false;P=o;phase='pick';tray=null;sel=null;unp=[];dl=(ONLINE&&GT0?GT0+SOFF+3000:Date.now())+160000;
  DR={picks:[],pool:new Set(Object.keys(H).filter(k=>!(k in SMN)&&!(k in TROOPS))),offer:[]};PK[o]=DR.picks;DR.offer=mkOffer();draw()}
 const dsSnap=()=>({P,phase,DR,unp,tray,sel,dl}),dsLoad=d=>{P=d.P;phase=d.phase;DR=d.DR;unp=d.unp;tray=d.tray;sel=d.sel;dl=d.dl};
+/* عددهای تصادفیِ پیشنهادِ هر بازیکن جداست و سرور فقط مال خودت را می‌فرستد. برای حریف یک پیشنهادِ موقت ساخته می‌شود (بدون تغییر RS) که موقع شروع نبرد با دستور rev جایگزین می‌شود. */
+var DRQ=null;
+function drSeeded(o){if(!DRQ){startDraft(o);return}const q=RNQ,s=RS;RNQ=DRQ[o]?DRQ[o].slice():null;try{startDraft(o)}finally{if(!DRQ[o])RS=s;RNQ=q}}
+function drReveal(c){if(!DSV||(c.o!==0&&c.o!==1)||c.o===ME)return;DSV[ME]=dsSnap();DSW=true;try{DRQ=[null,null];DRQ[c.o]=c.rns;drSeeded(c.o);DSV[c.o]=dsSnap()}finally{dsLoad(DSV[ME]);DSW=false}}
 function startDraftBoth(){FIN=[false,false];DSV=[null,null];DSW=true;BEGINQ=false;
- try{[0,1].forEach(o=>{startDraft(o);DSV[o]=dsSnap()});dsLoad(DSV[ME===1?1:0])}finally{DSW=false}draw()}
+ try{[0,1].forEach(o=>{drSeeded(o);DSV[o]=dsSnap()});dsLoad(DSV[ME===1?1:0])}finally{DSW=false}draw()}
 function mkOffer(){return fixOff(mkOffer0())}
 function mkOffer0(){const pool=[...DR.pool],last=DR.picks[DR.picks.length-1];if(!last)return shuf(pool).slice(0,6);
  const[a,b]=TR[last],has=(k,t)=>TR[k].includes(t),A=pool.filter(k=>has(k,a)),B=pool.filter(k=>has(k,b)),o=[];
@@ -656,7 +648,7 @@ function placeTap(c,r){if(phase==='play'||DR.bo||(ONLINE&&FIN[P]))return;const u
 function randPlace(){if(ONLINE&&FIN[P])return;if(DR.bo)bldPick(DR.bo[RL()*DR.bo.length|0]);const f=[];for(let c=0;c<COLS;c++)for(let r=P?0:4;r<(P?4:8);r++)if(!at(c,r))f.push([c,r]);
  shuf(f);unp.splice(0).forEach(k=>{const p=f.pop();add(k,P,p[0],p[1])});tray=null}
 function confirmPlace(){if(phase!=='place'||unp.length||DR.bo)return;if(ONLINE){if(FIN[P])return;FIN[P]=true;if(FIN[0]&&FIN[1])BEGINQ=true;return}if(P===0)startDraft(1);else beginPlay()}
-function beginPlay(){shopOpen=false;phase='play';P=0;T=0;E=[7,7];D=[0,0];ST=[];SC=[0,0];sel=null;tray=null;mode='mv';over=false;LOG=[];lastMsg='';synStart();bldStart();msg='بازی شروع شد. نوبت '+NM[0]+'.';startTurn();draw()}
+function beginPlay(){shopOpen=false;phase='play';P=0;T=0;E=[7,7];D=[0,0];ST=[];SC=[0,0];sel=null;tray=null;mode='mv';over=false;LOG=[];lastMsg='';U.sort((a,b)=>a.o-b.o);synStart();bldStart();msg='بازی شروع شد. نوبت '+NM[0]+'.';startTurn();draw()}
 setInterval(()=>{if(NOGAME||phase==='play'||!U||LOBBY||over)return;if(ONLINE&&FIN[ME]){$('tn').textContent='⏳';$('tn').style.color='';return}const s=Math.max(0,Math.ceil((dl-Date.now())/1000));$('tn').textContent=PX(s);$('tn').style.color=s<=10?'var(--bad)':'';
  if(s<1){if(!ONLINE)drTimeout();else if(P===ME&&!tmSent){tmSent=1;net({a:'to'})}}},250);
 function drTimeout(){if(ONLINE&&FIN[P])return;tmSent=0;for(let g=0;g<20&&phase==='pick'&&DR.offer.length;g++){let a=DR.offer.filter(afford);if(!a.length){DR.offer=fixOff(DR.offer);a=DR.offer.filter(afford)}if(!a.length)break;pick(rnd(a))}if(phase==='pick')finishPick();if(phase==='place'){randPlace();confirmPlace()}}
@@ -671,28 +663,9 @@ function drUI(){if(BOTG&&P===1){$('dr').innerHTML='<div class="dh"><span>🤖 ه
   +comboPicks(P).map(k=>{const u=U.find(x=>x.k===k&&x.o===P);return '<button type="button" class="tc'+((u?sel===u:tray===k)?' on':'')+(u?' done':'')+'" data-t="'+k+'">'+esc(H[k].n)+'</button>'}).join('')
   +'</div><div class="drb"><button type="button" data-a="r">چیدمان تصادفی</button><button type="button" id="ok" data-a="ok"'+(unp.length?' disabled':'')+'>تأیید چیدمان</button></div>';
  $('dr').innerHTML=h}
-function startTurn(){try{gasSnap()}catch(e){}const m=U.filter(u=>u.o===P&&!(u.k in SMN));U.filter(u=>u.o===P).forEach(u=>{u.mo=0;u.fm=0;if(u.inv&&u.k!=='ikh'&&!u.zi)u.inv=false;if(u.zi&&u.k!=='ikh')u.zp=false;u.act=u.fr>0||u.jl>0;u.mv=u.act?0:Math.min(H[u.k].m+(sy(u,'تانک',2)?1:0),u.sl||u.sh>0?1:9);if(u.fz>0)u.mv=0;if(u.k in SMN){u.mv=0;u.act=true}
-  if(sy(u,'شوالیه',2)){u.kn=u.kn||{};const th=[1,.75,.5,.25].filter(x=>u.hp<u.max*x-.5).pop();if(th&&!u.kn[th]){u.hp=Math.round(u.max*th);[1,.75,.5,.25].forEach(x=>{if(x>=th)u.kn[x]=1})}}});
- if(U.some(u=>u.o===P&&u.k==='mac'&&u.hp>0)){U.forEach(u=>{if(u.o!==P)u.hk=0});const e=U.filter(u=>u.o!==P&&!(u.k in SMN)&&!sy(u,'مشکی',2));if(e.length)e[RL()*e.length|0].hk=1}
- MV=(T<4?[3,4,5,5][T]:Math.floor(m.reduce((s,u)=>s+H[u.k].m,0)/2))+(SY[P]['پادشاه']>=2?1:0)}
-function reach(u){const seen={};seen[u.c+','+u.r]=0;const q=[[u.c,u.r]];
- while(q.length){const[c,r]=q.shift(),d=seen[c+','+r];if(d>=1||MV<1||u.mv<1||(u.act&&!u.fm)||u.mb||(u.k==='ikh'&&!u.rel)||u.o!==P)continue;
-  nb(c,r).forEach(([x,y])=>{const k=x+','+y;if(k in seen||at(x,y)||ST.some(s=>s.c===x&&s.r===y))return;seen[k]=d+1;q.push([x,y])})}
- delete seen[u.c+','+u.r];return seen}
 const MS={doj:[2,190],jack:[13,30],cr1:[2,180],cr2:[2,220],cr3:[2,260]};
 const near=(a,t)=>{const v=U.filter(x=>x.hp>0&&x.o!==a.o&&!x.inv&&rng(a,x)&&!(x.fly>0&&H[a.k].r===1&&!['gq','fd','ft'].includes(a.k)));return dist(a,t)===Math.min(...v.map(x=>dist(a,x)))};
 const rng=(a,t)=>a.k==='mac'?(a.mb||dist(a,t)===1||(ld(a,t)>=0&&dist(a,t)<=5)):a.k==='bud'?(ld(a,t)>=0&&dist(a,t)<=4):dist(a,t)<=H[a.k].r;
-const canHit=(a,t)=>t.o!==a.o&&(a.k!=='ikh'||a.rel)&&rng(a,t)&&!t.inv&&!(t.fly>0&&H[a.k].r===1&&!['gq','fd','ft'].includes(a.k))&&(a.k!=='mak'||a.ammo>0)&&(a.k!=='gq'||a.sh2>0)&&a.mv>0&&MV>0&&near(a,t);
-function hit(a,t,d){if(t.im>0)return 0;if(t.ar>0&&a.o!==t.o){t.ar=0;return 0}
- if(a.o!==t.o){if(!CAB)d+=sy(a,'سرخ',4)?160:sy(a,'سرخ',2)?80:0;if(sy(t,'مبارز',4))d*=.6;
-  const sm=sy(a,'سامورایی',4)?2:sy(a,'سامورایی',2)?1.5:0;if(!CAB&&sm&&RL()<1/3)d*=sm;
-  if(!CAB){if(sy(a,'شکارچی',4)&&t.hp<t.max/2)d*=1.46;else if(sy(a,'شکارچی',2)&&t.hp<t.max/2)d*=1.23}
-  d*=(CAB?1:(1+(a.bk|0)/100)*(a.al||1))*(a.rg>0?1.3:1)}
- if(a.weak||a.cu>0)d*=.5;if(a.ra>0)d*=1.25;if(t.wd===1&&a.o!==t.o){d*=1.25;t.wd=2}if(t.is>0){d*=.05;if(a.o!==t.o&&a.hp>0)a.hp=Math.max(0,a.hp-50)}if(t.mk>0)d*=1.25;if(t.k==='med'&&d>0)t.sn=Math.min(6,(t.sn|0)+1);if(a.bf>0||a.bfp)d*=a.bm;if(a.dm)d*=a.dm;if(a.crit>0&&RL()<.5)d*=2;if(t.sh>0)d*=(t.k==='mus'?.3:.1);d=Math.round(d);if(t.shd>0&&a.k!=='mak'){const ab=Math.min(t.shd,d);t.shd-=ab;d-=ab}const actual=Math.min(t.hp,d);t.hp=Math.max(0,t.hp-d);if(a.o!==t.o&&sy(a,'شوالیه',4))a.hp=Math.min(a.max,a.hp+Math.round(actual*.25));
- if(t.hp<=0&&sy(t,'راهب',3)&&!t.imu){t.imu=1;t.hp=1;t.im=(P===t.o?4:3)}
- if(t.hp<=0&&sy(t,'ربات',2)&&!t.dd2){t.dd2=1;U.filter(x=>x.hp>0&&x.o!==t.o&&dist(t,x)===1).forEach(x=>x.hp=Math.max(0,x.hp-Math.round(t.max*.4)))}
- if(t.hp<=0&&!t.dd){if(t.k==='bud'&&a.o!==t.o){t.dd=1;boom(t)}if(t.k==='fd'){t.dd=1;U.filter(x=>x.hp>0&&x!==t&&x.o!==t.o&&dist(t,x)===1).forEach(x=>x.hp=Math.max(0,x.hp-800))}}
- return d}
 function line(u,t){const d=ld(u,t);if(d<0)return{ens:[],ok:false};const ens=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&ld(u,x)===d);
  const far=ens.reduce((m,x)=>dist(u,x)>dist(u,m)?x:m),[q,r]=toA(far.c,far.r),[lc,lr]=toO(q+DIR[d][0],r+DIR[d][1]);
  return{ens,lc,lr,ok:inb(lc,lr)&&!at(lc,lr)}}
@@ -739,52 +712,14 @@ const curDmg=u=>(u.k==='mar'?240+(u.bonus|0):H[u.k].d)+(u.md|0);
 function maidenDeaths(){U.filter(u=>u.hp<=0&&!u.mdd&&sy(u,'دوشیزگان',2)).forEach(u=>{u.mdd=1;const g=Math.round(curDmg(u)*.5);U.filter(x=>x!==u&&x.hp>0&&x.o===u.o&&TR[x.k]&&TR[x.k].includes('دوشیزگان')).forEach(x=>{x.md=(x.md|0)+g})})}
 function minerBlast(){{const L=U.filter(u=>u.k==='mi'&&u.hp<=0&&!u.bx);if(!L.length)return;L.forEach(u=>{u.bx=1;nb(u.c,u.r).forEach(([c,r])=>{const t=U.find(x=>x.hp>0&&x.o!==u.o&&x.c===c&&x.r===r);if(t)sdm(t,320)});try{const p=V3(u.c,u.r);burst(p,60,0xff9a2a,{sp:4,vy:3,size:.5,life:.9});ring(p,0xffc04a,3.2,.8);shk=Math.max(shk,1)}catch(_){}msg='معدنچی منفجر شد و به دشمن‌های اطرافش ۳۲۰ آسیب زد.'});U.forEach(u=>{if(u.k==='mi'&&u.hp<=0)u.bx=1})}}
 function mvRefill(u){if(u.k==='mak'&&u.ammo<1){u.ammo=6;u.ok=0}if(u.k==='gq'&&u.sh2<1){u.sh2=2;u.fire=false}}
-function after(){zsync();U.forEach(u=>{if(u.imu&&u.im>0&&u.hp<1)u.hp=1});
- minerBlast();maidenDeaths();bldAfter();U.filter(u=>u.hp<=0&&!(u.k in SMN)).forEach(u=>{if(!(u.k in TROOPS))D[u.o]++;if(u.k==='mak')say('But I was the queen',0,'mak');if(sy(u,'پادشاه',3))U.filter(x=>x.o===u.o&&x.hp>0).forEach(x=>x.rg=2);if(!(u.k in TROOPS)&&u.k!=='ear'&&SC[u.o]<3&&U.some(x=>x.hp>0&&x.k==='ear'&&x.o===u.o)){SC[u.o]++;ST.push({k:u.k,o:u.o,c:u.c,r:u.r,heal:0,max:u.max,used:u.used})}});
- U.filter(u=>u.hp<=0&&!(u.k in SMN)&&!(u.k in TROOPS)).forEach(u=>DX[u.o].push(u));U=U.filter(u=>u.hp>0);
- [0,1].forEach(o=>{const n=SY[o]['اشرافی']|0,p=n>=6?1.8:n>=4?.9:n>=2?.3:0,al=U.filter(u=>u.o===o&&sy(u,'اشرافی',2));if(p&&al.length===1&&!al[0].alx){const u=al[0];u.alx=1;u.max=Math.round(u.max*(1+p));u.hp=Math.round(u.hp*(1+p));u.al=1+p}});if(sel&&!U.includes(sel))sel=null;mode='mv';
- const lost=[0,1].find(o=>!U.some(u=>u.o===o&&!(u.k in SMN)&&!u.cvk));
- if(lost!==undefined){over=true;msg='🏆 بازیکن '+NM[1-lost]+' برنده شد!'}
- draw()}
 const base=(a,t)=>(CAB?0:(a.md|0))+(a.k==='pen'?(RL()<.5?260:130):a.k==='zep'?[680,510,340,170][dist(a,t)-1]:a.k==='dn'?H.dn.d*(((a.sc|0)+1)%3===0?2:1):a.k==='med'?H.med.d+50*(a.sn|0):a.k==='mar'?240+a.bonus:a.k==='que'?180+(t.max>=1620?.15*t.max:t.max>=810?.075*t.max:0):a.k==='ikh'&&!U.some(x=>x.hp>0&&x.o===a.o&&x!==a&&dist(a,x)===1)?540:H[a.k].d);
 function ld(a,t){const[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(t.c,t.r),dq=q2-q1,dr=r2-r1,k=Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr));if(!k)return-1;return DIR.findIndex(([x,y])=>x*k===dq&&y*k===dr)}
 function macBomb(u){U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv&&x.bb>0).forEach(x=>{hit(u,x,90*x.bb);x.bb=0})}
 function boom(u){U.filter(x=>{if(x.hp<=0||x.o===u.o)return false;const d=ld(u,x);return d===2||d===5}).forEach(x=>hit(u,x,660))}
-function fin(a,m){a.act=true;a.mv=0;MV--;msg=m||H[a.k].n+' ضربه زد.';after()}
-function cost(u){return Math.max(0,(u.k==='mac'&&u.mb?2:H[u.k].c)-(sy(u,'ساچمه',2)?1:0))}
-function chain(a,t){const p=[t],nn=x=>U.filter(z=>z.hp>0&&z.o!==a.o&&dist(x,z)===1);for(let i=0;i<2;i++){const c=nn(p[p.length-1]).filter(z=>!p.includes(z)).sort((x,y)=>y.hp-x.hp||nn(y).length-nn(x).length);if(!c.length)break;p.push(c[0])}return p}
 function fr(c,r){return !at(c,r)&&!ST.some(s=>s.c===c&&s.r===r)}
 function rage(u,t){let c=t,left=12;while(left>0){if(c.hp<=0){const e=U.filter(x=>x.hp>0&&x.o!==u.o&&!x.inv);if(!e.length)break;c=e.sort((a,b)=>dist(u,a)-dist(u,b))[0];if(dist(u,c)>1){const n=nb(c.c,c.r).filter(([a,b])=>fr(a,b)).sort((p,q)=>dist({c:p[0],r:p[1]},u)-dist({c:q[0],r:q[1]},u))[0];if(!n)break;u.c=n[0];u.r=n[1]}}hit(u,c,160);left--}}
 function dkZone(u,t){const[q0,r0]=toA(u.c,u.r),[q1,r1]=toA(t.c,t.r),d=DIR.findIndex(([a,b])=>q1-q0===a&&r1-r0===b),A=DIR[(d+5)%6],B=DIR[d],C=DIR[(d+1)%6],L=[[q1,r1]],R=[];let q=q0+2*A[0],r=r0+2*A[1];for(let j=0;j<2;j++){q+=B[0]-A[0];r+=B[1]-A[1];R.push([q,r])}q+=C[0]-B[0];r+=C[1]-B[1];R.push([q,r]);
  R.forEach(([a,b])=>{for(let j=0;j<3;j++)L.push([a+B[0]*j,b+B[1]*j])});return L.map(([a,b])=>toO(a,b)).filter(p=>inb(p[0],p[1]))}
-function volley(a,n,dm){const r={};for(let i=0;i<n;i++){const v=U.filter(x=>x.hp>0&&x.o!==a.o&&!x.inv&&dist(a,x)<=H[a.k].r&&!(x.fly>0&&H[a.k].r===1));if(!v.length)break;const m=Math.min(...v.map(x=>dist(a,x))),w=v.filter(x=>dist(a,x)===m),x=w[RL()*w.length|0];r[x.k]=(r[x.k]||0)+hit(a,x,dm)}return r}
-function attack(a,t){if(a.k==='ikh'){a.inv=false;a.zp=false;a.atk=true}const mv0=a.mv,M0=MV;attack0(a,t);if(a.hp>0&&a.act){
- if(sy(a,'کریسدور',4)&&RL()<.5){a.act=false;a.mv=mv0;MV=M0;msg+=' — حملهٔ مجدد!'}else if(sy(a,'کریسدور',2)){a.fm=1;a.mv=Math.max(0,mv0-1)}draw()}}
-function attack0(a,t){
- if(MS[a.k]){const r=volley(a,...MS[a.k]);a.act=true;a.mv=0;MV--;msg=H[a.k].n+': '+Object.entries(r).map(([k,v])=>H[k].n+' '+v).join('، ');after();return}
- {const w=U.filter(x=>x.hp>0&&x.o!==a.o&&canHit(a,x));if(w.length&&!sy(a,'مبارز',2))t=w[RL()*w.length|0]}
- if(a.k==='jal'){U.filter(x=>x.hp>0&&x.o!==a.o&&dist(a,x)===1&&!x.fly).forEach(x=>hit(a,x,300));return fin(a,'جلاد چرخید و همهٔ دشمنان کنارش را زد.')}
- if(a.k==='ft'){chain(a,t).forEach((x,i)=>hit(a,x,[240,180,120][i]));return fin(a)}
- if(a.k==='bud'){const s=ld(a,t);U.filter(x=>x.hp>0&&x.o!==a.o&&ld(a,x)===s&&dist(a,x)<=6).forEach(x=>hit(a,x,240));return fin(a)}
- if(a.k==='mac'){if(a.mb){const e=U.filter(x=>x.hp>0&&x.o!==a.o&&!x.inv);for(let i=0;i<4&&e.length;i++){const x=e[RL()*e.length|0];x.bb=(x.bb||0)+1}return fin(a,'ماشین نبرد ۴ بمب چسباند.')}
-  if(dist(a,t)===1){zep(a,t,[400,200]);return fin(a)}
-  for(let i=0;i<20;i++){let x=t;if(dist(a,t)<5&&RL()<.5){const b=U.filter(y=>y.hp>0&&y.o!==a.o&&ld(a,y)===ld(a,t)&&dist(a,y)>dist(a,t)&&dist(a,y)<=5).sort((p,q)=>dist(a,p)-dist(a,q))[0];if(b)x=b}hit(a,x,20)}return fin(a)}
- if(a.k==='gq'){a.sh2--;if(a.fire){zep(a,t,[900,450]);return fin(a)}}
- if(a.k==='mak'){a.ammo--;if(a.ok>=5||RL()<1/6){a.ok=0;a.ammo=6;t=a}else a.ok++}
- const d=hit(a,t,base(a,t));let ex='';
- if(a.k==='raf'){const D=dist(a,t),[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(t.c,t.r);[200,100].forEach((v,i)=>{const f=(D+i+1)/D,[c,y]=toO(...cr(q1+(q2-q1)*f,r1+(r2-r1)*f)),x=inb(c,y)&&at(c,y);if(x&&x.o!==a.o){hit(a,x,v);ex+=' و '+v+' به '+H[x.k].n}})}
- if(a.k==='bri'&&t.hp>0&&!sy(t,'مشکی',2))t.weak=1;
- if(a.k==='and')a.chg=Math.min(2000,a.chg+d);if(a.k==='mar'&&t!==a&&t.hp<=0&&!(t.k in SMN)&&!(t.k in TROOPS))a.bonus+=180;
- if(a.k==='ske'&&RL()<.5){const[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(t.c,t.r),[c,w]=toO(2*q2-q1,2*r2-r1),v=inb(c,w)&&at(c,w);if(v&&v.o!==a.o)hit(a,v,H.ske.d/2)}
- if((a.k==='ik'||a.k==='iw')&&t.hp>0&&!sy(t,'سرخ',2))t.sl=1;
- if(sy(a,'انجماد',2)&&t.hp>0&&!sy(t,'سرخ',2)&&RL()<2/3)t.fr=1;
- if(a.k==='med'&&!sy(t,'مشکی',2)&&RL()<(a.sn|0)/6)t.ps=2;
- if(a.k==='dw'){window.DWSPL=1;try{U.filter(x=>x.hp>0&&x.o!==a.o&&x!==t&&dist(t,x)===1).forEach(x=>hit(a,x,d))}finally{window.DWSPL=0}}
- if(a.k==='dn')a.sc=(a.sc|0)+1;
- if(a.k==='dk'){const f=(a.kc|0)>=3||RL()<.5;a.kc=f?0:(a.kc|0)+1;if(f&&t.hp>0){const[q1,r1]=toA(a.c,a.r),[q2,r2]=toA(t.c,t.r),[c,w]=toO(2*q2-q1,2*r2-r1);if(t.k in BLD||t.k==='bld_dr'){}else if(inb(c,w)&&fr(c,w)){t.c=c;t.r=w}else{try{dkBlocked(a,t)}catch(e){}}}}
- if(a.k==='ear'){const s=ST.filter(z=>z.o===a.o);s.forEach(z=>z.heal=Math.min(z.max,z.heal+H.ear.d/s.length))}
- if(a.k==='eld'){const w=U.filter(x=>x.o===a.o&&x!==a&&x.hp>0&&x.hp<x.max&&dist(a,x)<=2).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(w)w.hp=Math.min(w.max,w.hp+250)}
- a.act=true;a.mv=0;MV--;msg=H[a.k].n+' به '+H[t.k].n+' '+d+' آسیب زد'+ex+'.';after()}
 function zep(u,t,DM=[680,510,340,170]){const[q0,r0]=toA(u.c,u.r),[q1,r1]=toA(t.c,t.r),d=DIR.findIndex(([a,b])=>q1-q0===a&&r1-r0===b),A=DIR[(d+5)%6],B=DIR[d],C=DIR[(d+1)%6];
  DM.forEach((dm,i)=>{const k=i+1;let q=q0+k*A[0],r=r0+k*A[1];const L=[];
   for(let j=0;j<k;j++){q+=B[0]-A[0];r+=B[1]-A[1];L.push([q,r])}
@@ -828,18 +763,9 @@ function useAb0(u,t){
  if(k==='mac'){if(!u.mb)u.mb=true;else{macBomb(u);u.d2=true;u.mb=false}}
  if(k==='bri'){const l=add('lich',u.o,t.c,t.r);l.mv=0;l.act=true}
  if(H[k].o1)u.used=(u.used|0)+1;u.act=true;u.mv=0;MV--;after()}
-function endTurn(auto){if(smnRun(auto))return;endTurn0(auto)}
-function endTurn0(auto){const was=P;shopOpen=false;spl=null;try{gasHitCheck()}catch(e){}
- U.filter(u=>u.o===P&&u.k==='mac'&&u.hp>0&&u.mb&&U.some(x=>x.hp>0&&x.o!==u.o&&x.bb>0)).forEach(u=>{const f0=FXI;FXI=0;/* بدون انیمیشنِ تأخیری: نتیجه باید روی همهٔ دستگاه‌ها دقیقاً هم‌زمان و یکسان باشد */try{macBomb(u)}catch(e){console.error('macAuto',e)}finally{FXI=f0}u.d2=true;u.mb=false}); /* ماشین نبرد: پایان راند خودکار شلیک می‌کند */
- U.filter(u=>u.o===P).forEach(u=>{if(u.k==='sno')u.hp=Math.max(0,u.hp-100);if(sy(u,'مشکی',2))u.bk=Math.min(60,(u.bk|0)+(sy(u,'مشکی',4)?12:6));if(u.im>0){u.im--;if(u.im===0&&u.imu)u.hp=0}if(u.rg>0)u.rg--;if(sy(u,'اژدها',2)&&u.hp<u.max)u.hp=Math.min(u.max,u.hp+80);if(sy(u,'ساپورتر',2)&&(T>>1)%2===1)u.inv=true;if(u.fly>0)u.fly--;if(u.crit>0)u.crit--;u.weak=0;['fr','jl','sl','sh','bf','bl','fz','cu','ra','is','rt'].forEach(f=>{if(u[f]>0)u[f]--});if(u.ps>0){u.hp=Math.max(0,u.hp-20);u.ps--}if(u.wd)u.hp=Math.max(0,u.hp-40);if(!(u.bf>0)&&!u.bfp)u.bm=1;if(u.k==='ikh'){if(!u.atk)u.inv=u.zp=true;u.atk=false}});
- U.forEach(u=>{if(u.mk>0)u.mk--});if(SY[P]['کهکشان']>=2){const e=U.filter(x=>x.hp>0&&x.o!==P&&!x.inv);if(e.length){const x=e[RL()*e.length|0];x.hp=Math.max(0,x.hp-200)}}P=1-P;T++;try{gasRound()}catch(e){}zoneTick();startTurn();sel=null;mode='mv';msg=(auto?'حرکت‌های '+NM[was]+' تمام شد. ':'')+'نوبت '+NM[P]+'.'+(GAS.msg||'');GAS.msg='';after()}
 let autoT=0;
 /* نگهبان: اگر قفل بازی (LOCK) بیش از ۱۲ ثانیه بی‌دلیل بسته بماند، آزاد می‌شود تا بازی وسط کار نایستد */
 (function(){let last=0,since=0;setInterval(()=>{try{if(LOCK>0){if(LOCK===last){if(!since)since=Date.now();else if(Date.now()-since>12000){console.warn('LOCK watchdog reset',LOCK);LOCK=0;since=0;draw()}}else{last=LOCK;since=Date.now()}}else{last=0;since=0}}catch(e){}},1000)})();
-function canAct(){if(over||phase!=='play'||MV<1)return false;
- return U.some(u=>{if(u.o!==P||u.hp<=0)return false;if(Object.keys(reach(u)).length||swapMates(u).length)return true;
-  if(u.act||u.mo)return false;if(U.some(t=>t.hp>0&&canHit(u,t)))return true;
-  return !!H[u.k].c&&u.mv>=1&&E[P]>=cost(u)&&abT(u).length>0})}
 function autoCheck(){if(phase!=='play'||over||autoT||LOCK||CATCH||(ONLINE&&Q.length)||canAct()||!mine())return;
  autoT=setTimeout(()=>{autoT=0;if(phase==='play'&&!over&&!CATCH&&!(ONLINE&&Q.length)&&!canAct()&&mine())net({a:'end'})},1100)}
 /* ===== رابط کاربری ===== */
@@ -3452,7 +3378,6 @@ function spCancel(){spl=null;spPrev=null;if(PV.length)spShow();msg='';draw()}
 var ZN=[];
 function zoneAdd(cells,col,rounds){const y=.03+(ZN.length%5)*.004,ms=cells.map(([c,r])=>{const m=hexMesh(c,r,col,y);m.material.opacity=.5;scene.add(m);return m});ZN.push({ms,until:T+rounds*2})}
 function zoneRm(z){z.ms.forEach(m=>{scene.remove(m);m.material.dispose()})}
-function zoneTick(){for(let i=ZN.length-1;i>=0;i--)if(ZN[i].until<=T){zoneRm(ZN[i]);ZN.splice(i,1)}zsync()}
 /* هر قهرمانی که داخل هالهٔ نامرئی باشد (خودی یا دشمن) نامرئی است */
 function zsync(){(U||[]).forEach(u=>{const z=(ZN||[]).some(q=>q.inv&&q.cells.some(([c,r])=>c===u.c&&r===u.r));if(z){if(!u.zi){u.zi=1;u.zp=!!u.inv}u.inv=true}else if(u.zi){u.zi=0;u.inv=u.zp}})}
 function zoneClear(){ZN.forEach(zoneRm);ZN=[]}
@@ -3538,8 +3463,6 @@ function smnRun(auto){if(phase!=='play'||over||LOCK)return false;const L=U.filte
  const step=()=>{if(gen!==smnGen)return;if(over||i>=L.length){LOCK=0;if(!over)endTurn0(auto);return}const u=L[i++];if(u.hp<=0||!U.includes(u))return step();smnAct(u,()=>setTimeout(step,250),gen)};
  setTimeout(step,300);return true}
 function draw(){ zsync();if(DSW||!renderer||NOGAME)return; syncUnits();syncStatues();syncTiles();ui();shopRender();autoCheck()}
-function canMv(u){return !over&&phase==='play'&&u.o===P&&MV>=1&&u.mv>=1&&(!u.act||u.fm)&&!u.mb&&!(u.k==='ikh'&&!u.rel)}
-function swapMates(u){return canMv(u)?U.filter(x=>x.hp>0&&x.o===u.o&&x!==u&&dist(u,x)===1&&!(x.k in BLD)&&x.k!=='bld_dr'&&!(x.k==='ikh'&&!x.rel)):[]}
 function handleCell(c,r){if(LOCK)return;if(!mine())return flash('نوبت حریف است');net({a:'cell',x:c,y:r})}
 function handleCell0(c,r){
  if(phase!=='play')return placeTap(c,r);if(spl||spSw)return;
@@ -4101,20 +4024,20 @@ function net(c){
 var CURN=-1,LASTS=[-1,-1];
 function apply(c){
   RNQ=(ONLINE&&c&&Array.isArray(c.rn))?c.rn.slice():null;
-  if(ONLINE&&c.rs!=null)RS=c.rs|0;   /* عدد تصادفی هر دستور را سرور می‌دهد */
   if(ONLINE&&phase==='play'&&PLAYC.has(c.a)&&c.s!==P)return;
   if(ONLINE&&phase==='play'&&PLAYC.has(c.a)&&c.b!=null&&(c.s===0||c.s===1)&&c.b<LASTS[1-c.s])return;   /* فرستنده هنوز آخرین حرکت حریف را ندیده بوده → دستور کهنه است و روی همهٔ دستگاه‌ها یکسان نادیده گرفته می‌شود */   /* فاز بازی: فقط دستورِ بازیکنِ نوبتی (مُهر سرور) پذیرفته می‌شود */
   if(ONLINE&&DSV&&c.o!=null&&phase!=='play'&&(c.a==='cell'||c.a==='shop'||c.a==='dr'||c.a==='to')){
     if(c.o===ME){apply0(c)}
     else if(c.o===0||c.o===1){DSV[ME]=dsSnap();DSW=true;dsLoad(DSV[c.o]);try{apply0(c)}finally{DSV[c.o]=dsSnap();dsLoad(DSV[ME]);DSW=false}}
-    if(BEGINQ){BEGINQ=false;DSV=null;if(c.go!=null)RS=c.go|0;beginPlay()}else draw();return}
+    if(BEGINQ){BEGINQ=false;DSV=null;beginPlay()}else draw();return}
   apply0(c)}
 const PLAYC=new Set(['cell','ab','shop','spc','cast','end']);
 function castOk(c){const S=SPELLS[c.k];if(!S||!S.t||!Number.isInteger(c.x)||!Number.isInteger(c.y)||!inb(c.x,c.y)||!Array.isArray(c.pt)||c.pt.length!==3||!c.pt.every(Number.isFinite)||!Array.isArray(c.cells)||c.cells.length>COLS*ROWS)return false;
   try{return JSON.stringify(cellsFor(S.t,c.x,c.y,new THREE.Vector3(c.pt[0],c.pt[1],c.pt[2])))===JSON.stringify(c.cells)}catch(_){return false}}
 function apply0(c){
   switch(c.a){
-   case 'init':RPT=false;RS=c.seed|0;tmSent=0;LOBBY=false;cfClose();init();break;
+   case 'init':RPT=false;RS=c.seed|0;DRQ=c.rns||null;tmSent=0;LOBBY=false;cfClose();init();break;
+   case 'rev':drReveal(c);break;
    case 'cell':handleCell0(c.x,c.y);break;
    case 'ab':abClick();break;
    case 'shop':shopSel(c.k);break;
@@ -4124,21 +4047,12 @@ function apply0(c){
    case 'to':if(phase==='pick'||phase==='place')drTimeout();break;
    case 'end':if(phase==='play'&&!over&&!canAct()){clearTimeout(autoT);autoT=0;endTurn(true)}break;
   }}
-/* وضعیت کامل بازی؛ مرجع، وضعیت سرور است */
-function snapGame(){const ref=(k,v)=>{const i=v&&typeof v==='object'?U.indexOf(v):-1;return i<0?v:{__u:i}};
-  const units=U.map(u=>{const o={};for(const k in u)if(k!=='vq')o[k]=u[k];return o});
-  return JSON.stringify({units,P,T,E,MV,D,ST,SC,SP,GRV,over,RS},ref)}
-function fixGame(s){const d=JSON.parse(s),old=U.slice();
-  const list=d.units.map((x,i)=>old[i]&&old[i].k===x.k&&old[i].o===x.o?old[i]:{});
-  const back=v=>{if(!v||typeof v!=='object')return v;if(v.__u!=null)return list[v.__u];for(const k in v)v[k]=back(v[k]);return v};
-  d.units.forEach((x,i)=>{for(const k in x)list[i][k]=back(x[k]);list[i].vq=null});
-  U=list;P=d.P;T=d.T;E=d.E;MV=d.MV;D=d.D;ST=back(d.ST);SC=d.SC;SP=d.SP;GRV=back(d.GRV);over=d.over;RS=d.RS;sel=null;mode='mv';draw()}
 function stHash(){const a=JSON.stringify([phase==='play'?'p':'d',phase==='play'?P:0,T,E,MV,over,RS,U.map(u=>[u.k,u.o,u.c,u.r,u.hp|0,u.mv,u.act?1:0]),phase==='play'?0:FIN.join(),phase==='play'?null:TP,phase==='play'?null:SP]);let h=5381;for(let i=0;i<a.length;i++)h=(h*33^a.charCodeAt(i))|0;return h}
 setInterval(()=>{
   while(Q.length&&!LOCK){const m=Q.shift();CURG=m.g;
     try{apply(m.c)}catch(e){console.error('apply',m,e)}
-    CURN=m.c&&m.c.a==='init'?m.n:Math.max(CURN,m.n);if(m.c&&m.c.a==='init')LASTS=[m.n,m.n];else if(m.c&&(m.c.s===0||m.c.s===1))LASTS[m.c.s]=Math.max(LASTS[m.c.s],m.n);
-    if(MATCH&&U){const h=stHash(),k=m.g+':'+m.n;if(phase==='play')HM[k]=h;if(phase==='play'&&OH[k]!==undefined&&OH[k]!==h)desync=true;sendW({t:'h',g:m.g,n:m.n,h,p:phase==='play'?1:0})}}
+    CURN=m.n;if(m.c&&m.c.a==='init')LASTS=[m.n,m.n];else if(m.c&&(m.c.s===0||m.c.s===1))LASTS[m.c.s]=m.n;
+    if(MATCH&&U){const h=stHash(),k=m.g+':'+m.n;HM[k]=h;if(OH[k]!==undefined&&OH[k]!==h)desync=true;sendW({t:'h',g:m.g,n:m.n,h,p:phase==='play'?1:0})}}
   if(CATCH&&((!Q.length&&!LOCK)||Date.now()-CATCHT>25000))catchEnd();
   if(loadMode==='match'&&!LOBBY&&Date.now()-loadStart>=3000){ldSet(100);hideLoad();entryMusic()}
 },25);
@@ -4202,11 +4116,9 @@ function onMsg(m){
    case 'invwait':invWait=m.to;closeOv();if(curScr!=='scrBt')showScr('scrBt');else renderFL();break;
    case 'invend':invWait=null;if(m.why==='declined')toast(m.who+' دعوت را رد کرد');else if(m.why==='timeout')toast(m.who+' پاسخ نداد');else if(m.why==='offline')toast(m.who+' آفلاین شد');if(curScr==='scrBt')renderFL();break;
    case 'match':startMatch(m);break;
-   case 'hello':case 'redo':if(m.t0){GT0=m.t0;SOFF=Date.now()-m.now}Q=m.log.map((c,n)=>({g:m.g,n,c}));HM={};OH={};desync=false;if(MATCH&&m.log.length>2)catchBegin();break;
+   case 'hello':case 'redo':if(m.t0){GT0=m.t0;SOFF=Date.now()-m.now}Q=m.log.map((c,n)=>({g:m.g,n:m.ns?m.ns[n]:n,c}));HM={};OH={};desync=false;if(MATCH&&m.log.length>2)catchBegin();break;
    case 'cmd':if(m.c&&m.c.a==='init'&&m.t0){GT0=m.t0;SOFF=Date.now()-m.now}if(MATCH)Q.push({g:m.g,n:m.n,c:m.c});break;
    case 'opp':oppOn=m.on;oppOff=m.on?0:Date.now();break;
-   case 'fix':if(MATCH&&phase==='play'&&!Q.length&&!LOCK&&CURN===m.n){fixGame(m.s);desync=false}break;
-   case 'diff':if(window.dbgShow)dbgShow('SERVER DIFF step '+m.n+' turn '+T+' units '+U.map(u=>u.k).join());break;
    case 'h':{const k=m.g+':'+m.n;if(HM[k]!==undefined&&HM[k]!==m.h)desync=true;else OH[k]=m.h;break}
    case 'abort':if(MATCH&&!over){abortInfo=m;over=true;shopOpen=false;try{cfClose()}catch(_){}clearTimeout(autoT);autoT=0;draw()}break;
   }}
