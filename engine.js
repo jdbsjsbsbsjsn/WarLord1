@@ -1,4 +1,4 @@
-// موتور بازی سمت سرور: همان کد index.html + warlord-rules.js را بدون گرافیک در یک vm اجرا می‌کند
+// موتور بازی سمت سرور: همان کد index.html را بدون گرافیک در یک vm اجرا می‌کند
 // تا قانون‌ها فقط یک‌جا نوشته شوند. سرور عددهای تصادفی را می‌سازد و در rn همراه دستور می‌فرستد.
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 
@@ -6,7 +6,7 @@ function loadScripts(dir) {
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   const all = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   const pick = mark => { const x = all.find(t => t.includes(mark)); if (!x) throw new Error('بخش «' + mark + '» در index.html پیدا نشد'); return x; };
-  return [['warlord-rules.js', fs.readFileSync(path.join(dir, 'warlord-rules.js'), 'utf8')], ['game', pick('function init(')], ['net', pick('function apply0(')]]
+  return [['rules', pick('function attack0(')], ['game', pick('function init(')], ['net', pick('function apply0(')]]
     .map(([filename, code]) => new vm.Script(code, { filename }));
 }
 
