@@ -24,8 +24,8 @@ function init(r){
   bs=new B.Scene(engine);bs.useRightHandedSystem=true;bs.skipPointerMovePicking=true;
   cam=new B.FreeCamera('c',new B.Vector3(0,10,10),bs);
   hemi=new B.HemisphericLight('h',new B.Vector3(0,1,0),bs);
-  hemi.diffuse=B.Color3.FromHexString('#fff1dc');hemi.groundColor=B.Color3.FromHexString('#5a5048');hemi.intensity=.95;
-  sun=new B.DirectionalLight('s',new B.Vector3(.35,-.8,-.45),bs);sun.diffuse=B.Color3.FromHexString('#ffeccc');sun.intensity=.75;
+  hemi.diffuse=B.Color3.FromHexString('#fff1dc');hemi.groundColor=B.Color3.FromHexString('#3a3128');hemi.intensity=.9;
+  sun=new B.DirectionalLight('s',new B.Vector3(.35,-.8,-.45),bs);sun.diffuse=B.Color3.FromHexString('#ffeccc');sun.intensity=.85;
 }
 function texture(t){
   const img=t.image;if(!img||!img.width||img.complete===false)return null;
@@ -83,6 +83,20 @@ function colors(g){
   return out;
 }
 const verOf=g=>{const a=g.attributes;return(a.position.version||0)+':'+((a.color||a.col||{}).version||0)+':'+g.drawRange.count};
+/* ظاهر وجه‌دار: هر مثلث سایهٔ کمی متفاوت می‌گیرد. خاموش کردن: ?lowpoly=0 */
+const FACET=!/[?&]lowpoly=0/.test(location.search),JIT=.16;
+function facet(d){
+  const I=d.indices,P=d.positions,C=d.colors,U=d.uvs,pos=[],col=[],uv=[],idx=[];
+  for(let i=0;i<I.length;i++){
+    const v=I[i],t=(i/3)|0,h=Math.sin((t+1)*12.9898)*43758.5453,f=1+((h-Math.floor(h))-.5)*2*JIT;
+    pos.push(P[v*3],P[v*3+1],P[v*3+2]);
+    if(C)col.push(C[v*4]*f,C[v*4+1]*f,C[v*4+2]*f,C[v*4+3]);else col.push(f,f,f,1);
+    if(U)uv.push(U[v*2],U[v*2+1]);
+    idx.push(i);
+  }
+  d.positions=pos;d.colors=col;d.indices=idx;if(U)d.uvs=uv;
+  d.normals=[];B.VertexData.ComputeNormals(pos,idx,d.normals,{useRightHandedSystem:true});
+}
 function build(o,n,mt){
   const g=o.geometry,P=g.attributes.position;if(!P)return false;
   const pos=arr(P,3),isPts=o.isPoints,d=new B.VertexData();
@@ -97,8 +111,10 @@ function build(o,n,mt){
     if(g.attributes.uv)d.uvs=Array.from(arr(g.attributes.uv,2));
   }
   const c=(mt.vertexColors||isPts)&&colors(g);if(c)d.colors=c;
+  const fc=FACET&&!isPts&&idx.length>=36&&!mt.isMeshBasicMaterial&&!mt.transparent&&!mt.map;
+  if(fc)facet(d);
   d.applyToMesh(n.mesh,true);
-  if(mt.flatShading&&g.index&&!isPts)n.mesh.convertToFlatShadedMesh();
+  if(!fc&&mt.flatShading&&g.index&&!isPts)n.mesh.convertToFlatShadedMesh();
   return true;
 }
 function node(o){

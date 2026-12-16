@@ -2516,3 +2516,130 @@ window.WLSkinRuntime&&(window.WLSkinRuntime.sharedHurtDie=1);
      console.info('[pieces] '+k+': '+tot+' -> ~'+Math.min(tot,TARGET))}catch(e){console.error('pieces',k,e)}}
    return f(M,t)}});
 })();
+
+;/* سه قهرمان جدید */
+(function(){
+const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
+let sd=7;const R=()=>(sd=sd*16807%2147483647)/2147483647;
+function kit(){const G=new T.Group(),bk={};
+ const add=(g,c,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{g=g.index?g.toNonIndexed():g;g.applyMatrix4(new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),V(1,1,1)));
+  const b=bk.m||(bk.m={p:[],c:[]}),P=g.attributes.position,k=new T.Color(c);let f=1;
+  for(let i=0;i<P.count;i++){if(i%3==0)f=.88+R()*.24;b.p.push(P.getX(i),P.getY(i),P.getZ(i));b.c.push(k.r*f,k.g*f,k.b*f)}};
+ const ball=(r,c,x,y,z,sx=1,sy=1,sz=1,d=1)=>add(new T.IcosahedronGeometry(r,d).scale(sx,sy,sz),c,x,y,z);
+ const box=(w,h,d,c,x,y,z,rx,ry,rz)=>add(new T.BoxGeometry(w,h,d),c,x,y,z,rx,ry,rz);
+ const aim=(g,c,a,d)=>{g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize()));add(g,c,a.x,a.y,a.z)};
+ const rod=(a,b,r1,r2,c,n=7)=>{const A=V(...a),d=V(...b).sub(A);aim(new T.CylinderGeometry(r2,r1,d.length(),n),c,A.addScaledVector(d,.5),d)};
+ const spike=(p,d,r,l,c)=>{const D=V(...d).normalize();aim(new T.ConeGeometry(r,l,4),c,V(...p).addScaledVector(D,l/2),D)};
+ const ring=(r,t,c,y,z=0)=>add(new T.TorusGeometry(r,t,4,18),c,0,y,z,Math.PI/2);
+ const done=()=>{const b=bk.m,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.computeVertexNormals();
+  G.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,flatShading:true})));return G};
+ return{add,ball,box,rod,spike,ring,done}}
+/* دامن/ردا: لایه‌لایه با پارچهٔ چین‌دار و لبهٔ طلایی */
+function robe(k,A,B,trim){for(let i=0;i<22;i++){const a=i/22*6.283,s=Math.sin(a),c=Math.cos(a),col=i%2?A:B;
+  k.rod([s*.2,1.12,c*.17],[s*.4,.62,c*.36],.05,.085,col,4);k.rod([s*.4,.62,c*.36],[s*.55,.1,c*.52],.085,.11,col,4);
+  k.ball(.045,trim,s*.6,.11,c*.57,1.3,.6,1.3,0);k.spike([s*.56,.12,c*.53],[s,-.5,c],.05,.1,i%2?B:trim)}
+ k.ring(.43,.014,trim,.55);[-1,1].forEach(s=>{k.ball(.1,0x17121a,s*.14,.06,.12,1,.6,1.7);k.ring(.04,.012,trim,.1)})}
+function body(k,cloth,dark,gold,skin,iris){
+ k.rod([0,1.08,0],[0,1.55,0],.19,.24,cloth,10);k.ball(.24,cloth,0,1.55,0,1.15,.7,.85);
+ k.ring(.215,.055,dark,1.16);k.ring(.235,.014,gold,1.22);k.ring(.235,.014,gold,1.1);k.ball(.06,gold,0,1.16,.23,1,1,.5,0);
+ for(const s of[-1,1]){k.rod([s*.02,1.34,.21],[s*.15,1.68,.14],.022,.022,gold,4);
+  k.rod([s*.27,1.57,0],[s*.45,1.3,.03],.09,.1,cloth);k.rod([s*.45,1.3,.03],[s*.5,1.08,.18],.1,.15,dark);
+  k.ball(.06,skin,s*.51,1.04,.22);for(let j=0;j<4;j++)k.rod([s*(.48+j*.02),1.03,.24],[s*(.48+j*.022),.95,.27],.013,.01,skin,4);
+  for(let j=0;j<8;j++){const a=j/8*6.283;k.ball(.022,gold,s*.5+Math.sin(a)*.15,1.08+Math.cos(a)*.03,.18+Math.cos(a)*.14,1,1,1,0)}}
+ k.rod([0,1.64,0],[0,1.8,0],.07,.065,skin);k.ball(.23,skin,0,1.98,0,.95,1.05,.95,2);
+ for(const s of[-1,1]){k.ball(.045,0xffffff,s*.085,1.99,.2,1,.8,.45);k.ball(.026,iris,s*.085,1.99,.22,1,1,.5);k.ball(.012,0x111111,s*.085,1.99,.235);
+  k.box(.1,.018,.025,0x221418,s*.09,2.05,.212,0,0,s*.12);k.ball(.035,0xf08a85,s*.13,1.91,.175,1,.6,.3,0)}
+ k.spike([0,1.96,.21],[0,-.3,1],.022,.05,skin);k.box(.075,.022,.02,0xb8233a,0,1.88,.205)}
+function princess(){const k=kit(),K=0x1c1620,Rd=0xb3132f,Au=0xf0bd3f,H=0x221a2c;
+ robe(k,K,Rd,Au);body(k,K,Rd,Au,0xf6d0b8,0x9a1b2e);armor(k,K,Rd,Au);
+ k.ball(.255,H,0,2.04,-.055,1.05,1,1,2);
+ for(let i=0;i<13;i++){const x=(i-6)*.043;k.rod([x,2.05,-.2],[x*1.6,1.5,-.3],.05,.045,H,5);k.spike([x*1.6,1.5,-.3],[x*.3,-1,0],.045,.45+R()*.25,i%3?H:0x3a2a48)}
+ for(let i=0;i<9;i++)k.spike([(i-4)*.045,2.19,.15],[(i-4)*.1,-1,.35],.038,.14,H);
+ for(const s of[-1,1])k.rod([s*.21,2.05,.08],[s*.24,1.62,.14],.045,.012,H,5);
+ k.ring(.17,.022,Au,2.24);for(let i=0;i<10;i++){const a=i/10*6.283,h=i?.11:.22;k.spike([Math.sin(a)*.17,2.24,Math.cos(a)*.17],[Math.sin(a)*.3,1,Math.cos(a)*.3],.03,h,Au);k.ball(.022,i%2?0xff2f55:0xfff1b0,Math.sin(a)*.18,2.24,Math.cos(a)*.18,1,1,1,0)}
+ /* گل‌های کیمونو */
+ for(let n=0;n<16;n++){const a=n*2.4,y=.22+(n%5)*.17,r=.57-y*.3,x=Math.sin(a)*r,z=Math.cos(a)*r*.95;
+  for(let j=0;j<5;j++){const b=j*1.257;k.ball(.03,0xff6b7e,x+Math.cos(b)*.04*Math.cos(a),y+Math.sin(b)*.04,z-Math.cos(b)*.04*Math.sin(a),1,1,1,0)}k.ball(.022,Au,x*1.05,y,z*1.05,1,1,1,0)}
+ 
+ /* پولک‌های دامن: ۹ ردیف روی‌هم */
+ for(let r=0;r<9;r++){const y=1.02-r*.108,w=.24+r*.043;for(let i=0;i<34;i++){const a=(i+(r%2)*.5)/34*6.283,x=Math.sin(a)*w,z=Math.cos(a)*w*.93;
+  k.spike([x*1.04,y,z*1.04],[x*.35,-1,z*.35],.036,.13,r==8?Au:(i+r*2)%5==0?Rd:r%2?K:0x2a1c2e);
+  if(r%3==1&&i%3==0)k.ball(.017,Au,x*1.14,y-.02,z*1.14,1,1,1,0)}}
+ /* تارهای مو در سه لایه */
+ for(let L=0;L<3;L++)for(let i=0;i<22;i++){const a=Math.PI*(.55+i/21*.9),x=Math.sin(a)*(.24+L*.012),z=Math.cos(a)*(.24+L*.012)-.04,y=2.12-L*.05,wv=Math.sin(i*1.7+L)*.04,c=(i+L)%6?H:0x4a3560;
+  k.rod([x*.7,y+.1,z*.7],[x*1.1,y-.2,z*1.08],.026,.03,c,4);k.rod([x*1.1,y-.2,z*1.08],[x*1.25+wv,y-.62,z*1.2-.05],.03,.022,c,4);k.spike([x*1.25+wv,y-.62,z*1.2-.05],[wv,-1,-.1],.022,.28+R()*.3,c)}
+ /* گل‌های سر، سنجاق و آویز */
+ for(const [fx,fy,fz,fc] of [[-.2,2.18,.1,0xd91e3c],[-.23,2.08,.04,0xff6b7e],[.21,2.19,.07,0xd91e3c]]){for(let j=0;j<8;j++){const b=j*.785;k.ball(.032,fc,fx+Math.cos(b)*.045,fy+Math.sin(b)*.045,fz,1,1,.6,0)}k.ball(.025,Au,fx,fy,fz+.03,1,1,1,0)}
+ for(const q of[-1,1]){k.rod([q*.05,2.22,-.15],[q*.4,2.45,-.2],.01,.01,Au,4);for(let j=0;j<6;j++)k.ball(.018,j%2?Au:0xff2f55,q*.34,2.38-j*.05,-.18,1,1,1,0);
+  k.ball(.028,Au,q*.225,1.94,.03,1,1,1,0);k.spike([q*.225,1.92,.03],[0,-1,0],.022,.1,0xff2f55);
+  for(let j=0;j<5;j++){k.spike([q*(.045+j*.022),2.015,.215],[q*(.2+j*.2),1,.5],.006,.035,0x140c12)}
+  /* آستین‌های بلند آویخته با حاشیه */
+  for(let r=0;r<6;r++)for(let j=0;j<7;j++){const t=j/6;k.spike([q*(.42+r*.02),1.34-r*.085,-.1+t*.26],[q*.15,-1,0],.032,.13,r==5?Au:(r+j)%3?K:Rd)}}
+ /* گره‌ی بزرگ پشت کمر و دنباله */
+ for(const q of[-1,1]){for(let j=0;j<6;j++)k.ball(.11-j*.012,j%2?Rd:0x8a0c22,q*(.08+j*.055),1.18+j*.015,-.26-j*.008,1,1.25,.45,0);
+  for(let j=0;j<12;j++)k.box(.1,.09,.025,j%4==3?Au:Rd,q*(.07+j*.016),1.08-j*.085,-.29-j*.028,-.3,0,q*.12)}
+/* کاتانا */
+ k.rod([.46,.93,.23],[.55,1.14,.25],.028,.028,Rd);for(let i=0;i<5;i++)k.ball(.032,Au,.47+i*.018,.95+i*.042,.233,1,.3,1,0);
+ k.ball(.07,Au,.56,1.17,.253,1,.3,1);k.rod([.56,1.18,.253],[.88,2,.3],.034,.022,0xdfe8f5,4);k.spike([.88,2,.3],[.32,.82,.05],.022,.14,0xffffff);
+ fine(k,0xf0bd3f,0xff6b7e,420);
+return k.done()}
+function mage(){const k=kit(),Rd=0xc4321a,D=0x4a120e,Au=0xf2a93a,F=0xff7a14,Y=0xffd23c,W=0x7a4a26;
+ robe(k,Rd,D,Au);body(k,Rd,D,Au,0xe8b592,0xff9a00);armor(k,D,Rd,Au);
+ for(let i=0;i<34;i++){const a=i*2.4,y=2.02+R()*.2;k.spike([Math.sin(a)*.14,y,Math.cos(a)*.14-.07],[Math.sin(a)*.6,.9,-.6+Math.cos(a)*.3],.065,.22+R()*.22,[F,Rd,Y][i%3])}
+ for(const s of[-1,1]){k.ball(.14,D,s*.33,1.62,0,1.2,.65,1.1);for(let j=0;j<4;j++)k.spike([s*(.3+j*.05),1.66,0],[s*(.3+j*.3),1,-.2],.045,.22-j*.02,j%2?Au:F)}
+ for(let i=0;i<11;i++){const x=(i-5)*.075;k.rod([x*.6,1.6,-.22],[x*1.6,.35,-.62-Math.abs(x)*.1],.04,.065,i%2?D:Rd,4);k.spike([x*1.6,.35,-.62],[x,-1,-.2],.065,.2,i%2?F:Au)}
+ k.rod([-.54,.1,.25],[-.54,2.15,.25],.028,.035,W);for(let y=.4;y<2;y+=.25)k.ball(.045,Au,-.54,y,.25,1,.35,1,0);
+ for(let i=0;i<5;i++){const a=i*1.257;k.rod([-.54,2.12,.25],[-.54+Math.sin(a)*.17,2.35,.25+Math.cos(a)*.17],.025,.018,Au,4);k.spike([-.54+Math.sin(a)*.17,2.35,.25+Math.cos(a)*.17],[-Math.sin(a),1,-Math.cos(a)],.02,.12,Au)}
+ k.ball(.12,Y,-.54,2.38,.25);for(let i=0;i<14;i++){const a=i*2.4;k.spike([-.54+Math.sin(a)*.08,2.4,.25+Math.cos(a)*.08],[Math.sin(a)*.5,1,Math.cos(a)*.5],.035,.14+R()*.18,i%2?F:Y)}
+ 
+ /* ردای پولکی شعله‌ای */
+ for(let r=0;r<9;r++){const y=1.02-r*.108,w=.24+r*.043;for(let i=0;i<32;i++){const a=(i+(r%2)*.5)/32*6.283,x=Math.sin(a)*w,z=Math.cos(a)*w*.93;
+  k.spike([x*1.04,y,z*1.04],[x*.35,-1,z*.35],.038,r>6?.17:.13,r==8?Y:r==7?F:(i+r)%4?Rd:D);if(r%3==1&&i%4==0)k.ball(.02,Au,x*1.14,y,z*1.14,1,1,1,0)}}
+ /* ریش و ابرو */
+ for(let r=0;r<5;r++)for(let i=0;i<9-r;i++){const x=(i-(8-r)/2)*.035;k.spike([x,1.87-r*.045,.19+r*.008],[x,-1,.25],.022,.14,(i+r)%3?0xe8e2da:0xbfb6ae)}
+ for(const q of[-1,1]){for(let j=0;j<6;j++)k.spike([q*(.04+j*.022),2.06+j*.005,.21],[q,.5,.3],.012,.07,0xe8e2da);
+  for(let r=0;r<6;r++)for(let j=0;j<7;j++)k.spike([q*(.42+r*.02),1.34-r*.085,-.1+j/6*.26],[q*.15,-1,0],.032,.13,r==5?Y:(r+j)%3?Rd:D)}
+ /* حلقه‌ی آتش دور کمر */
+ for(let i=0;i<40;i++){const a=i/40*6.283;k.spike([Math.sin(a)*.66,.12,Math.cos(a)*.62],[Math.sin(a)*.3,1,Math.cos(a)*.3],.03,.1+R()*.2,i%2?F:Y)}
+fine(k,0xffd23c,0xff7a14,720);
+return k.done()}
+
+/* زره فلسی، خار و سنگ‌دوزی */
+function fine(k,A,B,n){
+ /* سنگ‌دوزی و حلقه‌بافی ریز: دامن، سینه، بازو و لبه‌ها */
+ for(let i=0;i<n;i++){const u=i%10;
+  if(u<5){const y=.16+((i*.618)%1)*.9,w=.62-y*.36,a=i*2.39996;k.ball(.016,u<2?A:B,Math.sin(a)*w,y,Math.cos(a)*w*.94,1,1,1,0)}
+  else if(u<7){const r=(i*.618)%1,a=i*2.39996,w=.2+r*.07;k.ball(.017,u==5?A:B,Math.sin(a)*w,1.2+r*.4,Math.cos(a)*w*.9,1,1,.7,0)}
+  else{const q=i%2?1:-1,t=(i*.618)%1,a=i*2.39996,w=.095+t*.02;k.ball(.015,u==7?A:B,q*(.28+t*.19)+Math.cos(a)*w,1.55-t*.3+Math.sin(a)*w*.4,Math.sin(a)*w,1,1,1,0)}}}
+function armor(k,A,B,T_){for(let r=0;r<5;r++)for(let i=0;i<18;i++){const a=(i+(r%2)*.5)/18*6.283,w=.2+r*.01;
+ k.ball(.042,(i+r)%3?A:B,Math.sin(a)*w*1.08,1.2+r*.075,Math.cos(a)*w*.92,1,1.3,.5,0)}
+ for(const s of[-1,1]){for(let j=0;j<4;j++){k.ball(.15-j*.022,j%2?B:A,s*(.3+j*.035),1.64-j*.07,0,1.1,.5,1.15,1);k.spike([s*(.34+j*.05),1.68-j*.08,0],[s,1-j*.25,-.1],.035,.2-j*.025,T_)}
+  for(let j=0;j<6;j++){const t=j/6;k.ball(.04,j%2?A:B,s*(.3+t*.18),1.52-t*.34,.08+t*.05,1.2,.8,1.2,0)}
+  for(let j=0;j<5;j++)k.spike([s*(.1+j*.045),1.1,.19-j*.03],[s*j*.1,-1,.35],.04,.2,j%2?A:T_)}}
+function knight(){const k=kit(),Rd=0x8f0d18,D=0x1d1014,S=0xc9ced8,Au=0xd9a13a;
+ robe(k,D,Rd,S);body(k,D,Rd,S,0xd9b09a,0xff2a2a);armor(k,D,Rd,S);
+ k.ball(.27,D,0,2.06,-.03,1,1,1.02);k.box(.34,.07,.08,D,0,2.1,.21);
+ for(const s of[-1,1]){for(let j=0;j<7;j++){const t=j/6;k.ball(.065-t*.045,j%2?S:D,s*(.2+t*.24),2.18+t*t*.42,-t*.14,1,1,1,0)}
+  k.box(.07,.2,.06,Rd,s*.17,1.95,.19,0,0,s*.2);for(let j=0;j<9;j++)k.rod([s*.15,1.66,-.2],[s*(.35+j*.1),2.25-j*.2,-.5],.022,.008,D,4);
+  for(let j=0;j<8;j++)k.spike([s*(.3+j*.095),2.1-j*.19,-.46],[s*.2,-1,-.1],.1,.5,j%2?Rd:0x5a0710)}
+ for(let i=0;i<7;i++)k.spike([0,2.3-Math.abs(i-2)*.03,.12-i*.07],[0,1,-.4],.035,.2,Rd);
+ k.rod([.53,.8,.24],[.53,1.2,.24],.035,.035,D);k.box(.3,.06,.09,Au,.53,1.22,.24);k.box(.13,.95,.035,S,.53,1.73,.24);k.spike([.53,2.2,.24],[0,1,0],.075,.22,S);
+ for(let y=1.35;y<2.15;y+=.13)k.ball(.028,0xff3030,.53,y,.265,1,1.5,.4,0);
+ /* دامن زرهی تیغه‌دار */
+ for(let r=0;r<9;r++){const y=1.02-r*.108,w=.24+r*.043;for(let i=0;i<30;i++){const a=(i+(r%2)*.5)/30*6.283,x=Math.sin(a)*w,z=Math.cos(a)*w*.93;
+  k.spike([x*1.04,y,z*1.04],[x*.4,-1,z*.4],.044,.15,r==8?S:(i+r)%3?D:Rd);if(r%3==0&&i%3==0)k.ball(.022,S,x*1.14,y,z*1.14,1,1,1,0)}}
+ /* پرهای شنل */
+ for(let r=0;r<10;r++)for(let i=0;i<13;i++){const t=(i-6)/6;k.spike([t*(.22+r*.045),1.62-r*.135,-.28-r*.03],[t*.25,-1,-.2],.05,.22,r>7?Rd:(i+r)%2?D:0x2c0a10)}
+ /* نقاب، دندانه‌ها و زنجیر */
+ for(const q of[-1,1]){for(let j=0;j<6;j++){k.spike([q*(.23-j*.028),1.93-j*.012,.14+j*.018],[q*.3,-1,.5],.022,.09,j%2?S:D);k.ball(.03,S,q*(.24-j*.04),1.62-j*.075,.2+Math.sin(j)*.02,1,1,.6,0)}
+  for(let j=0;j<7;j++)k.spike([q*(.27+j*.045),1.7-j*.012,-.08],[q*.4,1,-.3],.025,.2-j*.015,j%2?Au:S)}
+fine(k,0xc9ced8,0xd9a13a,760);
+return k.done()}
+
+const hero=(key,make)=>{const f=()=>{sd=7;const G=new T.Group(),m=make(),ph=Math.random()*6,st={t:0};G.add(m);G.userData.wl3=st;
+ GX.anim(G,t=>{const e=(performance.now()-st.t)/600,h=e<1?Math.sin(e*Math.PI):0;
+  m.position.set(0,Math.abs(Math.sin(t*1.7+ph))*.025+h*.18,h*.4);m.rotation.set(h*.25,Math.sin(t*.8+ph)*.08-h*.5,0);m.scale.set(1,1+Math.sin(t*1.7+ph)*.012,1)});
+ return G};FIG[key]=f};
+hero('pri',princess);hero('raf',mage);hero('cri',knight);
+const old=hitFX;hitFX=function(a,t,d){try{const g=unitG.get(a);g&&g.traverse(o=>{if(o.userData.wl3)o.userData.wl3.t=performance.now()})}catch(e){}return old.apply(this,arguments)};
+})();
