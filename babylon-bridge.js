@@ -20,12 +20,12 @@ function init(r){
   view.style.cssText='position:absolute;pointer-events:none';
   cv.parentNode.insertBefore(view,cv);cv.style.opacity='0';
   engine=new B.Engine(view,true,{powerPreference:'high-performance'},false);
-  engine.setHardwareScalingLevel(1/Math.min(devicePixelRatio||1,1.5));
+  engine.setHardwareScalingLevel(1/Math.min(devicePixelRatio||1,2));
   bs=new B.Scene(engine);bs.useRightHandedSystem=true;bs.skipPointerMovePicking=true;
   cam=new B.FreeCamera('c',new B.Vector3(0,10,10),bs);
   hemi=new B.HemisphericLight('h',new B.Vector3(0,1,0),bs);
   hemi.diffuse=B.Color3.FromHexString('#fff1dc');hemi.groundColor=B.Color3.FromHexString('#3a3128');hemi.intensity=.9;
-  sun=new B.DirectionalLight('s',new B.Vector3(.35,-.8,-.45),bs);sun.diffuse=B.Color3.FromHexString('#ffeccc');sun.intensity=.85;
+  sun=new B.DirectionalLight('s',new B.Vector3(.35,-.8,-.45),bs);sun.diffuse=B.Color3.FromHexString('#ffeccc');sun.intensity=.8;
 }
 function texture(t){
   const img=t.image;if(!img||!img.width||img.complete===false)return null;
@@ -167,6 +167,9 @@ function visit(o){
         }else{
           const kind=o.isSprite?'sprite':o.isPoints?'points':'mesh',m=material(mt,kind);
           if(n.mesh.material!==m)n.mesh.material=m;
+          /* خانه‌های زمین تیره، مثل فایل نمونه (رنگ انتخاب و نور خانه حفظ می‌شود) */
+          const gp=o.geometry.parameters;
+          if(gp&&gp.radialSegments===6&&gp.height===.34&&kind==='mesh'&&!mt.isMeshBasicMaterial){m.diffuseTexture=null;m.diffuseColor=col(mt.color).scale(.4)}
         }
         n.mesh.renderingGroupId=mt.depthTest===false?1:0;
         n.mesh.alphaIndex=o.renderOrder;
@@ -189,7 +192,7 @@ function draw(r,scene,camera){
   camera.getWorldDirection(s);cam.rotationQuaternion=null;cam.setTarget(new B.Vector3(p.x+s.x*10,p.y+s.y*10,p.z+s.z*10));
   cam.fov=camera.fov*Math.PI/180;cam.minZ=camera.near;cam.maxZ=camera.far;
   if(scene.background&&scene.background.isColor){const c=col(scene.background);bs.clearColor=new B.Color4(c.r,c.g,c.b,1)}
-  if(scene.fog){bs.fogMode=B.Scene.FOGMODE_LINEAR;bs.fogColor=col(scene.fog.color);bs.fogStart=scene.fog.near;bs.fogEnd=scene.fog.far}
+  bs.fogMode=B.Scene.FOGMODE_NONE; /* مثل فایل نمونه: بدون مه */
   visit(scene);
   for(const [o,n] of nodes)if(n.seen!==frame){n.mesh.dispose();nodes.delete(o)}
   for(const [o,n] of natives)if(n.seen!==frame){n.root.dispose();natives.delete(o)}
