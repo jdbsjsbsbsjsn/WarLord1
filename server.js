@@ -157,6 +157,7 @@ const server = http.createServer((req, res) => {
     if (fs.existsSync(f)) { res.writeHead(200, { 'content-type': p.endsWith('.html') ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8' }); return fs.createReadStream(f).pipe(res); }
     if (p === '/glb-skins.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); return res.end('/* glb-skins.js اختیاری است؛ فایل وجود ندارد */'); }   // بدون فایل، خطایی نمایش داده نشود
   }
+  if (p === '/babylon-models.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); return res.end('/* مدل‌های ساده غیرفعال‌اند */'); }
   const m = /^\/loading(\.jpg|\.png|\.webp)$/.exec(p);
   if (m) {
     const f = path.join(__dirname, 'loading' + m[1]);

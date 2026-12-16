@@ -2636,10 +2636,31 @@ function knight(){const k=kit(),Rd=0x8f0d18,D=0x1d1014,S=0xc9ced8,Au=0xd9a13a;
 fine(k,0xc9ced8,0xd9a13a,760);
 return k.done()}
 
+
+function scales(k,A,B,T_){for(let r=0;r<9;r++){const y=1.02-r*.108,w=.24+r*.043;for(let i=0;i<32;i++){const a=(i+(r%2)*.5)/32*6.283,x=Math.sin(a)*w,z=Math.cos(a)*w*.93;
+ k.spike([x*1.04,y,z*1.04],[x*.35,-1,z*.35],.038,.13,r==8?T_:(i+r)%4?A:B);if(r%3==1&&i%4==0)k.ball(.02,T_,x*1.14,y,z*1.14,1,1,1,0)}}}
+function hair(k,c,d,len){for(let L=0;L<3;L++)for(let i=0;i<22;i++){const a=Math.PI*(.55+i/21*.9),x=Math.sin(a)*(.24+L*.012),z=Math.cos(a)*(.24+L*.012)-.04,y=2.12-L*.05,q=(i+L)%5?c:d;
+ k.rod([x*.7,y+.1,z*.7],[x*1.1,y-.2,z*1.08],.026,.03,q,4);k.rod([x*1.1,y-.2,z*1.08],[x*1.25,y-len,z*1.2-.05],.03,.018,q,4);k.spike([x*1.25,y-len,z*1.2-.05],[0,-1,-.1],.018,.18,q)}
+ k.ball(.255,c,0,2.04,-.055,1.05,1,1,2);for(let i=0;i<11;i++)k.spike([(i-5)*.038,2.2,.15],[(i-5)*.1,-1,.35],.034,.13,i%3?c:d)}
+function sleeves(k,A,B,T_){for(const q of[-1,1])for(let r=0;r<6;r++)for(let j=0;j<7;j++)k.spike([q*(.42+r*.02),1.34-r*.085,-.1+j/6*.26],[q*.15,-1,0],.032,.13,r==5?T_:(r+j)%3?A:B)}
+function base(k,A,B,T_,eye){robe(k,A,B,T_);body(k,A,B,T_,0xf3cbb2,eye);armor(k,A,B,T_);scales(k,A,B,T_);sleeves(k,A,B,T_);fine(k,T_,B,620)}
+function alice(){const k=kit(),Bl=0x2756b8,W=0xf4efe7,Au=0xe8bd4a,Y=0xf2cf5c;base(k,Bl,W,Au,0x2f7fd6);hair(k,Y,0xd9a93a,.75);
+ for(const q of[-1,1]){for(let j=0;j<7;j++)k.ball(.075-j*.005,j%2?0x111118:Bl,q*(.04+j*.035),2.27+j*.012,-.02,1,1.3,.5,0);k.spike([q*.08,2.28,-.02],[q*.3,1,0],.05,.26,0x111118)}
+ for(let i=0;i<22;i++){const x=(i%5-2)*.055,y=1.02-Math.floor(i/5)*.12;k.box(.06,.11,.02,W,x,y,.24+(1.02-y)*.34)}
+ k.ball(.1,Au,.55,1.14,.26,1,1,.4);for(let i=0;i<12;i++){const a=i*.524;k.ball(.018,0x332211,.55+Math.cos(a)*.075,1.14+Math.sin(a)*.075,.3,1,1,1,0)}return k.done()}
+function makao(){const k=kit(),Rd=0x9a1428,Bk=0x17171e,Sv=0xc8ccd4;base(k,Bk,Rd,Sv,0xc01830);hair(k,0xe9e6ee,0xb9b3c6,.95);
+ k.ring(.3,.028,Bk,2.2);k.rod([0,2.2,0],[0,2.42,0],.2,.17,Bk,10);k.ring(.19,.03,Rd,2.26);for(let i=0;i<9;i++)k.spike([.17,2.26,.08],[.4+i*.07,.8,-.2-i*.05],.02,.3,i%2?Rd:Sv);
+ for(let r=0;r<9;r++)for(let i=0;i<11;i++){const t=(i-5)/5;k.spike([t*(.22+r*.045),1.62-r*.14,-.28-r*.03],[t*.25,-1,-.2],.055,.22,(i+r)%2?Rd:Bk)}
+ k.rod([.53,.15,.25],[.53,1.85,.25],.022,.022,Bk);for(let i=0;i<14;i++){const t=i/13;k.spike([.53-t*.45,1.85+Math.sin(t*2.6)*.16,.25],[-1,-.3-t,0],.05,.16,Sv)}return k.done()}
+function bride(){const k=kit(),W=0xe9e6dc,G=0x9fc7b4,P=0x5b3a6e;base(k,W,G,0xd8d2b0,0x5fffc0);hair(k,0x1f4f5a,0x3d8a8a,.85);
+ for(let r=0;r<12;r++)for(let i=0;i<13;i++){const t=(i-6)/6;k.ball(.045,(i+r)%3?W:G,t*(.2+r*.032),2.24-r*.16,-.3-r*.028,1.2,1.4,.25,0)}
+ for(let i=0;i<13;i++){const a=i/13*6.283,x=Math.sin(a)*.2,z=Math.cos(a)*.2;for(let j=0;j<6;j++){const b=j*1.047;k.ball(.026,i%3?W:P,x+Math.cos(b)*.035,2.23+Math.sin(b)*.035,z,1,1,1,0)}k.ball(.018,0x7fffd0,x*1.1,2.23,z*1.1,1,1,1,0)}
+ for(let i=0;i<18;i++){const a=i*2.4;k.ball(.055,i%3==0?P:i%3==1?0x8c2038:W,Math.cos(a)*.01*Math.sqrt(i)*3,1.12+Math.sin(a)*.03*Math.sqrt(i),.34+(i%3)*.02,1,1,1,0)}
+ for(let i=0;i<9;i++)k.rod([(i-4)*.02,1.08,.34],[(i-4)*.045,.72,.45],.01,.006,0x3f6b45,4);return k.done()}
 const hero=(key,make)=>{const f=()=>{sd=7;const G=new T.Group(),m=make(),ph=Math.random()*6,st={t:0};G.add(m);G.userData.wl3=st;
  GX.anim(G,t=>{const e=(performance.now()-st.t)/600,h=e<1?Math.sin(e*Math.PI):0;
   m.position.set(0,Math.abs(Math.sin(t*1.7+ph))*.025+h*.18,h*.4);m.rotation.set(h*.25,Math.sin(t*.8+ph)*.08-h*.5,0);m.scale.set(1,1+Math.sin(t*1.7+ph)*.012,1)});
  return G};FIG[key]=f};
-hero('pri',princess);hero('raf',mage);hero('cri',knight);
+hero('pri',princess);hero('raf',mage);hero('cri',knight);hero('ali',alice);hero('mak',makao);hero('bri',bride);
 const old=hitFX;hitFX=function(a,t,d){try{const g=unitG.get(a);g&&g.traverse(o=>{if(o.userData.wl3)o.userData.wl3.t=performance.now()})}catch(e){}return old.apply(this,arguments)};
 })();
