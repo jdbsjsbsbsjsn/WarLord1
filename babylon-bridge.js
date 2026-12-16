@@ -122,8 +122,17 @@ function node(o){
   nodes.set(o,n);return n;
 }
 const tmp=new T.Matrix4(),p=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3(),camQ=new T.Quaternion(),spin=new T.Quaternion(),Z=new T.Vector3(0,0,1),shift=new T.Vector3();
+const natives=new Map();
 function visit(o){
   if(!o.visible)return;
+  if(o.userData.bjs){
+    let n=natives.get(o);
+    if(!n){n={root:o.userData.bjs(bs),seen:0};n.root.rotationQuaternion=new B.Quaternion();natives.set(o,n)}
+    n.seen=frame;
+    o.matrixWorld.decompose(p,q,s);
+    n.root.position.set(p.x,p.y,p.z);n.root.rotationQuaternion.set(q.x,q.y,q.z,q.w);n.root.scaling.set(s.x,s.y,s.z);
+    return;
+  }
   if((o.isMesh||o.isSprite||o.isLine||o.isPoints)&&(o.layers.mask&3)){
     const mt=Array.isArray(o.material)?o.material[0]:o.material;
     if(mt&&mt.visible!==false&&!(mt.isShaderMaterial&&!o.isPoints)){
@@ -167,6 +176,7 @@ function draw(r,scene,camera){
   if(scene.fog){bs.fogMode=B.Scene.FOGMODE_LINEAR;bs.fogColor=col(scene.fog.color);bs.fogStart=scene.fog.near;bs.fogEnd=scene.fog.far}
   visit(scene);
   for(const [o,n] of nodes)if(n.seen!==frame){n.mesh.dispose();nodes.delete(o)}
+  for(const [o,n] of natives)if(n.seen!==frame){n.root.dispose();natives.delete(o)}
   if(frame%600===0)for(const [k,e] of mats)if(e.seen<frame-300){e.m.dispose();mats.delete(k)}
   engine.beginFrame();bs.render();engine.endFrame();
 }
