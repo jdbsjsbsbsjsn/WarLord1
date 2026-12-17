@@ -9,6 +9,7 @@
 <script>
 /* ===== جزئیات بیشتر قطعات مهره‌ها (فقط در کیفیت «بالا») =====
    تعداد سگمنت کره/استوانه/مخروط/لاثه/تورس/کپسول موقع ساخت مهره‌ها بیشتر می‌شود. */
+try{localStorage.setItem('jt_gq','high');localStorage.removeItem('jt_tx')}catch(e){}
 window.__GQ=null;try{window.__GQ=localStorage.getItem('jt_gq')}catch(e){}window.__aaOf=function(q){return q==='high'?(devicePixelRatio||1)<2:(q==='master'||q==='ultra'||q==='max')};window.__HQ=false;window.__MS=false;window.__UL=false;window.__MX=false;try{var _q0=localStorage.getItem('jt_gq');window.__MX=_q0==='max';window.__HQ=_q0==='high'||_q0==='master'||(_q0==='ultra'||_q0==='max');window.__MS=_q0==='high'||_q0==='master'||(_q0==='ultra'||_q0==='max');window.__UL=_q0==='master'||(_q0==='ultra'||_q0==='max')}catch(e){}
 window.__TXMAX=function(q){return q==='high'?2:(q==='master'||(q==='ultra'||q==='max'))?8:1};window.__TXDEF=function(q){return q==='max'?8:q==='high'?2:(q==='master'||(q==='ultra'||q==='max'))?4:1};window.__TEX=1;try{var _tq=localStorage.getItem('jt_gq'),_tv=(localStorage.getItem('jt_tx')||'').split(':'),_tn=+_tv[1];window.__TEX=(_tv[0]===_tq&&[1,2,4,8].indexOf(_tn)>=0&&_tn<=window.__TXMAX(_tq))?_tn:window.__TXDEF(_tq)}catch(e){}
 window.__BDK=function(){return window.__UL?.3:window.__MS?.45:window.__HQ?.6:.8};window.__GD=false;window.__FXQ=1;try{var _q=localStorage.getItem('jt_gq');window.__FXQ=((_q==='ultra'||_q==='max')||_q==='master')?2:_q==='high'?1.5:.3}catch(e){}
@@ -4927,6 +4928,7 @@ function mkUI(){var p=document.getElementById('setG');if(!p||document.getElement
  d.querySelector('#fpsB120').onclick=function(){window.setFPS&&window.setFPS(120)};
  d.querySelector('#idOn').onclick=function(){GX.idle=true;try{localStorage.setItem('jt_idle','1')}catch(e){}window.paintIdle()};
  d.querySelector('#idOff').onclick=function(){GX.idle=false;try{localStorage.setItem('jt_idle','0')}catch(e){}window.paintIdle()};
+ ['#gqL','#txB1'].forEach(function(q){var el=d.querySelector(q);if(!el)return;var row=el.parentNode,t=row.previousElementSibling;row.style.display='none';if(t)t.style.display='none'});
  paintUI();p.insertBefore(d,p.querySelector('.sec:nth-of-type(1)')||p.firstChild);}
 window.paintIdle=function(){selStyle(document.getElementById('idOn'),GX.idle!==false);selStyle(document.getElementById('idOff'),GX.idle===false)};
 function selStyle(b,on){if(!b)return;b.style.opacity=1;b.style.outline='none';b.style.background=on?'#f2c14e':'#000';b.style.color=on?'#1a1405':'#e9ecf1';b.style.borderColor=on?'#f2c14e':'#313744';b.style.fontWeight=on?'700':'400'}
@@ -5036,7 +5038,7 @@ function frame(){
 function install(){
  if(inst)return;if(typeof renderer==='undefined'||!renderer||typeof scene==='undefined'||!scene||typeof camera==='undefined'||!camera||typeof CTR==='undefined')return;
  inst=true;_r=renderer.render;
- var _ss=renderer.setSize;renderer.setSize=function(w,h,u){try{renderer.setPixelRatio(Math.min(2,devicePixelRatio||1)}catch(e){}return _ss.call(renderer,w,h,u)};
+ var _ss=renderer.setSize;renderer.setSize=function(w,h,u){try{renderer.setPixelRatio(Math.min(2,devicePixelRatio||1))}catch(e){}return _ss.call(renderer,w,h,u)};
  
  renderer.render=function(s,c){
   if(s!==scene||c!==camera)return _r.call(renderer,s,c);
@@ -5803,24 +5805,5 @@ q('tmExit').onclick=function(){var b=q('tmExit');
   if(b-t0>=1000){var cap='120';try{cap=localStorage.getItem('jt_fps')||'120'}catch(e){}
    el.textContent='FPS '+Math.round(n*1000/(b-t0))+'  (limit '+cap+')\nframe CPU '+(js/n).toFixed(1)+' ms\n  render  '+(rd/n).toFixed(1)+' ms\ncalls '+calls+'  anim '+GX.aMs.toFixed(2)+' ms  lod '+GX.lod+(GX.lodOn?'':' (off)')+'\nunits '+unitG.size+'  q '+(localStorage.getItem('jt_gq')||'-');
    js=rd=n=0;t0=b}};
-})();
-</script>
-<script>
-/* ===== گرافیک «مثل پروتوتایپ» — برای برگشتن، همین اسکریپت را حذف کن ===== */
-(function(){
- var last=0;
- function fixTex(){scene.traverse(function(o){[].concat(o.material||[]).forEach(function(m){['map','emissiveMap'].forEach(function(k){var t=m[k];if(t&&t.colorSpace===THREE.SRGBColorSpace){t.colorSpace=THREE.NoColorSpace;t.needsUpdate=true;m.needsUpdate=true}})})})}
- var iv=setInterval(function(){
-  if(typeof renderer==='undefined'||!renderer||typeof scene==='undefined'||!scene)return;
-  clearInterval(iv);
-  var r=renderer.render;
-  renderer.render=function(s,c){
-   if(s===scene&&c===camera){
-    renderer.toneMapping=THREE.NoToneMapping;renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
-    scene.children.forEach(function(l){if(l.isHemisphereLight)l.intensity=.9;else if(l.isDirectionalLight)l.intensity=(l.castShadow||l.userData.isSun)?.8:0});
-    var n=performance.now();if(n-last>1000){last=n;fixTex()}
-   }
-   return r.apply(this,arguments)};
- },100);
 })();
 </script>
