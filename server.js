@@ -152,12 +152,11 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(fs.readFileSync(path.join(__dirname, 'index.html')));
   }
-  if (['/glb.html', '/export-glb.js', '/skins.js', '/glb-skins.js', '/warlord-engine.js', '/warlord-rules.js', '/babylon-bridge.js'].includes(p)) {   // فایل‌های بازی و ابزار خروجی GLB
+  if (['/glb.html', '/export-glb.js', '/skins.js', '/glb-skins.js', '/warlord-engine.js', '/warlord-rules.js'].includes(p)) {   // فایل‌های بازی و ابزار خروجی GLB
     const f = path.join(__dirname, p.slice(1));
     if (fs.existsSync(f)) { res.writeHead(200, { 'content-type': p.endsWith('.html') ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8' }); return fs.createReadStream(f).pipe(res); }
     if (p === '/glb-skins.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); return res.end('/* glb-skins.js اختیاری است؛ فایل وجود ندارد */'); }   // بدون فایل، خطایی نمایش داده نشود
   }
-  if (p === '/babylon-models.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); return res.end('/* مدل‌های ساده غیرفعال‌اند */'); }
   const m = /^\/loading(\.jpg|\.png|\.webp)$/.exec(p);
   if (m) {
     const f = path.join(__dirname, 'loading' + m[1]);

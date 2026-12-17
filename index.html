@@ -543,8 +543,6 @@ function chain(a,t){const p=[t],nn=x=>U.filter(z=>z.hp>0&&z.o!==a.o&&dist(x,z)==
 function fin(a,m){a.act=true;a.mv=0;MV--;msg=m||H[a.k].n+' ضربه زد.';after()}
 function volley(a,n,dm){const r={};for(let i=0;i<n;i++){const v=U.filter(x=>x.hp>0&&x.o!==a.o&&!x.inv&&dist(a,x)<=H[a.k].r&&!(x.fly>0&&H[a.k].r===1));if(!v.length)break;const m=Math.min(...v.map(x=>dist(a,x))),w=v.filter(x=>dist(a,x)===m),x=w[RL()*w.length|0];r[x.k]=(r[x.k]||0)+hit(a,x,dm)}return r}
 </script>
-<script src="https://cdn.jsdelivr.net/npm/babylonjs@8.0.0/babylon.js"></script>
-<script src="babylon-bridge.js"></script>
 <script>
 /* ===== آنلاین: مولد تصادفی قابل‌تکرار (mulberry32) و وضعیت شبکه ===== */
 let RS=(Date.now()^0x5bd1e995)|0;
@@ -1339,7 +1337,7 @@ GX.MG=(function(){
  /* ===== ادغام اسکینی: قطعات متحرک هم در یک Draw Call =====
   هر قطعه یک «استخوان» است و ماتریس خودش را هر فریم می‌دهد؛ کد انیمیشن‌ها تغییری نمی‌کند.
   قطعهٔ اصلی فقط به لایهٔ ۳۰ می‌رود (دیده نمی‌شود ولی قابل لمس است). به‌صورت پیش‌فرض روشن است (تست: FPS از ۴۰–۵۰ به ۱۰۰+ رسید)؛ برای خاموش‌کردن: ?noskin */
- const SKIN=false,HIDE=1<<30,ZERO=new M4().set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),I4=new M4();
+ const SKIN=!/[?&]noskin(?:&|$|=)/.test(location.search),HIDE=1<<30,ZERO=new M4().set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),I4=new M4();
  if(SKIN){
   /* نرمال درست برای مقیاس غیریکنواخت یا آینه‌ای (ماتریس همسازه) */
   THREE.ShaderChunk.skinnormal_vertex=`#ifdef USE_SKINNING
@@ -5807,4 +5805,3 @@ q('tmExit').onclick=function(){var b=q('tmExit');
    js=rd=n=0;t0=b}};
 })();
 </script>
-<script src="babylon-models.js"></script>
